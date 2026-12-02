@@ -140,7 +140,7 @@ export const getMenuEntries = (state: MainAreaState, groupId?: number, tabId?: n
     MenuEntrySeparator.menuEntrySeparator,
     {
       args: [/* id */ 'References', /* focus */ true, path],
-      command: 'SideBar.show',
+      command: 'Layout.openSideBarViewlet',
       flags: MenuItemFlags.None,
       id: 'findFileReferences',
       label: ViewletMainStrings.findFileReferences(),

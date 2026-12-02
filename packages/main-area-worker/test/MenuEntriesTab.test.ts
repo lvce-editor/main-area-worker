@@ -108,6 +108,7 @@ test('getMenuEntries includes correct path in args for reveal and find reference
   expect(getEntryById(result, 'reopenEditorWith').command).toBe('Main.reopenEditorWith')
   expect(getEntryById(result, 'moveIntoNewWindow').command).toBe('MainArea.moveIntoNewWindow')
   expect(getEntryById(result, 'copyIntoNewWindow').command).toBe('MainArea.copyIntoNewWindow')
+  expect(getEntryById(result, 'findFileReferences').command).toBe('Layout.openSideBarViewlet')
   expect(getEntryById(result, 'findFileReferences').args).toEqual(['References', true, '/workspace/src/index.ts'])
 })
 
@@ -289,4 +290,5 @@ test('getMenuEntries targets the tab that opened the context menu', () => {
 
   expect(getEntryById(result, 'tabCloseToTheRight').args).toEqual([1, 1])
   expect(getEntryById(result, 'copyPath').args).toEqual(['/target.txt'])
+  expect(getEntryById(result, 'findFileReferences').args).toEqual(['References', true, '/target.txt'])
 })

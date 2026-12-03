@@ -59,6 +59,10 @@ jobs:
         if: github.event_name == 'pull_request'
         working-directory: .tmp/lvce-integration/packages/extension-host-worker-tests
         run: npm run e2e:headless -- --test-name-prefix=viewlet.main-explorer-create-json
+      - name: Test opening missing files
+        if: github.event_name == 'pull_request'
+        working-directory: .tmp/lvce-integration/packages/extension-host-worker-tests
+        run: npm run e2e:headless -- --test-name-prefix=viewlet.main-open-not-found
       - name: Stage owned split cursor regressions
         run: node packages/e2e-integration/stage-cursor-tests.mjs .tmp/lvce-integration
       - name: Test split cursor positioning with published packages

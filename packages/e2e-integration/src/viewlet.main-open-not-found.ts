@@ -9,7 +9,8 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, SideBar, W
   await Workspace.setUri(tmpDir)
 
   // act
-  await Main.openUri(`${tmpDir}/not-found.txt`)
+  const uri = `${tmpDir}/not-found.txt`
+  await Main.openUri(uri)
 
   // assert
   const errorEditor = Locator('.TextEditorError')
@@ -18,5 +19,5 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, SideBar, W
   await expect(errorMessage).toBeVisible()
   await expect(errorMessage).toHaveCSS('overflow-x', 'auto')
   await expect(errorMessage).toHaveCSS('white-space', 'pre')
-  await expect(errorMessage).toHaveText('The editor could not be opened because the file was not found')
+  await expect(errorMessage).toHaveText(`File not found: ${uri}`)
 }

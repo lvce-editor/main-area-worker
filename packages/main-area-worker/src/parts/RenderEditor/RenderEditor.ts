@@ -16,7 +16,8 @@ export const renderEditor = (tab: Tab | undefined): readonly VirtualDomNode[] =>
 
   // Viewlet is being created in background - show loading
   if (tab.loadingState === LoadingState.Loading) {
-    return renderLoading()
+    const message = tab.uri?.startsWith('heapnapshot-strings:///') ? 'Loading Heapsnapshot Strings' : 'Loading...'
+    return renderLoading(message)
   }
 
   if (tab.loadingState === LoadingState.Binary) {

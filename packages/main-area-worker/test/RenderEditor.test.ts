@@ -105,7 +105,12 @@ test('renderEditor should handle text editor with undefined content', () => {
   expect(result[2].text).toBe('')
 })
 
-test('renderEditor should show loading state', () => {
+test.each([
+  [undefined, 'Loading...'],
+  ['file:///workspace/file.txt', 'Loading...'],
+  ['heapnapshot-strings:///file%3A%2F%2F%2Fworkspace%2Ftest.heapsnapshot.json', 'Loading Heapsnapshot Strings'],
+  ['heapnapshot-strings:///file/workspace/test.heapsnapshot.json', 'Loading Heapsnapshot Strings'],
+])('renderEditor should show the loading message for %s', (uri, message) => {
   const tab: Tab = {
     editorUid: -1,
     icon: '',
@@ -114,6 +119,7 @@ test('renderEditor should show loading state', () => {
     isPreview: false,
     loadingState: 2,
     title: 'Loading File',
+    uri,
   }
   const result = renderEditor(tab)
 
@@ -134,7 +140,7 @@ test('renderEditor should show loading state', () => {
       className: 'MaskIcon MaskIconProgress EditorLoadingIcon',
       type: VirtualDomElements.Div,
     },
-    text('Loading...'),
+    text(message),
   ])
 })
 

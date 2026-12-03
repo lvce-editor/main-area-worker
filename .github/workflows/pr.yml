@@ -73,7 +73,7 @@ jobs:
       fail-fast: false
       matrix:
         attempt: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
-    runs-on: macos-26
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
       PLAYWRIGHT_BROWSERS_PATH: 0
@@ -91,7 +91,7 @@ jobs:
           path: .tmp/lvce-integration
       - uses: actions/setup-node@v6
         with:
-          node-version-file: .tmp/lvce-integration/.nvmrc
+          node-version: '26.9.0'
       - name: Install application dependencies
         working-directory: .tmp/lvce-integration
         run: npm ci

@@ -1,4 +1,5 @@
 import type { EditorInput } from '../EditorInput/EditorInput.ts'
+import * as ApplicationRpc from '../ApplicationRpc/ApplicationRpc.ts'
 import { getViewletModuleId } from '../GetViewletModuleId/GetViewletModuleId.ts'
 import * as ViewletModuleId from '../ViewletModuleId/ViewletModuleId.ts'
 
@@ -21,5 +22,22 @@ export const getViewletModuleIdForEditorInput = async (editorInput: EditorInput,
       return ViewletModuleId.RunningExtensions
     case 'webview':
       return getViewletModuleId(editorInput.uri, editorInput.providerId, applicationId)
+  }
+}
+
+interface EditorViewlet {
+  readonly largeFileLimit?: number
+  readonly moduleId?: string
+}
+
+export const resolveEditorViewlet = async (editorInput: EditorInput, applicationId?: string): Promise<EditorViewlet> => {
+  if (editorInput.type !== 'editor' || editorInput.forceText) {
+    return { moduleId: await getViewletModuleIdForEditorInput(editorInput, applicationId) }
+  }
+  try {
+    const viewlet: string | EditorViewlet | undefined = await ApplicationRpc.invoke(applicationId, 'Layout.getModuleId', editorInput.uri, null, true)
+    return typeof viewlet === 'string' ? { moduleId: viewlet } : (viewlet ?? {})
+  } catch {
+    return {}
   }
 }

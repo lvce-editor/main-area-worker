@@ -27,3 +27,10 @@ test('renders megabyte sizes and actions', () => {
   expect(rendered[8].childCount).toBe(1)
   expect(rendered[9].text).toBe('Configure Limit')
 })
+
+test('renders the viewer warning with Open Anyway as its only action', () => {
+  const mb = 1024 * 1024
+  const rendered = renderLargeFile(751 * mb, 750 * mb)
+  expect(rendered.map((node) => node.text).filter(Boolean)).toEqual(['The file exceeds the viewer’s size limit (751.00 MB).', 'Open Anyway'])
+  expect(rendered[5].childCount).toBe(1)
+})

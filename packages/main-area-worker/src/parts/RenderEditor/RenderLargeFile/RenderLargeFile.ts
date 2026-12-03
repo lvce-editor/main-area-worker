@@ -51,20 +51,24 @@ const paragraphNode: VirtualDomNode = {
 }
 
 const actionsNode: VirtualDomNode = {
-  childCount: 2,
   className: ClassNames.EditorContentLargeFileActions,
   type: VirtualDomElements.Div,
 }
 
-export const renderLargeFile = (fileSize: number): readonly VirtualDomNode[] => {
+const configureLimitButton = (hasViewerLimit: boolean): readonly VirtualDomNode[] =>
+  hasViewerLimit ? [] : button(InputName.ConfigureLargeFileLimit, MainStrings.configureLimit())
+
+export const renderLargeFile = (fileSize: number, largeFileLimit?: number): readonly VirtualDomNode[] => {
+  const hasViewerLimit = largeFileLimit !== undefined
+  const message = hasViewerLimit ? MainStrings.largeFileExceedsViewerLimit() : MainStrings.largeFileNotDisplayed()
   return [
     textEditorLargeFileNode,
     editorContentLargeFileNode,
     warningIconNode,
     paragraphNode,
-    text(`${MainStrings.largeFileNotDisplayed()} (${formatFileSize(fileSize)}).`),
-    actionsNode,
+    text(`${message} (${formatFileSize(fileSize)}).`),
+    { ...actionsNode, childCount: hasViewerLimit ? 1 : 2 },
     ...button(InputName.OpenLargeFile, MainStrings.openAnyway(), true),
-    ...button(InputName.ConfigureLargeFileLimit, MainStrings.configureLimit()),
+    ...configureLimitButton(hasViewerLimit),
   ]
 }

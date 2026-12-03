@@ -509,9 +509,9 @@ test('opens a dropped native file using its persisted html uri', async () => {
   expect(getState().layout.groups[0].tabs[0].uri).toBe(uri)
   expect(dragRpc.invocations).toEqual([['DragAndDrop.getDroppedItemsByDropId', 1, false]])
   expect(mockRpc.invocations).toEqual([
+    ['Layout.getModuleId', uri, null, true],
     ['FileSystem.getFileSize', uri],
     ['Preferences.get', 'files.maxFileSizeMB'],
-    ['Layout.getModuleId', uri],
   ])
 })
 
@@ -530,9 +530,9 @@ test('opens a dropped native electron file using its file uri', async () => {
   expect(getState().layout.groups[0].tabs[0].uri).toBe('file:///workspace/native%20file.txt')
   expect(dragRpc.invocations).toEqual([['DragAndDrop.getDroppedItemsByDropId', 1, true]])
   expect(mockRpc.invocations).toEqual([
+    ['Layout.getModuleId', 'file:///workspace/native%20file.txt', null, true],
     ['FileSystem.getFileSize', 'file:///workspace/native%20file.txt'],
     ['Preferences.get', 'files.maxFileSizeMB'],
-    ['Layout.getModuleId', 'file:///workspace/native%20file.txt'],
   ])
 })
 
@@ -709,9 +709,9 @@ test('opens an explorer file recovered from retained Chromium drag data', async 
   expect(getState().layout.groups[0].tabs[0].uri).toBe('file:///workspace/retained.ts')
   expect(dragRpc.invocations).toEqual([['DragAndDrop.getDroppedItemsByDropId', 7, false]])
   expect(mockRpc.invocations).toEqual([
+    ['Layout.getModuleId', 'file:///workspace/retained.ts', null, true],
     ['FileSystem.getFileSize', 'file:///workspace/retained.ts'],
     ['Preferences.get', 'files.maxFileSizeMB'],
-    ['Layout.getModuleId', 'file:///workspace/retained.ts'],
   ])
 })
 

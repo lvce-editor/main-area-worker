@@ -3,7 +3,7 @@ import { VirtualDomElements, text } from '@lvce-editor/virtual-dom-worker'
 import { renderLoading } from '../src/parts/RenderEditor/RenderLoading/RenderLoading.ts'
 
 test('renderLoading returns loading state virtual dom nodes', () => {
-  const result = renderLoading()
+  const result = renderLoading('Loading file')
 
   expect(result).toEqual([
     {
@@ -22,6 +22,6 @@ test('renderLoading returns loading state virtual dom nodes', () => {
       className: 'MaskIcon MaskIconProgress EditorLoadingIcon',
       type: VirtualDomElements.Div,
     },
-    text('Loading...'),
+    text('Loading file'),
   ])
 })

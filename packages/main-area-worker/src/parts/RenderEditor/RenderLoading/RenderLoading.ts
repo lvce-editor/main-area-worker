@@ -20,6 +20,6 @@ const loadingIconNode: VirtualDomNode = {
   type: VirtualDomElements.Div,
 }
 
-export const renderLoading = (): readonly VirtualDomNode[] => {
-  return [textEditorLoadingNode, editorContentLoadingNode, loadingIconNode, text('Loading...')]
+export const renderLoading = (message: string): readonly VirtualDomNode[] => {
+  return [textEditorLoadingNode, editorContentLoadingNode, loadingIconNode, text(message)]
 }

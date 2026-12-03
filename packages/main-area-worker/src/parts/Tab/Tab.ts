@@ -11,6 +11,7 @@ export interface Tab {
   readonly isDirty: boolean
   readonly isPreview: boolean
   readonly language?: string
+  readonly largeFileLimit?: number
   readonly loadingState?: LoadingState
   readonly terminal?: boolean
   readonly title: string

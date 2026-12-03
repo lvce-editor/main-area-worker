@@ -24,7 +24,7 @@ export const renderEditor = (tab: Tab | undefined): readonly VirtualDomNode[] =>
   }
 
   if (tab.loadingState === LoadingState.Large && tab.fileSize !== undefined) {
-    return renderLargeFile(tab.fileSize)
+    return renderLargeFile(tab.fileSize, tab.largeFileLimit)
   }
 
   // Viewlet is ready - render a reference node

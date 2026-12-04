@@ -1,5 +1,5 @@
 import type { AsyncCommandContext } from '@lvce-editor/viewlet-registry'
-import { expect, test } from '@jest/globals'
+import { afterEach, expect, jest, test } from '@jest/globals'
 import { PlatformType } from '@lvce-editor/constants'
 import { DragAndDropWorker, RendererWorker } from '@lvce-editor/rpc-registry'
 import type { MainAreaState } from '../src/parts/MainAreaState/MainAreaState.ts'
@@ -164,6 +164,10 @@ const createStateWithTwoTabs = (): MainAreaState => {
     },
   }
 }
+
+afterEach(() => {
+  jest.useRealTimers()
+})
 
 test('clears the drag overlay when no uri is dropped', async () => {
   using _dragRpc = registerDroppedUris([])
@@ -578,6 +582,7 @@ test('sets a dropped folder path as the workspace folder', async () => {
 })
 
 test('does not wait for a workspace reload after dropping a folder', async () => {
+  jest.useFakeTimers()
   const workspaceUri = 'html:///dropped-files/1/1/native-folder/'
   const workspaceReload = Promise.withResolvers<void>()
   const workspaceReloadStarted = Promise.withResolvers<void>()
@@ -600,7 +605,7 @@ test('does not wait for a workspace reload after dropping a folder', async () =>
   }
   const drop = runDrop()
   await workspaceReloadStarted.promise
-  await new Promise<void>((resolve) => setTimeout(resolve, 0))
+  await jest.advanceTimersByTimeAsync(0)
   const completedBeforeReload = dropCompleted
   workspaceReload.resolve()
   await drop

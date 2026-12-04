@@ -1,4 +1,4 @@
-import { expect, test } from '@jest/globals'
+import { afterEach, expect, jest, test } from '@jest/globals'
 import type { ClosedTabEntry, EditorGroup, Tab } from '../src/parts/MainAreaState/MainAreaState.ts'
 import { addClosedTabs } from '../src/parts/AddClosedTabs/AddClosedTabs.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
@@ -6,7 +6,12 @@ import { mockCacheStorage } from '../test-support/MockCacheStorage.ts'
 
 const closedTabsKeyRegex = /^https:\/\/lvce-editor\.invalid\/closed-tabs\/session-.+\/7$/
 
+afterEach(() => {
+  jest.useRealTimers()
+})
+
 test('addClosedTabs stores compact entries outside of main area component state', async () => {
+  jest.useFakeTimers()
   using mockRpc = mockCacheStorage({
     getJson: () => [],
     setJson: () => undefined,
@@ -33,7 +38,7 @@ test('addClosedTabs stores compact entries outside of main area component state'
   const entries: readonly ClosedTabEntry[] = [{ group, groupIndex: 0, tab, tabIndex: 0 }]
 
   const result = addClosedTabs(state, entries)
-  await new Promise((resolve) => setTimeout(resolve, 0))
+  await jest.advanceTimersByTimeAsync(0)
 
   expect(result).toBe(state)
   expect(result).not.toHaveProperty('closedTabs')

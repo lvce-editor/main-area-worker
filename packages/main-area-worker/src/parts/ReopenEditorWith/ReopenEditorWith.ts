@@ -155,7 +155,7 @@ export const reopenEditorWith = async (context: AsyncCommandContext<MainAreaStat
   await context.updateState(() => readyState)
   if (oldEditorUid !== -1) {
     try {
-      await RendererWorker.invoke('Viewlet.dispose', oldEditorUid)
+      await RendererWorker.disposeEditor(oldEditorUid)
     } catch {
       // Reopening should still proceed if the previous viewlet was already disposed.
     }

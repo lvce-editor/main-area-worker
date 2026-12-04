@@ -21,7 +21,7 @@ export const closeAllCommand = async (close: CloseFunction, state: MainAreaState
   await Promise.all(
     editorUids.map(async (editorUid) => {
       try {
-        await RendererWorker.invoke('Viewlet.dispose', editorUid)
+        await RendererWorker.disposeEditor(editorUid)
       } catch {
         // Ignore missing or already disposed viewlets.
       }

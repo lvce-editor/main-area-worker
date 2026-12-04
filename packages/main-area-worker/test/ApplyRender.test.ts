@@ -1,10 +1,14 @@
-import { expect, test } from '@jest/globals'
+import { afterEach, expect, jest, test } from '@jest/globals'
 import { ViewletCommand } from '@lvce-editor/constants'
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 import type { MainAreaState } from '../src/parts/MainAreaState/MainAreaState.ts'
 import * as ApplyRender from '../src/parts/ApplyRender/ApplyRender.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import * as DiffType from '../src/parts/DiffType/DiffType.ts'
+
+afterEach(() => {
+  jest.useRealTimers()
+})
 
 test('applyRender should return empty array when diffResult is empty', () => {
   const oldState: MainAreaState = createDefaultState()
@@ -106,6 +110,7 @@ test('applyRender should handle mixed valid and invalid diffTypes', () => {
 })
 
 test('applyRender should omit renderers that produce no commands', async () => {
+  jest.useFakeTimers()
   using mockRpc = RendererWorker.registerMockRpc({
     'Viewlet.dispose': async () => {},
   })
@@ -118,8 +123,6 @@ test('applyRender should omit renderers that produce no commands', async () => {
   }
 
   expect(ApplyRender.applyRender(oldState, newState, [DiffType.RenderPendingViewletUpdate])).toEqual([])
-  await new Promise((resolve) => {
-    setTimeout(resolve, 75)
-  })
+  await jest.advanceTimersByTimeAsync(75)
   expect(mockRpc.invocations).toEqual([['Viewlet.dispose', 1]])
 })

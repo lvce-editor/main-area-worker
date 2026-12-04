@@ -4,5 +4,5 @@ import type { ViewletCommand } from '../ViewletCommand/ViewletCommand.ts'
 export const handleDispose = async (command: Extract<ViewletCommand, { type: 'dispose' }>): Promise<void> => {
   // Fully destroys viewlet
 
-  await RendererWorker.invoke('Viewlet.dispose', command.instanceId)
+  await RendererWorker.disposeEditor(command.instanceId)
 }

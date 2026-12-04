@@ -1,8 +1,7 @@
 import { expect, test } from '@jest/globals'
 import { mockWorkerGlobalRpc } from '@lvce-editor/rpc'
-import { RendererProcess as RendererProcessRegistry, RendererWorker } from '@lvce-editor/rpc-registry'
+import { RendererProcess as RendererProcessRegistry, RendererWorker, RendererProcess } from '@lvce-editor/rpc-registry'
 import * as MainAreaMain from '../src/parts/MainAreaMain/MainAreaMain.ts'
-import * as RendererProcess from '../src/parts/RendererProcess/RendererProcess.ts'
 
 test('connects the renderer process over the native web worker rpc', async () => {
   const { dispose } = mockWorkerGlobalRpc()

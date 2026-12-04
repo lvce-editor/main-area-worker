@@ -1,9 +1,9 @@
 import { ViewletCommand } from '@lvce-editor/constants'
+import { RendererProcess } from '@lvce-editor/rpc-registry'
 import type { RenderCommand } from '../RenderCommand/RenderCommand.ts'
 import * as ApplyRender from '../ApplyRender/ApplyRender.ts'
 import * as Diff from '../Diff/Diff.ts'
 import * as SourceControlStates from '../MainAreaStates/MainAreaStates.ts'
-import * as RendererProcess from '../RendererProcess/RendererProcess.ts'
 
 export const render2 = (uid: number, _diffResult: readonly number[]): readonly RenderCommand[] | Promise<readonly RenderCommand[]> => {
   const { newState, oldState } = SourceControlStates.get(uid)

@@ -1,7 +1,6 @@
-import { RendererWorker } from '@lvce-editor/rpc-registry'
+import { RendererWorker, RendererProcess } from '@lvce-editor/rpc-registry'
 import type { MainAreaState } from '../MainAreaState/MainAreaState.ts'
 import * as ClassNames from '../ClassNames/ClassNames.ts'
-import * as RendererProcess from '../RendererProcess/RendererProcess.ts'
 import { selectTab } from '../SelectTab/SelectTab.ts'
 
 const getFocusIndex = (key: string, index: number, tabCount: number): number => {

@@ -1,8 +1,7 @@
-import { RendererWorker } from '@lvce-editor/rpc-registry'
+import { RendererWorker, RendererProcess } from '@lvce-editor/rpc-registry'
 import type { MainAreaState } from '../MainAreaState/MainAreaState.ts'
 import * as ApplicationRpc from '../ApplicationRpc/ApplicationRpc.ts'
 import { getActiveTab } from '../GetActiveTab/GetActiveTab.ts'
-import * as RendererProcess from '../RendererProcess/RendererProcess.ts'
 
 export const focus = async (state: MainAreaState): Promise<MainAreaState> => {
   const activeTab = getActiveTab(state)

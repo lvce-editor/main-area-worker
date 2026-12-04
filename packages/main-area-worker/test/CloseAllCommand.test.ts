@@ -1,11 +1,16 @@
-import { expect, test } from '@jest/globals'
+import { afterEach, expect, jest, test } from '@jest/globals'
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 import type { MainAreaState } from '../src/parts/MainAreaState/MainAreaState.ts'
 import { closeAll } from '../src/parts/CloseAll/CloseAll.ts'
 import { closeAllCommand } from '../src/parts/CloseAllCommand/CloseAllCommand.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 
+afterEach(() => {
+  jest.useRealTimers()
+})
+
 test('closeAllCommand renders the empty layout before concurrently disposing editors', async () => {
+  jest.useFakeTimers()
   const dispose = Promise.withResolvers<void>()
   const invocations: (string | number)[] = []
   using mockRpc = RendererWorker.registerMockRpc({
@@ -45,7 +50,7 @@ test('closeAllCommand renders the empty layout before concurrently disposing edi
     completed = true
     return result
   })()
-  await new Promise((resolve) => setTimeout(resolve, 0))
+  await jest.advanceTimersByTimeAsync(0)
 
   expect(invocations).toEqual(['render', 101, 102])
   expect(completed).toBe(false)

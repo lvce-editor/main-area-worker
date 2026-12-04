@@ -1,10 +1,15 @@
-import { expect, test } from '@jest/globals'
+import { afterEach, expect, jest, test } from '@jest/globals'
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { modules } from '../src/parts/DiffModules/DiffModules.ts'
 import { renderPendingViewletUpdate } from '../src/parts/RenderPendingViewletUpdate/RenderPendingViewletUpdate.ts'
 
+afterEach(() => {
+  jest.useRealTimers()
+})
+
 test('pending viewlet update focuses the replacement, schedules disposal, and is cleared', async () => {
+  jest.useFakeTimers()
   using mockRpc = RendererWorker.registerMockRpc({
     'Viewlet.dispose': async () => undefined,
   })
@@ -22,12 +27,13 @@ test('pending viewlet update focuses the replacement, schedules disposal, and is
   expect(newState.pendingViewletUpdate).toBeUndefined()
   expect(modules[2](oldState, newState)).toBe(true)
 
-  await new Promise((resolve) => setTimeout(resolve, 60))
+  await jest.advanceTimersByTimeAsync(60)
 
   expect(mockRpc.invocations).toEqual([['Viewlet.dispose', 123]])
 })
 
 test('pending viewlet update without replacement only schedules disposal', async () => {
+  jest.useFakeTimers()
   using mockRpc = RendererWorker.registerMockRpc({
     'Viewlet.dispose': async () => undefined,
   })
@@ -42,12 +48,13 @@ test('pending viewlet update without replacement only schedules disposal', async
   expect(renderPendingViewletUpdate(oldState, newState)).toEqual([])
   expect(newState.pendingViewletUpdate).toBeUndefined()
 
-  await new Promise((resolve) => setTimeout(resolve, 60))
+  await jest.advanceTimersByTimeAsync(60)
 
   expect(mockRpc.invocations).toEqual([['Viewlet.dispose', 123]])
 })
 
 test('stale pending viewlet updates are ignored after the first render', async () => {
+  jest.useFakeTimers()
   using mockRpc = RendererWorker.registerMockRpc({
     'Viewlet.dispose': async () => undefined,
   })
@@ -63,7 +70,7 @@ test('stale pending viewlet updates are ignored after the first render', async (
   expect(renderPendingViewletUpdate(oldState, newState)).toEqual(['Viewlet.setFocusContext', 122, 12, 0, 122, 'Editor'])
   expect(renderPendingViewletUpdate(oldState, newState)).toEqual([])
 
-  await new Promise((resolve) => setTimeout(resolve, 60))
+  await jest.advanceTimersByTimeAsync(60)
 
   expect(mockRpc.invocations).toEqual([['Viewlet.dispose', 123]])
 })

@@ -19,7 +19,7 @@ export const disposeEditors = async (editorUids: readonly number[]): Promise<voi
     }
     deferred.delete(editorUid)
     try {
-      await RendererWorker.invoke('Viewlet.dispose', editorUid)
+      await RendererWorker.disposeEditor(editorUid)
     } catch {
       // Silently ignore errors during disposal
       // Viewlet may already be disposed or renderer worker may not be available

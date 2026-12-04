@@ -1,8 +1,12 @@
-import { expect, test } from '@jest/globals'
+import { afterEach, expect, jest, test } from '@jest/globals'
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 import type { MainAreaState } from '../src/parts/MainAreaState/MainAreaState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { selectTab } from '../src/parts/SelectTab/SelectTab.ts'
+
+afterEach(() => {
+  jest.useRealTimers()
+})
 
 test('selectTab should update active group and tab with valid indexes', async () => {
   using mockRpc = RendererWorker.registerMockRpc({})
@@ -235,6 +239,7 @@ test('selectTab should switch to different group', async () => {
 })
 
 test('selectTab switches before the outgoing editor finishes blurring', async () => {
+  jest.useFakeTimers()
   const { promise: blurPromise, resolve: resolveBlur } = Promise.withResolvers<void>()
   using mockRpc = RendererWorker.registerMockRpc({
     'Viewlet.executeViewletCommand': () => blurPromise,
@@ -286,7 +291,9 @@ test('selectTab switches before the outgoing editor finishes blurring', async ()
       await selectTab(state, 0, 1)
       return 'selected'
     }
-    const result = await Promise.race([select(), new Promise<'waiting-for-blur'>((resolve) => setTimeout(resolve, 50, 'waiting-for-blur'))])
+    const selection = Promise.race([select(), new Promise<'waiting-for-blur'>((resolve) => setTimeout(resolve, 50, 'waiting-for-blur'))])
+    await jest.advanceTimersByTimeAsync(50)
+    const result = await selection
     expect(result).toBe('selected')
     expect(mockRpc.invocations).toContainEqual(['Viewlet.executeViewletCommand', 42, 'handleBlur'])
   } finally {

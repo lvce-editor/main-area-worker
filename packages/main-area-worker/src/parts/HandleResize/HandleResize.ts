@@ -6,7 +6,7 @@ import { getEditorGroupContentBounds } from '../GetEditorGroupBounds/GetEditorGr
 
 const resizeChild = async (editorUid: number, dimensions: Bounds): Promise<readonly RenderCommand[]> => {
   try {
-    return await RendererWorker.invoke('Viewlet.resize', editorUid, dimensions)
+    return await RendererWorker.resizeViewlet(editorUid, dimensions)
   } catch {
     return []
   }

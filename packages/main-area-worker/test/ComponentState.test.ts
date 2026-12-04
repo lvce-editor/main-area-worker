@@ -1,9 +1,13 @@
-import { expect, test } from '@jest/globals'
+import { afterEach, expect, jest, test } from '@jest/globals'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { getComponentDom } from '../src/parts/GetComponentDom/GetComponentDom.ts'
 import { getComponentState } from '../src/parts/GetComponentState/GetComponentState.ts'
 import * as MainAreaStates from '../src/parts/MainAreaStates/MainAreaStates.ts'
 import { setComponentState } from '../src/parts/SetComponentState/SetComponentState.ts'
+
+afterEach(() => {
+  jest.useRealTimers()
+})
 
 test('gets and sets the live component state', async () => {
   const uid = 101
@@ -34,6 +38,7 @@ test('preserves numeric editor limits after a JSON round trip', async () => {
 })
 
 test('sets component state while a serial command is running', async () => {
+  jest.useFakeTimers()
   const uid = 104
   const oldState = { ...createDefaultState(), tabHeight: 35, uid }
   const newState = { ...oldState, tabHeight: 41 }
@@ -53,10 +58,9 @@ test('sets component state while a serial command is running', async () => {
       await settingState
       return true
     }
-    const completedWithoutWaitingForTheSerialCommand = await Promise.race([
-      waitForSettingState(),
-      new Promise<false>((resolveTimeout) => setTimeout(resolveTimeout, 100, false)),
-    ])
+    const completion = Promise.race([waitForSettingState(), new Promise<false>((resolveTimeout) => setTimeout(resolveTimeout, 100, false))])
+    await jest.advanceTimersByTimeAsync(100)
+    const completedWithoutWaitingForTheSerialCommand = await completion
     expect(completedWithoutWaitingForTheSerialCommand).toBe(true)
     expect(getComponentState(uid)).toMatchObject({ tabHeight: 41 })
   } finally {

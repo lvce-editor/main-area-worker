@@ -1,4 +1,4 @@
-import { expect, jest, test } from '@jest/globals'
+import { afterEach, expect, jest, test } from '@jest/globals'
 import { createMockRpc } from '@lvce-editor/rpc'
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 import * as ApplyRender from '../src/parts/ApplyRender/ApplyRender.ts'
@@ -10,6 +10,10 @@ import { ensureActiveGroup } from '../src/parts/EnsureActiveGroup/EnsureActiveGr
 import * as MainAreaStates from '../src/parts/MainAreaStates/MainAreaStates.ts'
 import * as Render2 from '../src/parts/Render2/Render2.ts'
 import * as RendererProcess from '../src/parts/RendererProcess/RendererProcess.ts'
+
+afterEach(() => {
+  jest.useRealTimers()
+})
 
 test('render2 returns renderer commands when no direct renderer is connected', () => {
   const uid = 1
@@ -59,6 +63,7 @@ test('render2 queues renderer commands and returns a lightweight commit marker',
 })
 
 test('render2 returns focus commands to the renderer worker when rendering directly', async () => {
+  jest.useFakeTimers()
   using mockRpc = RendererWorker.registerMockRpc({
     'Viewlet.dispose': async () => undefined,
   })
@@ -83,7 +88,7 @@ test('render2 returns focus commands to the renderer worker when rendering direc
     ['Viewlet.setFocusContext', 5, 12, 0, 5, 'Editor'],
     ['Viewlet.commitPending', uid, 17],
   ])
-  await new Promise((resolve) => setTimeout(resolve, 60))
+  await jest.advanceTimersByTimeAsync(60)
   expect(mockRpc.invocations).toEqual([['Viewlet.dispose', 4]])
 })
 

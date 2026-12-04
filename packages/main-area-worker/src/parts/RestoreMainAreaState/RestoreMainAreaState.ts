@@ -1,3 +1,4 @@
+import type { EditorInput } from '../EditorInput/EditorInput.ts'
 import type { MainAreaState } from '../MainAreaState/MainAreaState.ts'
 import type { MainAreaLayout } from '../MainAreaState/MainAreaState.ts'
 import { isValidMainAreaLayout } from '../IsValidMainAreaLayout/IsValidMainAreaLayout.ts'
@@ -8,7 +9,16 @@ interface SavedMainAreaState {
   version: string
 }
 
-const normalizeRestoredTab = (tab: any): any => {
+interface StoredTab {
+  readonly editorInput?: EditorInput
+  readonly editorType?: unknown
+  readonly errorMessage?: unknown
+  readonly isPreview?: boolean
+  readonly loadingState?: unknown
+  readonly uri?: unknown
+}
+
+const normalizeRestoredTab = (tab: StoredTab | null | undefined): StoredTab & { readonly editorUid: number; readonly isDirty: boolean } => {
   const { errorMessage: _errorMessage, loadingState: _loadingState, ...rest } = tab ?? {}
   const normalizedTab = normalizeTabEditorInput(rest)
   return {
@@ -30,8 +40,12 @@ const normalizeLayoutTabsForRestore = (layout: unknown): unknown => {
   return {
     ...value,
     activeGroupId: value.activeGroupId === undefined ? -1 : value.activeGroupId,
-    groups: value.groups.map((group: any) => {
-      if (!group || typeof group !== 'object' || !Array.isArray(group.tabs)) {
+    groups: value.groups.map((rawGroup: unknown) => {
+      if (!rawGroup || typeof rawGroup !== 'object') {
+        return rawGroup
+      }
+      const group = rawGroup as { readonly activeTabId?: unknown; readonly direction?: unknown; readonly tabs?: readonly StoredTab[] }
+      if (!Array.isArray(group.tabs)) {
         return group
       }
       const { direction } = Object.hasOwn(group, 'direction') ? group : value

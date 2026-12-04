@@ -1,8 +1,9 @@
 import { WhenExpression } from '@lvce-editor/constants'
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 import type { MainAreaState } from '../MainAreaState/MainAreaState.ts'
+import type { RenderCommand } from '../RenderCommand/RenderCommand.ts'
 
-export const renderPendingViewletUpdate = (oldState: MainAreaState, newState: MainAreaState): readonly any[] => {
+export const renderPendingViewletUpdate = (oldState: MainAreaState, newState: MainAreaState): RenderCommand | readonly [] => {
   const update = newState.pendingViewletUpdate
   newState.pendingViewletUpdate = undefined
   if (!update) {

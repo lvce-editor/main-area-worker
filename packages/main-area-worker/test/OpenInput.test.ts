@@ -11,11 +11,9 @@ import { openInput, openInputWithContext } from '../src/parts/OpenInput/OpenInpu
 import { updateTab } from '../src/parts/UpdateTab/UpdateTab.ts'
 
 const isSetupInvocation = ([command]: readonly unknown[]): boolean =>
-  command !== 'FileSystem.getFileSize' &&
-  command !== 'Preferences.get' &&
-  command !== 'Viewlet.getTitle' &&
-  command !== 'Layout.renderMainAreaPending' &&
-  command !== 'Viewlet.runLoadContentLater'
+  ['FileSystem.getFileSize', 'Preferences.get', 'Viewlet.getTitle', 'Layout.renderMainAreaPending', 'Viewlet.runLoadContentLater'].every(
+    (method) => method !== command,
+  )
 
 afterEach(() => {
   MainAreaStates.clear()

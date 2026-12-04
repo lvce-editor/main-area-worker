@@ -1,3 +1,4 @@
+import { i18nString } from '@lvce-editor/i18n'
 import { AriaRoles, text, type VirtualDomNode, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
 import type { EditorGroup, Tab } from '../MainAreaState/MainAreaState.ts'
 import * as ClassNames from '../ClassNames/ClassNames.ts'
@@ -5,6 +6,7 @@ import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEven
 import * as InputName from '../InputName/InputName.ts'
 import { isHtmlFile } from '../IsHtmlFile/IsHtmlFile.ts'
 import * as MainStrings from '../MainStrings/MainStrings.ts'
+import { PreviewAction, SplitActionText } from '../UiStrings/UiStrings.ts'
 
 const previewIconNode: VirtualDomNode = {
   childCount: 0,
@@ -25,7 +27,7 @@ export const renderEditorGroupActions = (group: EditorGroup, groupIndex: number,
   if (showTogglePreview) {
     buttons.push(
       {
-        ariaLabel: 'Preview',
+        ariaLabel: i18nString(PreviewAction),
         childCount: 1,
         className: ClassNames.IconButton,
         'data-action': InputName.TogglePreview,
@@ -51,7 +53,7 @@ export const renderEditorGroupActions = (group: EditorGroup, groupIndex: number,
         title: MainStrings.splitEditorGroup(),
         type: VirtualDomElements.Button,
       },
-      text('split'),
+      text(i18nString(SplitActionText)),
     )
   }
 

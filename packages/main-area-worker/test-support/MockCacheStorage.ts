@@ -32,7 +32,7 @@ export const mockCacheStorage = (handlers: {
         return result === undefined ? { success: true } : result
       }
       if (command === 'Cache.removeCacheStorageItem') {
-        return handlers.remove ? handlers.remove(key) : true
+        return handlers.remove?.(key) ?? true
       }
       throw new Error(`Unexpected cache worker command: ${command} (${cacheName}, ${JSON.stringify(headers)})`)
     },

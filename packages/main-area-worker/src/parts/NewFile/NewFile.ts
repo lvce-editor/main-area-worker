@@ -1,3 +1,4 @@
+import type { EditorGroup } from '../EditorGroup/EditorGroup.ts'
 import type { MainAreaState, Tab } from '../MainAreaState/MainAreaState.ts'
 import * as Assert from '../Assert/Assert.ts'
 import { createEmptyGroup } from '../CreateEmptyGroup/CreateEmptyGroup.ts'
@@ -20,7 +21,8 @@ export const newFile = async (state: MainAreaState): Promise<MainAreaState> => {
   const { activeGroupId, groups } = layout
 
   // Find the active group
-  const activeGroup = activeGroupId === -1 ? groups.find((group) => group.isFocused) : groups.find((group) => group.id === activeGroupId)
+  const matchesActiveGroup = (group: Readonly<EditorGroup>): boolean => (activeGroupId === -1 ? group.isFocused : group.id === activeGroupId)
+  const activeGroup = groups.find(matchesActiveGroup)
 
   // Prepare initial state
   let newState = state

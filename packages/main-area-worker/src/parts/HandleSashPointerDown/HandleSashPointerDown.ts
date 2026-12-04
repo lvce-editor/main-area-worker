@@ -11,10 +11,7 @@ export const handleSashPointerDown = async (state: MainAreaState, sashId: string
   const { direction, groups } = layout
   const beforeGroup = groups.find((group) => group.id === parsed.beforeGroupId)
   const afterGroup = groups.find((group) => group.id === parsed.afterGroupId)
-  if (!beforeGroup || !afterGroup) {
-    return state
-  }
-  if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) {
+  if (!beforeGroup || !afterGroup || !Number.isFinite(clientX) || !Number.isFinite(clientY)) {
     return state
   }
   const segments = getGroupSegments(groups, direction)

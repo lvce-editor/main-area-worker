@@ -31,6 +31,7 @@ const getLayout = (savedState: unknown, label: string): SavedLayout => {
   return layout as SavedLayout
 }
 
+// The scenario requires the full editor layout and its editor groups.
 export const skip = 1
 
 export const test: Test = async ({ Command, FileSystem, Main, Workspace }) => {

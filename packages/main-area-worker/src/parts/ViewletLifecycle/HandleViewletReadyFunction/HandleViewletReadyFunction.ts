@@ -4,10 +4,10 @@ import * as LoadingState from '../../LoadingState/LoadingState.ts'
 import { updateTab } from '../../LoadTabContent/LoadTabContent.ts'
 
 /**
- * Called when renderer reports viewlet finished creating.
- * With reference nodes, attachment is handled automatically by virtual DOM rendering.
- * No commands needed - state update is sufficient.
- */
+Called when renderer reports viewlet finished creating.
+With reference nodes, attachment is handled automatically by virtual DOM rendering.
+No commands needed - state update is sufficient.
+*/
 export const handleViewletReady = (state: MainAreaState, editorUid: number, title?: string): MainAreaState => {
   if (editorUid === -1) {
     throw new Error('Invalid editorUid -1')

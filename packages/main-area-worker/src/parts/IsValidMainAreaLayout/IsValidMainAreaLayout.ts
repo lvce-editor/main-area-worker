@@ -9,15 +9,7 @@ export const isValidMainAreaLayout = (layout: unknown): layout is MainAreaLayout
 
   const layoutObj = layout as Record<string, unknown>
 
-  if (typeof layoutObj.activeGroupId !== 'number') {
-    return false
-  }
-
-  if (!isLayoutDirection(layoutObj.direction)) {
-    return false
-  }
-
-  if (!Array.isArray(layoutObj.groups)) {
+  if (typeof layoutObj.activeGroupId !== 'number' || !isLayoutDirection(layoutObj.direction) || !Array.isArray(layoutObj.groups)) {
     return false
   }
 

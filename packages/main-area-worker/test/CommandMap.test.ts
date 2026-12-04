@@ -35,5 +35,5 @@ test('commandMap - includes tab drag lifecycle commands', () => {
 })
 
 test('commandMap - resize returns no commands for an unknown instance', async () => {
-  expect(await commandMap['MainArea.resize'](999, {})).toEqual([])
+  expect(await commandMap['MainArea.resize'](999, { height: 0, width: 0, x: 0, y: 0 })).toEqual([])
 })

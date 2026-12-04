@@ -1,8 +1,10 @@
+import { i18nString } from '@lvce-editor/i18n'
 import { type VirtualDomNode, mergeClassNames, text, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
 import * as ClassNames from '../../ClassNames/ClassNames.ts'
 import * as DomEventListenerFunctions from '../../DomEventListenerFunctions/DomEventListenerFunctions.ts'
 import * as InputName from '../../InputName/InputName.ts'
 import * as MainStrings from '../../MainStrings/MainStrings.ts'
+import { EditorErrorMessage } from '../../UiStrings/UiStrings.ts'
 
 const textEditorErrorNode: VirtualDomNode = {
   childCount: 1,
@@ -31,5 +33,12 @@ const retryButtonNode: VirtualDomNode = {
 }
 
 export const renderError = (errorMessage: string): readonly VirtualDomNode[] => {
-  return [textEditorErrorNode, editorContentErrorNode, paragraphNode, text(`Error: ${errorMessage}`), retryButtonNode, text(MainStrings.retry())]
+  return [
+    textEditorErrorNode,
+    editorContentErrorNode,
+    paragraphNode,
+    text(i18nString(EditorErrorMessage).replace('{message}', () => errorMessage)),
+    retryButtonNode,
+    text(MainStrings.retry()),
+  ]
 }

@@ -26,7 +26,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   const border = sash.locator('.SashBorder')
   const pointerDown = { bubbles: true, button: 0, buttons: 1, clientX: 1, clientY: 200, pointerId: 1, pointerType: 'mouse' }
   const editorGroups = Locator('.EditorGroup')
-  const firstGroup = editorGroups.first()
+  const firstGroup = editorGroups.nth(0)
   const secondGroup = editorGroups.nth(1)
   const { actual: initialFirstGroupWidth } = await Command.execute('TestFrameWork.checkConditionError', 'toHaveJSProperty', firstGroup, {
     key: 'clientWidth',
@@ -36,18 +36,18 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   })
 
   await Command.execute('PointerCapture.mock')
-  await Command.execute('TestFrameWork.performAction', border, 'dispatchEvent', { init: pointerDown as any, type: 'pointerdown' })
+  await Command.execute('TestFrameWork.performAction', border, 'dispatchEvent', { init: pointerDown, type: 'pointerdown' })
   await waitForNextFrame()
   await Command.execute('TestFrameWork.performAction', border, 'dispatchEvent', {
-    init: { ...pointerDown, clientX: 900 } as any,
+    init: { ...pointerDown, clientX: 900 },
     type: 'pointermove',
   })
   await waitForNextFrame()
   await Command.execute('TestFrameWork.performAction', border, 'dispatchEvent', {
-    init: { ...pointerDown, buttons: 0, clientX: 900 } as any,
+    init: { ...pointerDown, buttons: 0, clientX: 900 },
     type: 'pointerup',
   })
-  await Command.execute('TestFrameWork.performAction', border, 'dispatchEvent', { init: {} as any, type: 'lostpointercapture' })
+  await Command.execute('TestFrameWork.performAction', border, 'dispatchEvent', { init: {}, type: 'lostpointercapture' })
   await waitForNextFrame()
 
   const { actual: resizedFirstGroupWidth } = await Command.execute('TestFrameWork.checkConditionError', 'toHaveJSProperty', firstGroup, {
@@ -63,17 +63,17 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   }
 
   await Command.execute('TestFrameWork.performAction', border, 'dispatchEvent', {
-    init: { ...pointerDown, clientX: 900 } as any,
+    init: { ...pointerDown, clientX: 900 },
     type: 'pointerdown',
   })
   await waitForNextFrame()
-  await Command.execute('TestFrameWork.performAction', border, 'dispatchEvent', { init: { ...pointerDown, clientX: 1 } as any, type: 'pointermove' })
+  await Command.execute('TestFrameWork.performAction', border, 'dispatchEvent', { init: { ...pointerDown, clientX: 1 }, type: 'pointermove' })
   await waitForNextFrame()
   await Command.execute('TestFrameWork.performAction', border, 'dispatchEvent', {
-    init: { ...pointerDown, buttons: 0, clientX: 1 } as any,
+    init: { ...pointerDown, buttons: 0, clientX: 1 },
     type: 'pointerup',
   })
-  await Command.execute('TestFrameWork.performAction', border, 'dispatchEvent', { init: {} as any, type: 'lostpointercapture' })
+  await Command.execute('TestFrameWork.performAction', border, 'dispatchEvent', { init: {}, type: 'lostpointercapture' })
   await waitForNextFrame()
 
   const { actual: restoredFirstGroupWidth } = await Command.execute('TestFrameWork.checkConditionError', 'toHaveJSProperty', firstGroup, {

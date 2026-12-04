@@ -17,7 +17,7 @@ export const applyDropAction = async (
     case 'openFiles': {
       if (action.uris.length > 0 && splitDirection !== EditorSplitDirection.None) {
         await context.updateState((state) => splitForDrop(state, splitDirection, targetGroupId))
-      } else if (action.uris.length > 0 && targetGroupId !== undefined) {
+      } else if (targetGroupId !== undefined && action.uris.length > 0) {
         await context.updateState((state) => focusEditorGroup(state, targetGroupId))
       }
       await openUrisWithContext(context, action.uris, splitDirection === EditorSplitDirection.None)

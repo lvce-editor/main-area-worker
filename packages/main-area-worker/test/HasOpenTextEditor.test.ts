@@ -1,9 +1,9 @@
 import { expect, test } from '@jest/globals'
-import type { MainAreaState } from '../src/parts/MainAreaState/MainAreaState.ts'
+import type { MainAreaState, Tab } from '../src/parts/MainAreaState/MainAreaState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { hasOpenTextEditor } from '../src/parts/HasOpenTextEditor/HasOpenTextEditor.ts'
 
-const createStateWithTabs = (tabs: readonly any[]): MainAreaState => ({
+const createStateWithTabs = (tabs: readonly Tab[]): MainAreaState => ({
   ...createDefaultState(),
   layout: {
     activeGroupId: 1,
@@ -22,8 +22,8 @@ const createStateWithTabs = (tabs: readonly any[]): MainAreaState => ({
   },
 })
 
-const createTab = (type: string, uri = 'file:///test'): any => ({
-  editorInput: { type, uri },
+const createTab = (type: string, uri = 'file:///test'): Tab => ({
+  editorInput: { type, uri } as Tab['editorInput'],
   editorUid: 1,
   icon: '',
   id: 1,

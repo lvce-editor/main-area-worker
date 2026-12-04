@@ -4,7 +4,11 @@ import type { MainAreaState } from '../src/parts/MainAreaState/MainAreaState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { handleClickTab } from '../src/parts/HandleClickTab/HandleClickTab.ts'
 
-test('handleClickTab should return state unchanged when groupIndexRaw is empty', async () => {
+test.each([
+  { groupIndex: '', name: 'empty group index', tabIndex: '0' },
+  { groupIndex: '0', name: 'empty tab index', tabIndex: '' },
+  { groupIndex: '', name: 'empty group and tab indices', tabIndex: '' },
+] as const)('handleClickTab should leave state unchanged for $name', async ({ groupIndex, tabIndex }) => {
   using mockRpc = RendererWorker.registerMockRpc({})
 
   const state: MainAreaState = {
@@ -35,81 +39,7 @@ test('handleClickTab should return state unchanged when groupIndexRaw is empty',
     },
   }
 
-  const result = await handleClickTab(state, '', '0')
-
-  expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([])
-})
-
-test('handleClickTab should return state unchanged when indexRaw is empty', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({})
-
-  const state: MainAreaState = {
-    ...createDefaultState(),
-    layout: {
-      activeGroupId: 1,
-      direction: 1,
-      groups: [
-        {
-          activeTabId: 1,
-          direction: 1,
-          id: 1,
-          isEmpty: false,
-          isFocused: true,
-          size: 100,
-          tabs: [
-            {
-              editorUid: -1,
-              icon: '',
-              id: 1,
-              isDirty: false,
-              isPreview: false,
-              title: 'File 1',
-            },
-          ],
-        },
-      ],
-    },
-  }
-
-  const result = await handleClickTab(state, '0', '')
-
-  expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([])
-})
-
-test('handleClickTab should return state unchanged when both groupIndexRaw and indexRaw are empty', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({})
-
-  const state: MainAreaState = {
-    ...createDefaultState(),
-    layout: {
-      activeGroupId: 1,
-      direction: 1,
-      groups: [
-        {
-          activeTabId: 1,
-          direction: 1,
-          id: 1,
-          isEmpty: false,
-          isFocused: true,
-          size: 100,
-          tabs: [
-            {
-              editorUid: -1,
-              icon: '',
-              id: 1,
-              isDirty: false,
-              isPreview: false,
-              title: 'File 1',
-            },
-          ],
-        },
-      ],
-    },
-  }
-
-  const result = await handleClickTab(state, '', '')
+  const result = await handleClickTab(state, groupIndex, tabIndex)
 
   expect(result).toBe(state)
   expect(mockRpc.invocations).toEqual([])
@@ -238,7 +168,12 @@ test('handleClickTab should select tab from second group', async () => {
   expect(mockRpc.invocations).toEqual([])
 })
 
-test('handleClickTab should return state unchanged when groupIndex is out of bounds', async () => {
+test.each([
+  { description: 'handleClickTab should return state unchanged when groupIndex is out of bounds', groupIndex: '5', tabIndex: '0' },
+  { description: 'handleClickTab should return state unchanged when tab index is out of bounds', groupIndex: '0', tabIndex: '10' },
+  { description: 'handleClickTab should return state unchanged when groupIndex is negative', groupIndex: '-1', tabIndex: '0' },
+  { description: 'handleClickTab should return state unchanged when tab index is negative', groupIndex: '0', tabIndex: '-1' },
+] as const)('$description', async ({ groupIndex, tabIndex }) => {
   using mockRpc = RendererWorker.registerMockRpc({})
 
   const state: MainAreaState = {
@@ -269,118 +204,7 @@ test('handleClickTab should return state unchanged when groupIndex is out of bou
     },
   }
 
-  const result = await handleClickTab(state, '5', '0')
-
-  expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([])
-})
-
-test('handleClickTab should return state unchanged when tab index is out of bounds', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({})
-
-  const state: MainAreaState = {
-    ...createDefaultState(),
-    layout: {
-      activeGroupId: 1,
-      direction: 1,
-      groups: [
-        {
-          activeTabId: 1,
-          direction: 1,
-          id: 1,
-          isEmpty: false,
-          isFocused: true,
-          size: 100,
-          tabs: [
-            {
-              editorUid: -1,
-              icon: '',
-              id: 1,
-              isDirty: false,
-              isPreview: false,
-              title: 'File 1',
-            },
-          ],
-        },
-      ],
-    },
-  }
-
-  const result = await handleClickTab(state, '0', '10')
-
-  expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([])
-})
-
-test('handleClickTab should return state unchanged when groupIndex is negative', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({})
-
-  const state: MainAreaState = {
-    ...createDefaultState(),
-    layout: {
-      activeGroupId: 1,
-      direction: 1,
-      groups: [
-        {
-          activeTabId: 1,
-          direction: 1,
-          id: 1,
-          isEmpty: false,
-          isFocused: true,
-          size: 100,
-          tabs: [
-            {
-              editorUid: -1,
-              icon: '',
-              id: 1,
-              isDirty: false,
-              isPreview: false,
-              title: 'File 1',
-            },
-          ],
-        },
-      ],
-    },
-  }
-
-  const result = await handleClickTab(state, '-1', '0')
-
-  expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([])
-})
-
-test('handleClickTab should return state unchanged when tab index is negative', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({})
-
-  const state: MainAreaState = {
-    ...createDefaultState(),
-    layout: {
-      activeGroupId: 1,
-      direction: 1,
-      groups: [
-        {
-          activeTabId: 1,
-          direction: 1,
-          id: 1,
-          isEmpty: false,
-          isFocused: true,
-          size: 100,
-          tabs: [
-            {
-              editorUid: -1,
-              icon: '',
-              id: 1,
-              isDirty: false,
-              isPreview: false,
-              title: 'File 1',
-            },
-          ],
-        },
-      ],
-    },
-  }
-
-  const result = await handleClickTab(state, '0', '-1')
+  const result = await handleClickTab(state, groupIndex, tabIndex)
 
   expect(result).toBe(state)
   expect(mockRpc.invocations).toEqual([])

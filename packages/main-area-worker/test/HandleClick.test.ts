@@ -3,28 +3,9 @@ import type { MainAreaState } from '../src/parts/MainAreaState/MainAreaState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import * as HandleClick from '../src/parts/HandleClick/HandleClick.ts'
 
-test('handleClick should return state unchanged when name is empty', () => {
-  const state: MainAreaState = createDefaultState()
-
-  const result = HandleClick.handleClick(state, '')
-
-  expect(result).toBe(state)
-})
-
-test('handleClick should return state unchanged when name is empty string', () => {
-  const state: MainAreaState = createDefaultState()
-
-  const result = HandleClick.handleClick(state, '')
-
-  expect(result).toBe(state)
-})
-
-test('handleClick should return state unchanged when name is provided', () => {
-  const state: MainAreaState = createDefaultState()
-
-  const result = HandleClick.handleClick(state, 'someAction')
-
-  expect(result).toBe(state)
+test.each(['', 'someAction'])('handleClick should leave the default state unchanged for %p', (name) => {
+  const state = createDefaultState()
+  expect(HandleClick.handleClick(state, name)).toBe(state)
 })
 
 test('handleClick should return the same state object', () => {

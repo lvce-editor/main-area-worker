@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-tab-context-menu-close'
 
+// The scenario requires the integrated editor and workspace fixture.
 export const skip = true
 
 export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
@@ -23,7 +24,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
 
   // act
   await Main.handleTabContextMenu(0, 0, 0)
-  const closeMenuItem = Locator('text=Close').first()
+  const closeMenuItem = Locator('.MenuItem', { hasText: 'Close' }).nth(0)
   await expect(closeMenuItem).toBeVisible()
   await Command.execute('Main.closeFocusedTab')
 

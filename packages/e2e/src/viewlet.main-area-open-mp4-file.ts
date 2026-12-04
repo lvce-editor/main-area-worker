@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-open-mp4-file'
 
+// The scenario requires the integrated editor and workspace fixture.
 export const skip = 1
 
 export const test: Test = async ({ expect, FileSystem, Locator, Main }) => {
@@ -14,6 +15,6 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main }) => {
   const tab = Locator('.MainTab[title$="test.mp4"]')
   await expect(tab).toBeVisible()
 
-  const video = Locator('video').first()
+  const video = Locator('video').nth(0)
   await expect(video).toBeVisible()
 }

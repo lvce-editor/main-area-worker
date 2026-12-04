@@ -32,7 +32,7 @@ export const getStateWithTab = (
     }
   }
 
-  const stateWithTab = ensureActiveGroup(currentState, uri, preview, title, editorInput)
+  const stateWithTab = ensureActiveGroup(currentState, uri, { editorInput, preview, title })
   return {
     stateWithTab,
     tabId: getActiveTabId(stateWithTab)!,

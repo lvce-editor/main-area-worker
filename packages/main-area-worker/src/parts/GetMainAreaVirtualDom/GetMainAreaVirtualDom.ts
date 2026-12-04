@@ -70,7 +70,7 @@ const renderSegmentChildren = (
       childCount++
     }
     if (segment.direction === undefined) {
-      children.push(...renderEditorGroup(segment.groups[0], segment.startIndex, splitButtonEnabled, true, tabDropIndicator))
+      children.push(...renderEditorGroup(segment.groups[0], segment.startIndex, { closeButtonEnabled: true, splitButtonEnabled, tabDropIndicator }))
       childCount++
       continue
     }
@@ -85,7 +85,7 @@ const renderSegmentChildren = (
         nestedChildren.push(...renderSash(nestedDirection, sashId))
       }
       const group = segment.groups[j]
-      nestedChildren.push(...renderEditorGroup(group, segment.startIndex + j, splitButtonEnabled, true, tabDropIndicator))
+      nestedChildren.push(...renderEditorGroup(group, segment.startIndex + j, { closeButtonEnabled: true, splitButtonEnabled, tabDropIndicator }))
     }
     children.push({
       childCount: nestedChildCount,
@@ -104,9 +104,11 @@ const renderSegmentChildren = (
 
 export const getMainAreaVirtualDom = (
   layout: MainAreaLayout,
-  splitButtonEnabled: boolean = false,
-  dragOverlay?: DragOverlay,
-  tabDropIndicator?: TabDropIndicator,
+  {
+    dragOverlay,
+    splitButtonEnabled = false,
+    tabDropIndicator,
+  }: { readonly splitButtonEnabled?: boolean; readonly dragOverlay?: DragOverlay; readonly tabDropIndicator?: TabDropIndicator } = {},
 ): readonly VirtualDomNode[] => {
   const { direction, groups } = layout
   if (groups.length === 1) {

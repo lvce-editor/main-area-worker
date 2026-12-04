@@ -1,6 +1,7 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-open-file-error'
+// The scenario requires the integrated editor and workspace fixture.
 export const skip = 1
 
 export const test: Test = async ({ expect, Extension, Locator, Main, Workspace }) => {

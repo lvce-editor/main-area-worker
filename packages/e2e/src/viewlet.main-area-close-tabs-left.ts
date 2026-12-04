@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-close-tabs-left'
 
+// The scenario needs the editor tab context action marked TODO below.
 export const skip = 1
 
 export const test: Test = async ({ expect, FileSystem, Locator, Main }) => {
@@ -33,7 +34,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main }) => {
   // act - select second tab and close tabs to the left
   await Main.selectTab(0, 1)
   await Main.handleTabContextMenu(0, 0, 0)
-  const closeLeftMenuItem = Locator('text=Close To The Left')
+  const closeLeftMenuItem = Locator('.MenuItem', { hasText: 'Close To The Left' })
   await expect(closeLeftMenuItem).toBeVisible()
   // TODO: implement close tabs left context menu action
 

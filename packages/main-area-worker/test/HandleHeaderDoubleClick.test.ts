@@ -80,8 +80,8 @@ test('handleHeaderDoubleClick should create a new untitled file when valid group
   expect(result).not.toBe(state)
   expect(result.layout.groups[0].tabs.length).toBeGreaterThan(1)
   expect(
-    mockRpc.invocations.filter(
-      ([command]) => command !== 'Viewlet.getTitle' && command !== 'Layout.renderMainAreaPending' && command !== 'Viewlet.focusSelector',
+    mockRpc.invocations.filter(([command]) =>
+      ['Viewlet.getTitle', 'Layout.renderMainAreaPending', 'Viewlet.focusSelector'].every((method) => method !== command),
     ),
   ).toHaveLength(1)
   expect(mockRpc.invocations[0][0]).toBe('Layout.createViewlet')
@@ -130,8 +130,8 @@ test('handleHeaderDoubleClick should add untitled tab to the active group', asyn
   expect(untitledTab).toBeDefined()
   expect(untitledTab?.uri).toContain('untitled://')
   expect(
-    mockRpc.invocations.filter(
-      ([command]) => command !== 'Viewlet.getTitle' && command !== 'Layout.renderMainAreaPending' && command !== 'Viewlet.focusSelector',
+    mockRpc.invocations.filter(([command]) =>
+      ['Viewlet.getTitle', 'Layout.renderMainAreaPending', 'Viewlet.focusSelector'].every((method) => method !== command),
     ),
   ).toHaveLength(1)
   expect(mockRpc.invocations[0][0]).toBe('Layout.createViewlet')

@@ -14,13 +14,15 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
   await expect(editorGroups).toHaveCount(3)
   await expect(closeButtons).toHaveCount(3)
 
+  const firstCloseButton = closeButtons.nth(0)
+
   // The runtime expects EventInit, although the current test-worker types declare string.
   const clickEventInit = { bubbles: true } as unknown as string
-  await Command.execute('TestFrameWork.performAction', closeButtons.first(), 'dispatchEvent', { init: clickEventInit, type: 'click' })
+  await Command.execute('TestFrameWork.performAction', firstCloseButton, 'dispatchEvent', { init: clickEventInit, type: 'click' })
   await Main.handleClickAction('', '')
   await expect(editorGroups).toHaveCount(2)
   await expect(closeButtons).toHaveCount(2)
-  await Command.execute('TestFrameWork.performAction', closeButtons.first(), 'dispatchEvent', { init: clickEventInit, type: 'click' })
+  await Command.execute('TestFrameWork.performAction', firstCloseButton, 'dispatchEvent', { init: clickEventInit, type: 'click' })
   await Main.handleClickAction('', '')
 
   await expect(editorGroups).toHaveCount(1)

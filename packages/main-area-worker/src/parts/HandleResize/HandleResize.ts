@@ -1,8 +1,10 @@
 import { RendererWorker } from '@lvce-editor/rpc-registry'
+import type { Bounds } from '../GetEditorGroupBounds/GetEditorGroupBounds.ts'
 import type { MainAreaState } from '../MainAreaState/MainAreaState.ts'
+import type { RenderCommand } from '../RenderCommand/RenderCommand.ts'
 import { getEditorGroupContentBounds } from '../GetEditorGroupBounds/GetEditorGroupBounds.ts'
 
-const resizeChild = async (editorUid: number, dimensions: any): Promise<readonly any[]> => {
+const resizeChild = async (editorUid: number, dimensions: Bounds): Promise<readonly RenderCommand[]> => {
   try {
     return await RendererWorker.invoke('Viewlet.resize', editorUid, dimensions)
   } catch {
@@ -10,7 +12,7 @@ const resizeChild = async (editorUid: number, dimensions: any): Promise<readonly
   }
 }
 
-export const handleResize = async (state: MainAreaState, dimensions: any): Promise<readonly any[]> => {
+export const handleResize = async (state: MainAreaState, dimensions: Bounds): Promise<readonly RenderCommand[]> => {
   // Resize all editor children to their new bounds
   const { layout, tabHeight } = state
   const { groups } = layout

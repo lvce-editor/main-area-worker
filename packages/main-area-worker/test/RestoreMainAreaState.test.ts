@@ -132,7 +132,7 @@ test('restoreMainAreaState should set layout to undefined when layout property i
   const result = restoreMainAreaState(savedState, currentState)
 
   expect(result).not.toBe(currentState)
-  expect((result as any).layout).toBeUndefined()
+  expect(result.layout).toBeUndefined()
   expect(result.assetDir).toBe('/test/path')
   expect(result.platform).toBe(1)
   expect(result.uid).toBe(1)
@@ -587,7 +587,7 @@ test('restoreMainAreaState should handle layout as non-object', () => {
   const result = restoreMainAreaState(savedState, currentState)
 
   expect(result).not.toBe(currentState)
-  expect((result as any).layout).toBe('invalid layout')
+  expect(result.layout).toBe('invalid layout')
 })
 
 test('restoreMainAreaState should handle layout with invalid direction', () => {
@@ -600,7 +600,7 @@ test('restoreMainAreaState should handle layout with invalid direction', () => {
 
   const savedLayout = {
     activeGroupId: 1,
-    direction: 'invalid' as any,
+    direction: 'invalid' as unknown,
     groups: [],
   }
 
@@ -611,7 +611,7 @@ test('restoreMainAreaState should handle layout with invalid direction', () => {
 
   const result = restoreMainAreaState(savedState, currentState)
 
-  expect((result.layout as any).direction).toBe('invalid')
+  expect(result.layout).toMatchObject({ direction: 'invalid' })
 })
 
 test('restoreMainAreaState should handle layout with invalid activeGroupId type', () => {
@@ -623,7 +623,7 @@ test('restoreMainAreaState should handle layout with invalid activeGroupId type'
   }
 
   const savedLayout = {
-    activeGroupId: 'invalid' as any,
+    activeGroupId: 'invalid' as unknown,
     direction: 1,
     groups: [],
   }
@@ -649,7 +649,7 @@ test('restoreMainAreaState should handle layout with groups as non-array', () =>
   const savedLayout = {
     activeGroupId: 1,
     direction: 1,
-    groups: 'not an array' as any,
+    groups: 'not an array' as unknown,
   }
 
   const savedState = JSON.stringify({
@@ -741,7 +741,7 @@ test('restoreMainAreaState should handle layout with group having invalid isFocu
         direction: 1,
         id: 1,
         isEmpty: true,
-        isFocused: 'invalid' as any,
+        isFocused: 'invalid' as unknown,
         size: 100,
         tabs: [],
       },
@@ -755,7 +755,7 @@ test('restoreMainAreaState should handle layout with group having invalid isFocu
 
   const result = restoreMainAreaState(savedState, currentState)
 
-  expect((result.layout.groups[0] as any).isFocused).toBe('invalid')
+  expect(result.layout.groups[0]).toMatchObject({ isFocused: 'invalid' })
 })
 
 test('restoreMainAreaState should handle layout with group having invalid tabs', () => {
@@ -775,7 +775,7 @@ test('restoreMainAreaState should handle layout with group having invalid tabs',
         id: 1,
         isFocused: false,
         size: 100,
-        tabs: 'not an array' as any,
+        tabs: 'not an array' as unknown,
       },
     ],
   }

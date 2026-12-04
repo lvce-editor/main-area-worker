@@ -50,7 +50,7 @@ export const receiveTerminal = async (context: AsyncCommandContext<MainAreaState
     if (activeId !== undefined) {
       state = updateTab(state, activeId, { isPreview: false })
     }
-    state = ensureActiveGroup(state, `terminal://${drag.terminalUid}`, false, descriptor.label)
+    state = ensureActiveGroup(state, `terminal://${drag.terminalUid}`, { preview: false, title: descriptor.label })
     tabId = getActiveTabId(state)!
     state = updateTab(state, tabId, {
       editorUid: drag.terminalUid,

@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-syntax-highlighting-core-languages'
 
+// The scenario requires the integrated editor and workspace fixture.
 export const skip = true
 
 type SyntaxTokenExpectation = {
@@ -78,11 +79,11 @@ export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Wo
     const editorContent = Locator('.EditorContent')
     await expect(editorContent).toBeVisible()
 
-    const editorRow = Locator('.EditorRow').first()
+    const editorRow = Locator('.EditorRow').nth(0)
     await expect(editorRow).toBeVisible()
 
     for (const tokenExpectation of syntaxCase.tokens) {
-      const token = Locator(tokenExpectation.selector, { hasText: tokenExpectation.text }).first()
+      const token = Locator(tokenExpectation.selector, { hasText: tokenExpectation.text }).nth(0)
       await expect(token).toBeVisible()
     }
 

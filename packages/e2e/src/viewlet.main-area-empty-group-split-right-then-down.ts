@@ -1,6 +1,7 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-empty-group-split-right-then-down'
+// The scenario requires the full editor layout and its editor groups.
 export const skip = true
 
 export const test: Test = async ({ expect, FileSystem, Locator, Main }) => {

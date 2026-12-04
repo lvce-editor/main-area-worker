@@ -1,3 +1,4 @@
+import type { EditorInput } from '../EditorInput/EditorInput.ts'
 import { getEditorInputUri } from '../GetEditorInputUri/GetEditorInputUri.ts'
 import * as LoadingState from '../LoadingState/LoadingState.ts'
 
@@ -74,7 +75,7 @@ const getExtensionId = (uri: string): string => {
   return uri.slice('extension-detail://'.length).split('/', 1)[0]
 }
 
-const getEditorInputFromUri = (uri: string): any => {
+const getEditorInputFromUri = (uri: string): EditorInput => {
   if (uri.startsWith('diff://?') && URL.canParse(uri)) {
     const parsed = new URL(uri)
     const uriLeft = parsed.searchParams.get('left')
@@ -138,7 +139,13 @@ const getEditorInputFromUri = (uri: string): any => {
   }
 }
 
-const getNormalizedEditorInput = (tab: any): any => {
+interface RestoredTabInput {
+  readonly editorInput?: EditorInput
+  readonly editorType?: unknown
+  readonly uri?: unknown
+}
+
+const getNormalizedEditorInput = (tab: RestoredTabInput): EditorInput | undefined => {
   const { editorInput: tabEditorInput, uri: tabUri } = tab
   if ((tabEditorInput?.type === 'editor' && tabEditorInput.forceText) || tabEditorInput?.type === 'webview') {
     return tabEditorInput
@@ -146,30 +153,31 @@ const getNormalizedEditorInput = (tab: any): any => {
   let uri
   if (typeof tabUri === 'string') {
     uri = tabUri
-  } else if (typeof tabEditorInput?.uri === 'string') {
+  } else if (tabEditorInput && 'uri' in tabEditorInput && typeof tabEditorInput.uri === 'string') {
     const { uri: tabEditorInputUri } = tabEditorInput
     uri = tabEditorInputUri
   }
   if (uri) {
     const inferredEditorInput = getEditorInputFromUri(uri)
-    if (inferredEditorInput.type !== 'editor' || !tabEditorInput) {
+    if (!tabEditorInput || inferredEditorInput.type !== 'editor') {
       return inferredEditorInput
     }
   }
   return tab.editorInput
 }
 
-export const normalizeTabEditorInput = (tab: any): any => {
+export const normalizeTabEditorInput = <T extends object | null | undefined>(tab: T): T & RestoredTabInput => {
   if (!tab) {
-    return tab
+    return tab as T & RestoredTabInput
   }
-  const { editorType: _editorType, ...rest } = tab
+  const restored = tab as T & RestoredTabInput
+  const { editorType: _editorType, ...rest } = restored
   const editorInput = getNormalizedEditorInput(rest)
   if (!editorInput) {
-    return Object.hasOwn(tab, 'editorType') ? rest : tab
+    return Object.hasOwn(tab, 'editorType') ? (rest as T & RestoredTabInput) : tab
   }
 
-  const uri = editorInput.type !== 'extension-detail-view' && typeof tab.uri === 'string' ? tab.uri : getEditorInputUri(editorInput)
+  const uri = editorInput.type !== 'extension-detail-view' && typeof restored.uri === 'string' ? restored.uri : getEditorInputUri(editorInput)
 
   return {
     ...rest,
@@ -179,9 +187,9 @@ export const normalizeTabEditorInput = (tab: any): any => {
       loadingState: LoadingState.Binary,
     }),
     uri,
-  }
+  } as T & RestoredTabInput
 }
 
-export const getNormalizedOpenEditorInput = (uri: string): any => {
+export const getNormalizedOpenEditorInput = (uri: string): EditorInput => {
   return getEditorInputFromUri(uri)
 }

@@ -5,7 +5,6 @@ import { copyRelativePath } from '../src/parts/CopyRelativePath/CopyRelativePath
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 
 test('copyRelativePath should copy the relative path to clipboard', async () => {
-  // @ts-ignore
   using clipboardRpc = ClipBoardWorker.registerMockRpc({
     'ClipBoard.writeText': async (text: string) => {
       return undefined
@@ -30,8 +29,16 @@ test('copyRelativePath should copy the relative path to clipboard', async () => 
   expect(clipboardRpc.invocations).toEqual([['ClipBoard.writeText', 'src/test.ts']])
 })
 
-test('copyRelativePath should handle nested paths', async () => {
-  // @ts-ignore
+test.each([
+  {
+    description: 'copyRelativePath should handle nested paths',
+    expectedPath: 'src/components/Button/Button.tsx',
+    path: '/home/user/project/src/components/Button/Button.tsx',
+  },
+  { description: 'copyRelativePath should handle root level files', expectedPath: 'README.md', path: '/home/user/project/README.md' },
+  { description: 'copyRelativePath should handle file URIs', expectedPath: 'docs/guide.md', path: 'file:///home/user/workspace/docs/guide.md' },
+  { description: 'copyRelativePath should handle Windows paths', expectedPath: 'src\\main.ts', path: 'C:\\Users\\test\\workspace\\src\\main.ts' },
+] as const)('$description', async ({ expectedPath, path }) => {
   using clipboardRpc = ClipBoardWorker.registerMockRpc({
     'ClipBoard.writeText': async (text: string) => {
       return undefined
@@ -39,43 +46,19 @@ test('copyRelativePath should handle nested paths', async () => {
   })
   using rendererRpc = RendererWorker.registerMockRpc({
     'Workspace.pathBaseName': async (path: string) => {
-      return 'src/components/Button/Button.tsx'
+      return expectedPath
     },
   })
 
   const state: MainAreaState = createDefaultState()
-  const path = '/home/user/project/src/components/Button/Button.tsx'
 
   await copyRelativePath(state, path)
 
   expect(rendererRpc.invocations).toEqual([['Workspace.pathBaseName', path]])
-  expect(clipboardRpc.invocations).toEqual([['ClipBoard.writeText', 'src/components/Button/Button.tsx']])
-})
-
-test('copyRelativePath should handle root level files', async () => {
-  // @ts-ignore
-  using clipboardRpc = ClipBoardWorker.registerMockRpc({
-    'ClipBoard.writeText': async (text: string) => {
-      return undefined
-    },
-  })
-  using rendererRpc = RendererWorker.registerMockRpc({
-    'Workspace.pathBaseName': async (path: string) => {
-      return 'README.md'
-    },
-  })
-
-  const state: MainAreaState = createDefaultState()
-  const path = '/home/user/project/README.md'
-
-  await copyRelativePath(state, path)
-
-  expect(rendererRpc.invocations).toEqual([['Workspace.pathBaseName', path]])
-  expect(clipboardRpc.invocations).toEqual([['ClipBoard.writeText', 'README.md']])
+  expect(clipboardRpc.invocations).toEqual([['ClipBoard.writeText', expectedPath]])
 })
 
 test('copyRelativePath should return the same state', async () => {
-  // @ts-ignore
   using clipboardRpc = ClipBoardWorker.registerMockRpc({
     'ClipBoard.writeText': async (text: string) => {
       return undefined
@@ -115,48 +98,4 @@ test('copyRelativePath should return the same state', async () => {
   expect(result.layout.activeGroupId).toBe(2)
   expect(rendererRpc.invocations).toEqual([['Workspace.pathBaseName', path]])
   expect(clipboardRpc.invocations).toEqual([['ClipBoard.writeText', 'file.ts']])
-})
-
-test('copyRelativePath should handle file URIs', async () => {
-  // @ts-ignore
-  using clipboardRpc = ClipBoardWorker.registerMockRpc({
-    'ClipBoard.writeText': async (text: string) => {
-      return undefined
-    },
-  })
-  using rendererRpc = RendererWorker.registerMockRpc({
-    'Workspace.pathBaseName': async (path: string) => {
-      return 'docs/guide.md'
-    },
-  })
-
-  const state: MainAreaState = createDefaultState()
-  const path = 'file:///home/user/workspace/docs/guide.md'
-
-  await copyRelativePath(state, path)
-
-  expect(rendererRpc.invocations).toEqual([['Workspace.pathBaseName', path]])
-  expect(clipboardRpc.invocations).toEqual([['ClipBoard.writeText', 'docs/guide.md']])
-})
-
-test('copyRelativePath should handle Windows paths', async () => {
-  // @ts-ignore
-  using clipboardRpc = ClipBoardWorker.registerMockRpc({
-    'ClipBoard.writeText': async (text: string) => {
-      return undefined
-    },
-  })
-  using rendererRpc = RendererWorker.registerMockRpc({
-    'Workspace.pathBaseName': async (path: string) => {
-      return 'src\\main.ts'
-    },
-  })
-
-  const state: MainAreaState = createDefaultState()
-  const path = 'C:\\Users\\test\\workspace\\src\\main.ts'
-
-  await copyRelativePath(state, path)
-
-  expect(rendererRpc.invocations).toEqual([['Workspace.pathBaseName', path]])
-  expect(clipboardRpc.invocations).toEqual([['ClipBoard.writeText', 'src\\main.ts']])
 })

@@ -30,7 +30,7 @@ const updateLayoutIcons = (layout: MainAreaState['layout'], fileIconCache: FileI
   }
 }
 
-export const loadFileIcons = async (state: MainAreaState): Promise<{ fileIconCache: FileIconCache; updatedLayout: any }> => {
+export const loadFileIcons = async (state: MainAreaState): Promise<{ fileIconCache: FileIconCache; updatedLayout: MainAreaState['layout'] }> => {
   const { fileIconCache, layout } = state
   try {
     const allTabs = getAllTabs(layout)

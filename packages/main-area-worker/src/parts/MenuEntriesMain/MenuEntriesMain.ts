@@ -1,5 +1,6 @@
 import { MenuItemFlags } from '@lvce-editor/constants'
 import type { MainAreaState } from '../MainAreaState/MainAreaState.ts'
+import type { MenuEntry } from '../MenuEntry/MenuEntry.ts'
 import * as GetMenuEntryArgs from '../GetMenuEntryArgs/GetMenuEntryArgs.ts'
 import * as GetNewWindowMenuEntries from '../GetNewWindowMenuEntries/GetNewWindowMenuEntries.ts'
 import * as HasTargetGroup from '../HasTargetGroup/HasTargetGroup.ts'
@@ -7,7 +8,7 @@ import * as ViewletMainStrings from '../MainStrings/MainStrings.ts'
 import * as MenuEntrySeparator from '../MenuEntrySeparator/MenuEntrySeparator.ts'
 import * as ViewletModuleId from '../ViewletModuleId/ViewletModuleId.ts'
 
-export const getMenuEntries = (state: MainAreaState, groupId?: number): readonly any[] => {
+export const getMenuEntries = (state: MainAreaState, groupId?: number): readonly MenuEntry[] => {
   const groupArgs = GetMenuEntryArgs.getMenuEntryArgs(groupId)
   const entries = [
     {

@@ -4,8 +4,8 @@ import type { ViewletLifecycleResult } from '../ViewletLifecycleResult.ts'
 import { findTab } from '../../LoadTabContent/LoadTabContent.ts'
 
 /**
- * Dispose viewlet when tab is closed.
- */
+Dispose viewlet when tab is closed.
+*/
 export const disposeViewletForTab = (state: MainAreaState, tabId: number): ViewletLifecycleResult => {
   const tab = findTab(state, tabId)
   if (!tab || tab.editorUid === -1) {

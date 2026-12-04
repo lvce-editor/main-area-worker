@@ -18,7 +18,7 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
   const dropId = await DragAndDrop.createDropSession([{ kind: 'string', type: 'text/uri-list', value: sourceFile }])
   const sourceTabs = Locator('.MainTab[data-group-index="0"]')
   await Command.execute('TestFrameWork.performAction', sourceTabs.nth(0), 'dispatchEvent', {
-    init: { bubbles: true, button: 0 } as any,
+    init: { bubbles: true, button: 0 },
     type: 'mousedown',
   })
   await Main.handleClickAction('', '')

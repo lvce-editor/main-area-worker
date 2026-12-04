@@ -1,6 +1,6 @@
 import { KeyCode, KeyModifier } from '@lvce-editor/virtual-dom-worker'
 
-export const getKeyBindings = (): readonly any[] => {
+export const getKeyBindings = (): readonly { readonly command: string; readonly key: number }[] => {
   return [
     {
       command: 'Main.closeActiveEditor',

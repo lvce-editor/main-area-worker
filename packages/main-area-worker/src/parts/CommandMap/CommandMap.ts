@@ -1,4 +1,7 @@
 import { terminate } from '@lvce-editor/viewlet-registry'
+import type { Bounds } from '../GetEditorGroupBounds/GetEditorGroupBounds.ts'
+import type { MainAreaState } from '../MainAreaState/MainAreaState.ts'
+import type { RenderCommand } from '../RenderCommand/RenderCommand.ts'
 import { closeActiveEditor } from '../CloseActiveEditor/CloseActiveEditor.ts'
 import { closeAll } from '../CloseAll/CloseAll.ts'
 import { closeAllAndSave } from '../CloseAllAndSave/CloseAllAndSave.ts'
@@ -99,15 +102,15 @@ import { handlePanelDrop, handleTerminalExit } from '../TerminalTransfer/Termina
 const pendingLoads = new Map<number, Promise<void>>()
 const loadContent = wrapSerialCommand(LoadContent.loadContent)
 
-const closeAllAndRenderTabs = wrapSerialCommand((state: any, ...args: readonly any[]) => closeAllCommand(closeAll, state, ...args))
-const closeAllAndSaveAndRender = wrapSerialCommand((state: any, ...args: readonly any[]) => closeAllCommand(closeAllAndSave, state, ...args))
+const closeAllAndRenderTabs = wrapSerialCommand((state) => closeAllCommand(closeAll, state))
+const closeAllAndSaveAndRender = wrapSerialCommand((state) => closeAllCommand(closeAllAndSave, state))
 
-const splitDownAndResize = wrapSerialCommand((state: any, ...args: any[]) => splitEditorGroupAndResize(state, splitDown, ...args))
-const splitLeftAndResize = wrapSerialCommand((state: any, ...args: any[]) => splitEditorGroupAndResize(state, splitLeft, ...args))
-const splitRightAndResize = wrapSerialCommand((state: any, ...args: any[]) => splitEditorGroupAndResize(state, splitRight, ...args))
-const splitUpAndResize = wrapSerialCommand((state: any, ...args: any[]) => splitEditorGroupAndResize(state, splitUp, ...args))
+const splitDownAndResize = wrapSerialCommand((state, groupId?: number) => splitEditorGroupAndResize(state, splitDown, groupId))
+const splitLeftAndResize = wrapSerialCommand((state, groupId?: number) => splitEditorGroupAndResize(state, splitLeft, groupId))
+const splitRightAndResize = wrapSerialCommand((state, groupId?: number) => splitEditorGroupAndResize(state, splitRight, groupId))
+const splitUpAndResize = wrapSerialCommand((state, groupId?: number) => splitEditorGroupAndResize(state, splitUp, groupId))
 
-const loadContentTracked = async (uid: number, ...args: readonly any[]): Promise<void> => {
+const loadContentTracked = async (uid: number, ...args: readonly unknown[]): Promise<void> => {
   const loading = loadContent(uid, ...args)
   pendingLoads.set(uid, loading)
   try {
@@ -119,7 +122,7 @@ const loadContentTracked = async (uid: number, ...args: readonly any[]): Promise
   }
 }
 
-const resize = async (uid: number, dimensions: any): Promise<readonly any[]> => {
+const resize = async (uid: number, dimensions: Bounds): Promise<readonly RenderCommand[]> => {
   const loading = pendingLoads.get(uid)
   if (loading) {
     await loading
@@ -204,7 +207,7 @@ export const commandMap = {
   'MainArea.handleClickCloseTab': wrapSerialCommand(handleClickCloseTab),
   'MainArea.handleClickTab': wrapSerialCommand(handleClickTab),
   'MainArea.handleClickTogglePreview': wrapSerialCommand(handleClickTogglePreview),
-  'MainArea.handleCloseButtonMouseDown': (state: any) => state,
+  'MainArea.handleCloseButtonMouseDown': (state: MainAreaState) => state,
   'MainArea.handleContextMenu': wrapSerialCommand(handleContextMenu),
   'MainArea.handleDoubleClick': wrapSerialCommand(handleDoubleClick),
   'MainArea.handleDragEnd': wrapSerialCommand(resetPointerDown),

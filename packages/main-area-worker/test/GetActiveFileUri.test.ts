@@ -3,14 +3,14 @@ import type { MainAreaState, Tab } from '../src/parts/MainAreaState/MainAreaStat
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { getActiveFileUri } from '../src/parts/GetActiveFileUri/GetActiveFileUri.ts'
 
-const createState = (tabs: readonly Tab[], activeTabId: number = tabs[0]?.id ?? -1): MainAreaState => ({
+const createState = (tabs: readonly Tab[]): MainAreaState => ({
   ...createDefaultState(),
   layout: {
     activeGroupId: 1,
     direction: 1,
     groups: [
       {
-        activeTabId,
+        activeTabId: tabs[0]?.id ?? -1,
         direction: 1,
         id: 1,
         isEmpty: tabs.length === 0,

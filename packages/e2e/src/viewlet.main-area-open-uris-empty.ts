@@ -8,6 +8,7 @@ const assert = (condition: boolean, message: string): void => {
   }
 }
 
+// The scenario requires the integrated editor and workspace fixture.
 export const skip = 1
 
 export const test: Test = async ({ Command, FileSystem }) => {
@@ -17,9 +18,13 @@ export const test: Test = async ({ Command, FileSystem }) => {
   await Command.execute('MainArea.create', uid, '', 0, 0, 800, 600, 0, tmpDir)
   await Command.execute('MainArea.openUris', uid, [])
 
-  const savedState = await Command.execute('MainArea.saveState', uid)
+  const savedState: {
+    readonly layout: {
+      readonly groups: readonly { readonly activeTabId: number; readonly tabs: readonly { readonly id: number; readonly uri: string }[] }[]
+    }
+  } = await Command.execute('MainArea.saveState', uid)
   const groupCount = savedState.layout.groups.length
-  const tabCount = savedState.layout.groups.reduce((sum: number, group: any) => sum + group.tabs.length, 0)
+  const tabCount = savedState.layout.groups.reduce((sum, group) => sum + group.tabs.length, 0)
 
   assert(groupCount === 0, `Expected 0 groups after opening empty uri array, got ${groupCount}`)
   assert(tabCount === 0, `Expected 0 tabs after opening empty uri array, got ${tabCount}`)

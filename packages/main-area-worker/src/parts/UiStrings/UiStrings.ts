@@ -33,3 +33,8 @@ export const SplitRight = 'Split Right'
 export const SplitUp = 'Split Up'
 export const TogglePreview = 'Toggle Preview'
 export const Retry = 'Retry'
+
+export const EditorErrorMessage = 'Error: {message}'
+export const EditorLoadingMessage = 'Loading...'
+export const PreviewAction = 'Preview'
+export const SplitActionText = 'split'

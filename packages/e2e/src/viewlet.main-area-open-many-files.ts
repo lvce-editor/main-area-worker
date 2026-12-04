@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-open-many-files'
 
-async function createFiles(tmpDir: string, fileCount: number, FileSystem: any): Promise<string[]> {
+async function createFiles(tmpDir: string, fileCount: number, FileSystem: Parameters<Test>[0]['FileSystem']): Promise<string[]> {
   const files: string[] = []
   for (let i = 0; i < fileCount; i++) {
     const filePath = `${tmpDir}/file-${i}.ts`

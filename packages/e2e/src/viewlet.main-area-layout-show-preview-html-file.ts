@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-layout-show-preview-html-file'
 
+// The scenario requires the full editor layout and its editor groups.
 export const skip = 1
 
 export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {

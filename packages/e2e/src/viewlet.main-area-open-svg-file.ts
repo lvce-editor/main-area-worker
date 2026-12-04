@@ -10,6 +10,6 @@ export const test: Test = async ({ expect, Locator, Main }) => {
   const tab = Locator('.MainTab[title$="tiny.svg"]')
   await expect(tab).toBeVisible()
 
-  const image = Locator('img').first()
+  const image = Locator('img').nth(0)
   await expect(image).toBeVisible()
 }

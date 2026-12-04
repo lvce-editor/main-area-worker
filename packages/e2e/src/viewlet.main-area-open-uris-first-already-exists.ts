@@ -8,6 +8,7 @@ const assert = (condition: boolean, message: string): void => {
   }
 }
 
+// The scenario requires the integrated editor and workspace fixture.
 export const skip = 1
 
 export const test: Test = async ({ Command, FileSystem }) => {
@@ -25,14 +26,18 @@ export const test: Test = async ({ Command, FileSystem }) => {
   await Command.execute('MainArea.openUri', uid, { uri: file1 })
   await Command.execute('MainArea.openUris', uid, [file1, file2])
 
-  const savedState = await Command.execute('MainArea.saveState', uid)
+  const savedState: {
+    readonly layout: {
+      readonly groups: readonly { readonly activeTabId: number; readonly tabs: readonly { readonly id: number; readonly uri: string }[] }[]
+    }
+  } = await Command.execute('MainArea.saveState', uid)
   const [group] = savedState.layout.groups
   assert(group.tabs.length === 2, `Expected 2 tabs, got ${group.tabs.length}`)
 
-  const file1Tabs = group.tabs.filter((tab: any) => tab.uri === file1)
+  const file1Tabs = group.tabs.filter((tab) => tab.uri === file1)
   assert(file1Tabs.length === 1, `Expected exactly one tab for ${file1}, got ${file1Tabs.length}`)
 
-  const file2Tabs = group.tabs.filter((tab: any) => tab.uri === file2)
+  const file2Tabs = group.tabs.filter((tab) => tab.uri === file2)
   assert(file2Tabs.length === 1, `Expected exactly one tab for ${file2}, got ${file2Tabs.length}`)
 
   assert(group.activeTabId === file1Tabs[0].id, 'Expected first URI tab to be active')

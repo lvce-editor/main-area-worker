@@ -11,10 +11,7 @@ const getViewletContext = (options: OpenUriOptions | string, viewletContext?: un
     return viewletContext
   }
   const context = Object.fromEntries(
-    Object.entries(options).filter(
-      ([key]) =>
-        key !== 'focus' && key !== 'initialCursorPosition' && key !== 'shouldFocus' && key !== 'preview' && key !== 'reuseExisting' && key !== 'uri',
-    ),
+    Object.entries(options).filter(([key]) => !['focus', 'initialCursorPosition', 'shouldFocus', 'preview', 'reuseExisting', 'uri'].includes(key)),
   )
   return Object.keys(context).length === 0 ? undefined : context
 }

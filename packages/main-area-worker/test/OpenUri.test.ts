@@ -7,11 +7,9 @@ import * as MainAreaStates from '../src/parts/MainAreaStates/MainAreaStates.ts'
 import { openUri } from '../src/parts/OpenUri/OpenUri.ts'
 
 const isSetupInvocation = ([command]: readonly unknown[]): boolean =>
-  command !== 'FileSystem.getFileSize' &&
-  command !== 'Preferences.get' &&
-  command !== 'Viewlet.getTitle' &&
-  command !== 'Layout.renderMainAreaPending' &&
-  command !== 'Viewlet.runLoadContentLater'
+  ['FileSystem.getFileSize', 'Preferences.get', 'Viewlet.getTitle', 'Layout.renderMainAreaPending', 'Viewlet.runLoadContentLater'].every(
+    (method) => method !== command,
+  )
 
 // Clear the global state store between tests to prevent interference
 afterEach(() => {
@@ -571,13 +569,13 @@ test('openUri should validate state parameter', async () => {
     uri: 'file:///path/to/file.ts',
   }
 
-  await expect(openUri(null as any, options)).rejects.toThrow()
+  await expect(openUri(null as unknown as Parameters<typeof openUri>[0], options)).rejects.toThrow()
 })
 
 test('openUri should validate options parameter', async () => {
   const state: MainAreaState = createDefaultState()
 
-  await expect(openUri(state, null as any)).rejects.toThrow()
+  await expect(openUri(state, null as unknown as Parameters<typeof openUri>[1])).rejects.toThrow()
 })
 
 // Tests for lines 45-85: viewlet creation, bounds calculation, and lifecycle management
@@ -1239,14 +1237,12 @@ test('openUri should handle multiple simultaneous calls without losing tabs', as
   const results = await Promise.all(promises)
 
   // Get the final result (last one)
-  const finalResult = results.at(-1)
+  const finalResult = results.at(-1)!
 
   // All 4 tabs should exist
-  // @ts-ignore
   expect(finalResult.layout.groups[0].tabs).toHaveLength(4)
 
   // Verify all URIs are present
-  // @ts-ignore
   const allUris = finalResult.layout.groups[0].tabs.map((tab) => tab.uri)
   expect(allUris).toContain('file:///path/to/file1.ts')
   expect(allUris).toContain('file:///path/to/file2.ts')

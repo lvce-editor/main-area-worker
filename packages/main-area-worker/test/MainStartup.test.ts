@@ -345,7 +345,8 @@ test('delayed icons preserve files and selection opened after restoration starte
     'Layout.getModuleId': async () => 'EditorText',
   })
   using iconRpc = IconThemeWorker.registerMockRpc({
-    'IconTheme.getIcons': (...args: readonly any[]) => (args[0][0].name === 'slow.txt' ? icons.promise : ['new-icon']),
+    'IconTheme.getIcons': (...args: readonly unknown[]) =>
+      (args[0] as readonly { readonly name: string }[])[0].name === 'slow.txt' ? icons.promise : ['new-icon'],
   })
   createShell()
   const restoration = commandMap['MainArea.loadContentLater'](91)

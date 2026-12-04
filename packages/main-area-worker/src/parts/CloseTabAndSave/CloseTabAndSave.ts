@@ -81,11 +81,7 @@ export const canCloseTab = async (tab: Tab): Promise<boolean> => {
 
 export const closeTabAndSave = async (state: MainAreaState, groupId: number, tabId: number): Promise<MainAreaState> => {
   const tab = findTabInState(state, groupId, tabId)
-  if (!tab) {
-    return state
-  }
-
-  if (!(await canCloseTab(tab))) {
+  if (!tab || !(await canCloseTab(tab))) {
     return state
   }
 

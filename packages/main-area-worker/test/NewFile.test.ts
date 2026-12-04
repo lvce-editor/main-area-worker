@@ -5,7 +5,6 @@ import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaul
 import { newFile } from '../src/parts/NewFile/NewFile.ts'
 
 test.each([1, -1])('newFile should create a new empty tab in the active or isFocused group (activeGroupId: %s)', async (activeGroupId) => {
-  // @ts-ignore
   using mockRpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
     'Viewlet.focusSelector': async () => {},

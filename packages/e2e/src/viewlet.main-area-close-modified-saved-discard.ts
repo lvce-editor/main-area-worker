@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-close-modified-saved-discard'
 
+// The WebKit run skips this editor group and tab interaction.
 export const skip = ['webkit']
 
 export const test: Test = async ({ Dialog, Editor, expect, FileSystem, Locator, Main, Workspace }) => {

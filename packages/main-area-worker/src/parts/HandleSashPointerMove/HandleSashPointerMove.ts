@@ -17,11 +17,7 @@ const resizeGroupInSegment = (segment: GroupSegment, groupId: number, segmentSiz
 
 export const handleSashPointerMove = async (state: MainAreaState, clientX: number, clientY: number): Promise<MainAreaState> => {
   const { height, layout, minGroupHeightPx, minGroupWidthPx, sashDrag, width } = state
-  if (!sashDrag) {
-    return state
-  }
-
-  if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) {
+  if (!sashDrag || !Number.isFinite(clientX) || !Number.isFinite(clientY)) {
     return state
   }
   const { direction, groups } = layout

@@ -238,7 +238,7 @@ test('ensureActiveGroup should replace the active preview tab', () => {
     },
   }
 
-  const result = ensureActiveGroup(state, '/test/new.ts', true)
+  const result = ensureActiveGroup(state, '/test/new.ts', { preview: true })
   const [tab] = result.layout.groups[0].tabs
 
   expect(result.layout.groups[0].tabs).toHaveLength(1)
@@ -284,7 +284,7 @@ test('ensureActiveGroup should keep pinned tabs when opening a preview', () => {
     },
   }
 
-  const result = ensureActiveGroup(state, '/test/preview.ts', true)
+  const result = ensureActiveGroup(state, '/test/preview.ts', { preview: true })
 
   expect(result.layout.groups[0].tabs).toHaveLength(2)
   expect(result.layout.groups[0].tabs[0].uri).toBe('/test/pinned.ts')
@@ -294,7 +294,7 @@ test('ensureActiveGroup should keep pinned tabs when opening a preview', () => {
 })
 
 test('ensureActiveGroup replaces a text preview with an image input without changing other groups', () => {
-  const initialState = ensureActiveGroup(createDefaultState(), '/test/old.ts', true)
+  const initialState = ensureActiveGroup(createDefaultState(), '/test/old.ts', { preview: true })
   const activeGroup = initialState.layout.groups[0]
   const otherGroup = {
     ...activeGroup,
@@ -310,7 +310,7 @@ test('ensureActiveGroup replaces a text preview with an image input without chan
   }
 
   const editorInput = { type: 'image', uri: '/test/image.png' } as const
-  const result = ensureActiveGroup(state, editorInput.uri, true, 'image.png', editorInput)
+  const result = ensureActiveGroup(state, editorInput.uri, { editorInput, preview: true, title: 'image.png' })
 
   expect(result.layout.groups[0].tabs).toHaveLength(1)
   expect(result.layout.groups[0].tabs[0].editorInput).toEqual(editorInput)

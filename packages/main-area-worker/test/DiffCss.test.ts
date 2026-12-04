@@ -15,7 +15,7 @@ test('initial rendering and every CSS input still require stylesheet publication
     { layout: { ...state.layout } },
     { width: state.width + 1 },
     { tabHeight: state.tabHeight + 1 },
-    { dragOverlay: { groupId: 1, position: 'left' } as any },
+    { dragOverlay: { groupId: 1, position: 'left' } as unknown as NonNullable<ReturnType<typeof createDefaultState>['dragOverlay']> },
   ]) {
     expect(isEqual(state, { ...state, ...changes })).toBe(false)
   }

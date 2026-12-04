@@ -1,6 +1,7 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-close-binary-file-selects-text-neighbor'
+// The WebKit run skips this editor group and tab interaction.
 export const skip = ['webkit'] as const
 
 export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main }) => {

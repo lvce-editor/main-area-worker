@@ -5,7 +5,7 @@ import * as Assert from '../Assert/Assert.ts'
 
 export const copyRelativePath = async (state: MainAreaState, path: string): Promise<MainAreaState> => {
   Assert.string(path)
-  const relativePath = await ApplicationRpc.invoke(state.applicationId, 'Workspace.pathBaseName', path)
+  const relativePath = await ApplicationRpc.invoke<string>(state.applicationId, 'Workspace.pathBaseName', path)
   await ClipBoardWorker.writeText(relativePath)
   return state
 }

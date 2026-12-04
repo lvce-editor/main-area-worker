@@ -1,6 +1,7 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-editor-layout-menu-split-right'
+// The WebKit run skips this editor group and tab interaction.
 export const skip = ['webkit'] as const
 
 export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, TitleBarMenuBar }) => {
@@ -9,7 +10,8 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, T
   const file = `${tmpDir}/split-right.txt`
   await FileSystem.writeFile(file, 'editor layout menu test')
   await Main.openUri(file)
-  await Command.execute('Timeout.sleep', 200)
+  const fileTab = Locator('.MainTab[title$="' + file.split('/').at(-1) + '"]')
+  await expect(fileTab).toBeVisible()
 
   await TitleBarMenuBar.focus()
   await TitleBarMenuBar.handleKeyArrowRight()

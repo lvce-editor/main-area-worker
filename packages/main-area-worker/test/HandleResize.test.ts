@@ -152,7 +152,7 @@ test('handleResize should resize editors in parallel', async () => {
     tabHeight: 40,
     uid: 1,
   }
-  const firstResize = Promise.withResolvers<readonly any[]>()
+  const firstResize = Promise.withResolvers<readonly unknown[]>()
 
   using mockRpc = RendererWorker.registerMockRpc({
     'Viewlet.resize': async (editorUid: number) => {

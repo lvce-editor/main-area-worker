@@ -2,12 +2,13 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-open-10000-files'
 
+// The scenario requires the integrated editor and workspace fixture.
 export const skip = 1
 
 const fileCount = 10_000
 const batchSize = 100
 
-const createFiles = async (tmpDir: string, FileSystem: any): Promise<string[]> => {
+const createFiles = async (tmpDir: string, FileSystem: Parameters<Test>[0]['FileSystem']): Promise<string[]> => {
   const files: string[] = []
   for (let start = 0; start < fileCount; start += batchSize) {
     const end = Math.min(start + batchSize, fileCount)
@@ -23,7 +24,7 @@ const createFiles = async (tmpDir: string, FileSystem: any): Promise<string[]> =
   return files
 }
 
-const openFiles = async (files: readonly string[], Main: any): Promise<void> => {
+const openFiles = async (files: readonly string[], Main: Parameters<Test>[0]['Main']): Promise<void> => {
   for (let start = 0; start < files.length; start += batchSize) {
     const end = Math.min(start + batchSize, files.length)
     const batch = files.slice(start, end)

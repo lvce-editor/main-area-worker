@@ -6,7 +6,7 @@ export const parse = (sashId: string): { beforeGroupId: number; afterGroupId: nu
   if (!sashId) {
     return undefined
   }
-  const [beforeRaw, afterRaw] = sashId.split(':')
+  const [beforeRaw, afterRaw] = sashId.split(':', 2)
   if (!beforeRaw || !afterRaw) {
     return undefined
   }

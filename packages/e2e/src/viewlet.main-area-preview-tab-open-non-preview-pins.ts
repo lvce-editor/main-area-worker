@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-preview-tab-open-non-preview-pins'
 
+// The WebKit run skips this editor group and tab interaction.
 export const skip = ['webkit'] as const
 
 export const test: Test = async ({ expect, FileSystem, Locator, Main }) => {

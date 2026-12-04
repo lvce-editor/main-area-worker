@@ -12,11 +12,10 @@ export const getViewletModuleIds = async (layout: MainAreaLayout, applicationId?
     const { tabs } = group
     const selectedTabs = tabs.filter((tab: Tab) => (restoreAll || tab.id === group.activeTabId) && (tab.editorInput || tab.uri))
     for (const activeTab of selectedTabs) {
-      const normalizedTab = normalizeTabEditorInput(activeTab)
-      const { editorInput, uri } = normalizedTab
-      const viewletModuleId = normalizedTab.editorInput
+      const { editorInput, uri } = normalizeTabEditorInput(activeTab)
+      const viewletModuleId = editorInput
         ? await getViewletModuleIdForEditorInput(editorInput, applicationId)
-        : await getViewletModuleId(uri, undefined, applicationId)
+        : await getViewletModuleId(uri!, undefined, applicationId)
       if (viewletModuleId) {
         viewletModuleIds[activeTab.id] = viewletModuleId
       }

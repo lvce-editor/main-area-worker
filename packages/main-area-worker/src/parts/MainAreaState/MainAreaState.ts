@@ -63,7 +63,7 @@ export interface MainAreaState {
   readonly height: number
   readonly homeDirUri?: string
   readonly iconThemeVersion?: number
-  readonly iframes: readonly any[]
+  readonly iframes: readonly unknown[]
   readonly initial: boolean
   readonly layout: MainAreaLayout
   readonly maxOpenEditorGroups: number

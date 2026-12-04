@@ -4,7 +4,10 @@ import type { MainAreaState } from '../src/parts/MainAreaState/MainAreaState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import * as MenuEntriesTab from '../src/parts/MenuEntriesTab/MenuEntriesTab.ts'
 
-const getEntryById = (entries: readonly any[], id: string): any => {
+const getEntryById = (
+  entries: ReturnType<typeof MenuEntriesTab.getMenuEntries>,
+  id: string,
+): ReturnType<typeof MenuEntriesTab.getMenuEntries>[number] | undefined => {
   return entries.find((entry) => entry.id === id)
 }
 
@@ -101,15 +104,15 @@ test('getMenuEntries includes correct path in args for reveal and find reference
     },
   }
   const result = MenuEntriesTab.getMenuEntries(state)
-  expect(getEntryById(result, 'revealInExplorerView').command).toBe('RevealInExplorer.reveal')
-  expect(getEntryById(result, 'revealInExplorerView').args).toEqual(['/workspace/src/index.ts'])
-  expect(getEntryById(result, 'copyPath').args).toEqual(['/workspace/src/index.ts'])
-  expect(getEntryById(result, 'copyRelativePath').args).toEqual(['/workspace/src/index.ts'])
-  expect(getEntryById(result, 'reopenEditorWith').command).toBe('Main.reopenEditorWith')
-  expect(getEntryById(result, 'moveIntoNewWindow').command).toBe('MainArea.moveIntoNewWindow')
-  expect(getEntryById(result, 'copyIntoNewWindow').command).toBe('MainArea.copyIntoNewWindow')
-  expect(getEntryById(result, 'findFileReferences').command).toBe('Layout.openSideBarViewlet')
-  expect(getEntryById(result, 'findFileReferences').args).toEqual(['References', true, '/workspace/src/index.ts'])
+  expect(getEntryById(result, 'revealInExplorerView')?.command).toBe('RevealInExplorer.reveal')
+  expect(getEntryById(result, 'revealInExplorerView')?.args).toEqual(['/workspace/src/index.ts'])
+  expect(getEntryById(result, 'copyPath')?.args).toEqual(['/workspace/src/index.ts'])
+  expect(getEntryById(result, 'copyRelativePath')?.args).toEqual(['/workspace/src/index.ts'])
+  expect(getEntryById(result, 'reopenEditorWith')?.command).toBe('Main.reopenEditorWith')
+  expect(getEntryById(result, 'moveIntoNewWindow')?.command).toBe('MainArea.moveIntoNewWindow')
+  expect(getEntryById(result, 'copyIntoNewWindow')?.command).toBe('MainArea.copyIntoNewWindow')
+  expect(getEntryById(result, 'findFileReferences')?.command).toBe('Layout.openSideBarViewlet')
+  expect(getEntryById(result, 'findFileReferences')?.args).toEqual(['References', true, '/workspace/src/index.ts'])
 })
 
 test('getMenuEntries handles tab without path', () => {
@@ -141,10 +144,10 @@ test('getMenuEntries handles tab without path', () => {
     },
   }
   const result = MenuEntriesTab.getMenuEntries(state)
-  expect(getEntryById(result, 'revealInExplorerView').args).toEqual([undefined])
-  expect(getEntryById(result, 'copyPath').args).toEqual([undefined])
-  expect(getEntryById(result, 'copyRelativePath').args).toEqual([undefined])
-  expect(getEntryById(result, 'findFileReferences').args).toEqual(['References', true, undefined])
+  expect(getEntryById(result, 'revealInExplorerView')?.args).toEqual([undefined])
+  expect(getEntryById(result, 'copyPath')?.args).toEqual([undefined])
+  expect(getEntryById(result, 'copyRelativePath')?.args).toEqual([undefined])
+  expect(getEntryById(result, 'findFileReferences')?.args).toEqual(['References', true, undefined])
 })
 
 test('getMenuEntries uses correct active tab from multiple tabs', () => {
@@ -186,10 +189,10 @@ test('getMenuEntries uses correct active tab from multiple tabs', () => {
     },
   }
   const result = MenuEntriesTab.getMenuEntries(state)
-  expect(getEntryById(result, 'revealInExplorerView').args).toEqual(['/file2.txt'])
-  expect(getEntryById(result, 'copyPath').args).toEqual(['/file2.txt'])
-  expect(getEntryById(result, 'copyRelativePath').args).toEqual(['/file2.txt'])
-  expect(getEntryById(result, 'findFileReferences').args).toEqual(['References', true, '/file2.txt'])
+  expect(getEntryById(result, 'revealInExplorerView')?.args).toEqual(['/file2.txt'])
+  expect(getEntryById(result, 'copyPath')?.args).toEqual(['/file2.txt'])
+  expect(getEntryById(result, 'copyRelativePath')?.args).toEqual(['/file2.txt'])
+  expect(getEntryById(result, 'findFileReferences')?.args).toEqual(['References', true, '/file2.txt'])
 })
 
 test('getMenuEntries uses correct active group from multiple groups', () => {
@@ -241,10 +244,10 @@ test('getMenuEntries uses correct active group from multiple groups', () => {
     },
   }
   const result = MenuEntriesTab.getMenuEntries(state)
-  expect(getEntryById(result, 'revealInExplorerView').args).toEqual(['/group2/file.txt'])
-  expect(getEntryById(result, 'copyPath').args).toEqual(['/group2/file.txt'])
-  expect(getEntryById(result, 'copyRelativePath').args).toEqual(['/group2/file.txt'])
-  expect(getEntryById(result, 'findFileReferences').args).toEqual(['References', true, '/group2/file.txt'])
+  expect(getEntryById(result, 'revealInExplorerView')?.args).toEqual(['/group2/file.txt'])
+  expect(getEntryById(result, 'copyPath')?.args).toEqual(['/group2/file.txt'])
+  expect(getEntryById(result, 'copyRelativePath')?.args).toEqual(['/group2/file.txt'])
+  expect(getEntryById(result, 'findFileReferences')?.args).toEqual(['References', true, '/group2/file.txt'])
 })
 
 test('getMenuEntries targets the tab that opened the context menu', () => {
@@ -288,7 +291,7 @@ test('getMenuEntries targets the tab that opened the context menu', () => {
 
   const result = MenuEntriesTab.getMenuEntries(state, 1, 1)
 
-  expect(getEntryById(result, 'tabCloseToTheRight').args).toEqual([1, 1])
-  expect(getEntryById(result, 'copyPath').args).toEqual(['/target.txt'])
-  expect(getEntryById(result, 'findFileReferences').args).toEqual(['References', true, '/target.txt'])
+  expect(getEntryById(result, 'tabCloseToTheRight')?.args).toEqual([1, 1])
+  expect(getEntryById(result, 'copyPath')?.args).toEqual(['/target.txt'])
+  expect(getEntryById(result, 'findFileReferences')?.args).toEqual(['References', true, '/target.txt'])
 })

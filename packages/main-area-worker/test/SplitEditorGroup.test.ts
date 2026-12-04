@@ -1,18 +1,18 @@
 import { expect, test } from '@jest/globals'
-import type { MainAreaState } from '../src/parts/MainAreaState/MainAreaState.ts'
+import type { EditorGroup, MainAreaState } from '../src/parts/MainAreaState/MainAreaState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import * as GroupDirection from '../src/parts/GroupDirection/GroupDirection.ts'
 import * as LayoutDirection from '../src/parts/LayoutDirection/LayoutDirection.ts'
 import { splitEditorGroup } from '../src/parts/SplitEditorGroup/SplitEditorGroup.ts'
 
-const createGroup = (id: number, size: number, direction: LayoutDirection.LayoutDirection) => ({
+const createGroup = (id: number): EditorGroup => ({
   activeTabId: id,
-  direction,
+  direction: LayoutDirection.Vertical,
   id,
   isEmpty: false,
   isFocused: id === 1,
   segmentId: 10,
-  size,
+  size: 50,
   tabs: [
     {
       editorUid: id,
@@ -658,7 +658,7 @@ test('splitEditorGroup should insert a trailing group within a matching nested s
     layout: {
       activeGroupId: 1,
       direction: LayoutDirection.Horizontal,
-      groups: [createGroup(1, 50, LayoutDirection.Vertical), createGroup(2, 50, LayoutDirection.Vertical)],
+      groups: [createGroup(1), createGroup(2)],
     },
   }
 
@@ -679,7 +679,7 @@ test('splitEditorGroup should insert a leading group within a matching nested se
     layout: {
       activeGroupId: 2,
       direction: LayoutDirection.Horizontal,
-      groups: [createGroup(1, 50, LayoutDirection.Vertical), createGroup(2, 50, LayoutDirection.Vertical)],
+      groups: [createGroup(1), createGroup(2)],
     },
   }
 
@@ -693,7 +693,7 @@ test('splitEditorGroup should insert a leading group within a matching nested se
 })
 
 test('splitEditorGroup should leave a nested layout unchanged when a root split is ambiguous', () => {
-  const groups = [createGroup(1, 50, LayoutDirection.Vertical), createGroup(2, 50, LayoutDirection.Vertical)]
+  const groups = [createGroup(1), createGroup(2)]
   const state: MainAreaState = {
     ...createDefaultState(),
     layout: {

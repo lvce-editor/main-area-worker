@@ -24,8 +24,11 @@ test('copyPath should copy the file path to clipboard', async () => {
   expect(mockRpc.invocations[0]).toEqual(['ClipBoard.writeText', path])
 })
 
-test('copyPath should handle absolute paths', async () => {
-  // @ts-ignore
+test.each([
+  { name: 'copyPath should handle absolute paths', path2: '/absolute/path/to/file.js' },
+  { name: 'copyPath should handle Windows paths', path2: 'C:\\Users\\test\\file.txt' },
+  { name: 'copyPath should handle file URIs', path2: 'file:///home/user/document.md' },
+] as const)('$name', async ({ path2 }) => {
   using mockRpc = ClipBoardWorker.registerMockRpc({
     'ClipBoard.writeText': async (text: string) => {
       return undefined
@@ -33,41 +36,7 @@ test('copyPath should handle absolute paths', async () => {
   })
 
   const state: MainAreaState = createDefaultState()
-  const path = '/absolute/path/to/file.js'
-
-  await copyPath(state, path)
-
-  expect(mockRpc.invocations).toHaveLength(1)
-  expect(mockRpc.invocations[0][1]).toBe(path)
-})
-
-test('copyPath should handle Windows paths', async () => {
-  // @ts-ignore
-  using mockRpc = ClipBoardWorker.registerMockRpc({
-    'ClipBoard.writeText': async (text: string) => {
-      return undefined
-    },
-  })
-
-  const state: MainAreaState = createDefaultState()
-  const path = 'C:\\Users\\test\\file.txt'
-
-  await copyPath(state, path)
-
-  expect(mockRpc.invocations).toHaveLength(1)
-  expect(mockRpc.invocations[0][1]).toBe(path)
-})
-
-test('copyPath should handle file URIs', async () => {
-  // @ts-ignore
-  using mockRpc = ClipBoardWorker.registerMockRpc({
-    'ClipBoard.writeText': async (text: string) => {
-      return undefined
-    },
-  })
-
-  const state: MainAreaState = createDefaultState()
-  const path = 'file:///home/user/document.md'
+  const path = path2
 
   await copyPath(state, path)
 
@@ -76,7 +45,6 @@ test('copyPath should handle file URIs', async () => {
 })
 
 test('copyPath should return the same state', async () => {
-  // @ts-ignore
   using mockRpc = ClipBoardWorker.registerMockRpc({
     'ClipBoard.writeText': async (text: string) => {
       return undefined
@@ -113,7 +81,6 @@ test('copyPath should return the same state', async () => {
 })
 
 test('copyPath should handle empty string path', async () => {
-  // @ts-ignore
   using mockRpc = ClipBoardWorker.registerMockRpc({
     'ClipBoard.writeText': async (text: string) => {
       return undefined

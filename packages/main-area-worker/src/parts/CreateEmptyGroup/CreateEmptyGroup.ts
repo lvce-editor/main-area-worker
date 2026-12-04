@@ -9,9 +9,11 @@ export const createEmptyGroup = (
   state: MainAreaState,
   uri: string,
   requestId: number,
-  preview: boolean = false,
-  title: string = PathDisplay.getLabel(uri),
-  editorInput?: EditorInput,
+  {
+    editorInput,
+    preview = false,
+    title = PathDisplay.getLabel(uri),
+  }: { readonly preview?: boolean; readonly title?: string; readonly editorInput?: EditorInput } = {},
 ): MainAreaState => {
   const resolvedEditorInput: EditorInput = editorInput ?? { type: 'editor', uri }
   const { homeDirUri, layout } = state

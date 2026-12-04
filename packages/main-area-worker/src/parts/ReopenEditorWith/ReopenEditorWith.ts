@@ -44,7 +44,7 @@ const textEditorEntry: QuickPickEntry = {
 
 export const getViewProviderEntries = async (uri: string, applicationId?: string): Promise<readonly QuickPickEntry[]> => {
   try {
-    const providers = (await ApplicationRpc.invoke(applicationId, 'WebView.getEditorProviders')) as readonly ViewProvider[]
+    const providers = await ApplicationRpc.invoke<readonly ViewProvider[]>(applicationId, 'WebView.getEditorProviders')
     const matchingProviders = providers.filter((provider) => provider?.id && provider.selector?.some((selector) => uri.endsWith(selector)))
     return [
       textEditorEntry,
@@ -81,10 +81,10 @@ export const reopenEditorWith = async (context: AsyncCommandContext<MainAreaStat
       label: entry.label,
       value: entry,
     }))
-    selected = (await ApplicationRpc.invoke(initialState.applicationId, 'ExtensionHostQuickPick.showQuickPick', {
+    selected = await ApplicationRpc.invoke<QuickPickEntry | undefined>(initialState.applicationId, 'ExtensionHostQuickPick.showQuickPick', {
       items,
       placeholder: 'Select Editor',
-    })) as QuickPickEntry | undefined
+    })
   }
   if (!selected || !findTabById(context.getState(), initialTab.id)) {
     return

@@ -20,7 +20,7 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
   await Command.execute('Main.handleDrop', dropId)
   const sash = Locator('.Main .SashVertical')
   const groups = Locator('.EditorGroup')
-  const firstGroup = groups.first()
+  const firstGroup = groups.nth(0)
   await expect(sash).toHaveCSS('left', '250px')
   await Command.execute('Layout.hideSideBar')
   await expect(groups).toHaveCount(2)

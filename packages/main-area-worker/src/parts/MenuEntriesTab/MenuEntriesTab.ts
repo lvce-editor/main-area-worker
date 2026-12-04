@@ -1,10 +1,11 @@
 import { MenuItemFlags } from '@lvce-editor/constants'
 import type { MainAreaState } from '../MainAreaState/MainAreaState.ts'
+import type { MenuEntry } from '../MenuEntry/MenuEntry.ts'
 import { findGroupById } from '../FindGroupById/FindGroupById.ts'
 import * as ViewletMainStrings from '../MainStrings/MainStrings.ts'
 import * as MenuEntrySeparator from '../MenuEntrySeparator/MenuEntrySeparator.ts'
 
-export const getMenuEntries = (state: MainAreaState, groupId?: number, tabId?: number): readonly any[] => {
+export const getMenuEntries = (state: MainAreaState, groupId?: number, tabId?: number): readonly MenuEntry[] => {
   const { layout } = state
   const { activeGroupId } = layout
   const group = findGroupById(state, groupId ?? activeGroupId)

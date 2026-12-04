@@ -61,7 +61,7 @@ test('adopts the live uid and releases it without creating or disposing a shell'
   expect(tab).toMatchObject({ editorUid: 300, isPreview: false, loadingState: 3, terminal: true, title: 'bash' })
   expect(saveState(state).layout.groups[0].tabs).toEqual([])
   const commands = renderDragData(state, { ...state, pointerDownGroupIndex: 0, pointerDownTabIndex: 0 })
-  expect(commands[2].items).toEqual([{ data: 'lvce-terminal:{"sourceUid":100,"terminalUid":300}', type: 'application/x-lvce-terminal' }])
+  expect(commands[2]?.items).toEqual([{ data: 'lvce-terminal:{"sourceUid":100,"terminalUid":300}', type: 'application/x-lvce-terminal' }])
   await releaseTerminal(context, 300, 200)
   expect(context.getState().layout.groups).toEqual([])
   expect(rpc.invocations.map((item) => item[0])).toEqual([
@@ -177,7 +177,7 @@ test('drops a panel terminal beside an existing preview without replacing it', a
     'DragAndDrop.getDroppedItemsByDropId': () => ({ files: [], strings: [`lvce-terminal:${JSON.stringify(drag)}`], uris: [] }),
   })
   const context = createContext()
-  await context.updateState((state) => ensureActiveGroup(state, 'file:///preview.ts', true))
+  await context.updateState((state) => ensureActiveGroup(state, 'file:///preview.ts', { preview: true }))
   const group = context.getState().layout.groups[0]
   const previewId = group.tabs[0].id
   await context.updateState((state) => ({ ...state, dragOverlay: { height: 600, targetGroupId: group.id, width: 800, x: 0, y: 0 } }))

@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-editor-clear-save-reopen'
 
+// The scenario requires the integrated editor and workspace fixture.
 export const skip = true
 
 export const test: Test = async ({ Editor, FileSystem, Main }) => {

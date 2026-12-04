@@ -19,5 +19,5 @@ export const renderSingleEditorGroup = (
   tabDropIndicator?: TabDropIndicator,
 ): readonly VirtualDomNode[] => {
   const { groups } = layout
-  return [mainNode, ...renderEditorGroup(groups[0], 0, splitButtonEnabled, false, tabDropIndicator)]
+  return [mainNode, ...renderEditorGroup(groups[0], 0, { closeButtonEnabled: false, splitButtonEnabled, tabDropIndicator })]
 }

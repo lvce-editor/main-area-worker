@@ -4,7 +4,12 @@ const ensureUri = (uri: string): string => {
   return uri.startsWith('/') ? `file://${uri}` : uri
 }
 
-export const renderDragData = (oldState: MainAreaState, newState: MainAreaState): readonly any[] => {
+export const renderDragData = (
+  oldState: MainAreaState,
+  newState: MainAreaState,
+):
+  | readonly ['Viewlet.setDragData', number, { readonly items: readonly { readonly data: string; readonly type: string }[]; readonly label: string }]
+  | readonly [] => {
   const { layout, pointerDownGroupIndex, pointerDownTabIndex, uid } = newState
   const { groups } = layout
   if (pointerDownGroupIndex === -1 || pointerDownTabIndex === -1) {

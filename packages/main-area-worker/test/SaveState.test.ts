@@ -94,10 +94,10 @@ test('saveState should only save layout, not other state properties', () => {
   const result: SavedState = saveState(state)
   expect(result.layout.direction).toEqual(state.layout.direction)
   expect(result.layout.groups).toEqual(state.layout.groups)
-  expect((result as any).assetDir).toBeUndefined()
-  expect((result as any).disposed).toBeUndefined()
-  expect((result as any).platform).toBeUndefined()
-  expect((result as any).uid).toBeUndefined()
+  expect(result).not.toHaveProperty('assetDir')
+  expect(result).not.toHaveProperty('disposed')
+  expect(result).not.toHaveProperty('platform')
+  expect(result).not.toHaveProperty('uid')
 })
 
 test('saveState should save layout with multiple groups', () => {
@@ -786,7 +786,7 @@ test('saveState should not persist transient closed tab history', () => {
 
   const result = saveState(state)
 
-  expect((result as any).closedTabs).toBeUndefined()
+  expect(result).not.toHaveProperty('closedTabs')
 })
 
 test('saveState should not persist live editor instance state', () => {

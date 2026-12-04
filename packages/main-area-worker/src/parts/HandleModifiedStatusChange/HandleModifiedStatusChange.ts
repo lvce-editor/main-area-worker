@@ -12,7 +12,7 @@ export const handleModifiedStatusChange = (state: MainAreaState, uri: string, ne
           return {
             ...tab,
             isDirty: newStatus,
-            isPreview: newStatus ? false : tab.isPreview,
+            isPreview: !newStatus && tab.isPreview,
           }
         }
         return tab

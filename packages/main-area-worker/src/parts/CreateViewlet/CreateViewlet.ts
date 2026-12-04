@@ -1,4 +1,5 @@
 import { RendererWorker } from '@lvce-editor/rpc-registry'
+import type { Bounds } from '../ViewletCommand/ViewletCommand.ts'
 import * as ApplicationRpc from '../ApplicationRpc/ApplicationRpc.ts'
 
 export const getViewletTitle = async (editorUid: number): Promise<string | undefined> => {
@@ -14,7 +15,7 @@ export const createViewletContent = async (
   viewletModuleId: string,
   editorUid: number,
   tabId: number,
-  bounds: any,
+  bounds: Bounds | null,
   uri: string,
   args?: readonly unknown[],
   applicationId?: string,
@@ -30,7 +31,7 @@ export const createViewlet = async (
   viewletModuleId: string,
   editorUid: number,
   tabId: number,
-  bounds: any,
+  bounds: Bounds | null,
   uri: string,
   args?: readonly unknown[],
   applicationId?: string,

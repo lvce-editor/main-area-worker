@@ -1,8 +1,11 @@
 import type { Tab } from '../MainAreaState/MainAreaState.ts'
 
-export const isValidTab = (tab: any): tab is Tab => {
+export const isValidTab = (value: unknown): value is Tab => {
+  if (!value || typeof value !== 'object') {
+    return false
+  }
+  const tab = value as Partial<Tab>
   return (
-    tab &&
     typeof tab.id === 'number' &&
     typeof tab.title === 'string' &&
     typeof tab.isDirty === 'boolean' &&
@@ -11,7 +14,7 @@ export const isValidTab = (tab: any): tab is Tab => {
     typeof tab.icon === 'string' &&
     (tab.editorInput === undefined ||
       ['binary', 'diff-editor', 'editor', 'extension-detail-view', 'image', 'process-explorer', 'running-extensions', 'video', 'webview'].includes(
-        tab.editorInput?.type,
+        tab.editorInput?.type ?? '',
       ))
   )
 }

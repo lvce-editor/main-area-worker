@@ -36,7 +36,7 @@ const getProtoSashCss = (layout: MainAreaLayout, width: number): readonly ProtoS
     const beforeGroupId = segments[i - 1].groups.at(-1)?.id || 0
     const afterGroupId = segments[i].groups[0].id
     const sashId = SashId.create(beforeGroupId, afterGroupId)
-    const value = hasNestedSegments || direction !== LayoutDirection.Horizontal || !width ? `${segmentOffset}%` : getSashOffset(layout, i, width)
+    const value = hasNestedSegments || !width || direction !== LayoutDirection.Horizontal ? `${segmentOffset}%` : getSashOffset(layout, i, width)
     rules.push({
       property: toSashProperty(direction),
       sashId,

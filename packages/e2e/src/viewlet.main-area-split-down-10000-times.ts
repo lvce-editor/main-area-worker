@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-split-down-10000-times'
 
+// The scenario requires the integrated editor and workspace fixture.
 export const skip = 1
 
 const splitCount = 10_000

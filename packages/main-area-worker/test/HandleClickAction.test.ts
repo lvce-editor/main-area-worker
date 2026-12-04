@@ -4,7 +4,10 @@ import type { MainAreaState } from '../src/parts/MainAreaState/MainAreaState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { handleClickAction } from '../src/parts/HandleClickAction/HandleClickAction.ts'
 
-test('handleClickAction should return state unchanged when action is empty', async () => {
+test.each([
+  { action: '', description: 'handleClickAction should return state unchanged when action is empty' },
+  { action: 'unknown-action', description: 'handleClickAction should return state unchanged when action is unknown' },
+] as const)('$description', async ({ action: action }) => {
   const state: MainAreaState = {
     ...createDefaultState(),
     layout: {
@@ -33,7 +36,7 @@ test('handleClickAction should return state unchanged when action is empty', asy
     },
   }
 
-  const result = await handleClickAction(state, '')
+  const result = await handleClickAction(state, action)
 
   expect(result).toBe(state)
 })
@@ -72,18 +75,13 @@ test('handleClickAction should open settings with the canonical URI when configu
   expect(result.layout.groups[0].tabs.map((tab) => tab.uri)).toContain('settings:///')
 })
 
-test('handleClickAction should restore the last closed tab before resolving an active group', async () => {
+test.each([
+  { action: 'restore-closed-tab', description: 'handleClickAction should restore the last closed tab before resolving an active group' },
+  { action: 'retry-open', description: 'handleClickAction should return state unchanged when there is no active group id' },
+] as const)('$description', async ({ action: action }) => {
   const state = createDefaultState()
 
-  const result = await handleClickAction(state, 'restore-closed-tab')
-
-  expect(result).toBe(state)
-})
-
-test('handleClickAction should return state unchanged when there is no active group id', async () => {
-  const state = createDefaultState()
-
-  const result = await handleClickAction(state, 'retry-open')
+  const result = await handleClickAction(state, action)
 
   expect(result).toBe(state)
 })
@@ -176,7 +174,19 @@ test('handleClickAction should close group when action is "close-group" with val
   expect(result.layout.groups[0].size).toBe(100)
 })
 
-test('handleClickAction should return state unchanged when "close-group" rawGroupId is not provided', async () => {
+test.each([
+  {
+    action: 'close-group',
+    description: 'handleClickAction should return state unchanged when "close-group" rawGroupId is not provided',
+    rawGroupId: undefined,
+  },
+  {
+    action: 'close-group',
+    description: 'handleClickAction should return state unchanged when "close-group" rawGroupId is invalid',
+    rawGroupId: 'invalid',
+  },
+  { action: 'close-group', description: 'handleClickAction should handle close-group with non-existent group id', rawGroupId: '999' },
+] as const)('$description', async ({ action, rawGroupId }) => {
   const state: MainAreaState = {
     ...createDefaultState(),
     layout: {
@@ -223,59 +233,7 @@ test('handleClickAction should return state unchanged when "close-group" rawGrou
     },
   }
 
-  const result = await handleClickAction(state, 'close-group')
-
-  expect(result).toBe(state)
-})
-
-test('handleClickAction should return state unchanged when "close-group" rawGroupId is invalid', async () => {
-  const state: MainAreaState = {
-    ...createDefaultState(),
-    layout: {
-      activeGroupId: 1,
-      direction: 1,
-      groups: [
-        {
-          activeTabId: 1,
-          direction: 1,
-          id: 1,
-          isEmpty: false,
-          isFocused: true,
-          size: 50,
-          tabs: [
-            {
-              editorUid: -1,
-              icon: '',
-              id: 1,
-              isDirty: false,
-              isPreview: false,
-              title: 'File 1',
-            },
-          ],
-        },
-        {
-          activeTabId: 2,
-          direction: 1,
-          id: 2,
-          isEmpty: false,
-          isFocused: false,
-          size: 50,
-          tabs: [
-            {
-              editorUid: -1,
-              icon: '',
-              id: 2,
-              isDirty: false,
-              isPreview: false,
-              title: 'File 2',
-            },
-          ],
-        },
-      ],
-    },
-  }
-
-  const result = await handleClickAction(state, 'close-group', 'invalid')
+  const result = await handleClickAction(state, action, rawGroupId)
 
   expect(result).toBe(state)
 })
@@ -352,40 +310,6 @@ test('handleClickAction should route retry-open to the active tab', async () => 
   expect(result).toBe(state)
 })
 
-test('handleClickAction should return state unchanged when action is unknown', async () => {
-  const state: MainAreaState = {
-    ...createDefaultState(),
-    layout: {
-      activeGroupId: 1,
-      direction: 1,
-      groups: [
-        {
-          activeTabId: 1,
-          direction: 1,
-          id: 1,
-          isEmpty: false,
-          isFocused: true,
-          size: 100,
-          tabs: [
-            {
-              editorUid: -1,
-              icon: '',
-              id: 1,
-              isDirty: false,
-              isPreview: false,
-              title: 'File 1',
-            },
-          ],
-        },
-      ],
-    },
-  }
-
-  const result = await handleClickAction(state, 'unknown-action')
-
-  expect(result).toBe(state)
-})
-
 test('handleClickAction should close active group when action is "close-group" with active group id', async () => {
   const state: MainAreaState = {
     ...createDefaultState(),
@@ -438,58 +362,6 @@ test('handleClickAction should close active group when action is "close-group" w
   expect(result.layout.groups).toHaveLength(1)
   expect(result.layout.groups[0].id).toBe(2)
   expect(result.layout.activeGroupId).toBe(2)
-})
-
-test('handleClickAction should handle close-group with non-existent group id', async () => {
-  const state: MainAreaState = {
-    ...createDefaultState(),
-    layout: {
-      activeGroupId: 1,
-      direction: 1,
-      groups: [
-        {
-          activeTabId: 1,
-          direction: 1,
-          id: 1,
-          isEmpty: false,
-          isFocused: true,
-          size: 50,
-          tabs: [
-            {
-              editorUid: -1,
-              icon: '',
-              id: 1,
-              isDirty: false,
-              isPreview: false,
-              title: 'File 1',
-            },
-          ],
-        },
-        {
-          activeTabId: 2,
-          direction: 1,
-          id: 2,
-          isEmpty: false,
-          isFocused: false,
-          size: 50,
-          tabs: [
-            {
-              editorUid: -1,
-              icon: '',
-              id: 2,
-              isDirty: false,
-              isPreview: false,
-              title: 'File 2',
-            },
-          ],
-        },
-      ],
-    },
-  }
-
-  const result = await handleClickAction(state, 'close-group', '999')
-
-  expect(result).toBe(state)
 })
 
 test('handleClickAction should handle toggle-preview action', async () => {

@@ -26,8 +26,8 @@ const focusGroup = (groups: readonly EditorGroup[], groupId: number, activeTabId
   })
 }
 
-const clampIndex = (value: number, min: number, max: number): number => {
-  return Math.min(Math.max(value, min), max)
+const clampIndex = (value: number, max: number): number => {
+  return Math.min(Math.max(value, 0), max)
 }
 
 const getRestoredTab = (tab: Tab): Tab => {
@@ -87,7 +87,7 @@ const restoreIntoExistingGroup = (state: MainAreaState, entry: ClosedTabEntry): 
 
   const restoredTab = getRestoredTab(entry.tab)
   const group = groups[groupIndex]
-  const tabIndex = clampIndex(entry.tabIndex, 0, group.tabs.length)
+  const tabIndex = clampIndex(entry.tabIndex, group.tabs.length)
   const tabs = [...group.tabs]
   tabs.splice(tabIndex, 0, restoredTab)
 
@@ -150,7 +150,7 @@ const restoreIntoRecreatedGroup = (state: MainAreaState, entry: ClosedTabEntry):
     }
   }
 
-  const groupIndex = clampIndex(entry.groupIndex, 0, groups.length)
+  const groupIndex = clampIndex(entry.groupIndex, groups.length)
   const unfocusedGroups = groups.map((group) => ({
     ...group,
     isFocused: false,

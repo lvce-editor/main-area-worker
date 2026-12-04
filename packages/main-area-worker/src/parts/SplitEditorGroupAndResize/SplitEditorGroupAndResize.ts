@@ -2,10 +2,10 @@ import { RendererWorker } from '@lvce-editor/rpc-registry'
 import type { MainAreaState } from '../MainAreaState/MainAreaState.ts'
 import { handleResize } from '../HandleResize/HandleResize.ts'
 
-type Split = (state: MainAreaState, ...args: any[]) => MainAreaState
+type Split = (state: MainAreaState, groupId?: number) => MainAreaState
 
-export const splitEditorGroupAndResize = async (state: MainAreaState, split: Split, ...args: any[]): Promise<MainAreaState> => {
-  const newState = split(state, ...args)
+export const splitEditorGroupAndResize = async (state: MainAreaState, split: Split, groupId?: number): Promise<MainAreaState> => {
+  const newState = split(state, groupId)
   if (newState === state) {
     return state
   }

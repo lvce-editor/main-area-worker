@@ -16,11 +16,13 @@ const editorContainerNode: VirtualDomNode = {
 export const renderEditorGroup = (
   group: EditorGroup,
   groupIndex: number,
-  splitButtonEnabled: boolean = false,
-  closeButtonEnabled: boolean = true,
-  tabDropIndicator?: TabDropIndicator,
+  {
+    closeButtonEnabled = true,
+    splitButtonEnabled = false,
+    tabDropIndicator,
+  }: { readonly splitButtonEnabled?: boolean; readonly closeButtonEnabled?: boolean; readonly tabDropIndicator?: TabDropIndicator } = {},
 ): readonly VirtualDomNode[] => {
-  const activeTab = group.tabs.find((tab: any) => tab.id === group.activeTabId)
+  const activeTab = group.tabs.find((tab) => tab.id === group.activeTabId)
   const hasTabs = group.tabs.length > 0
   const hasEmptyGroupCloseButton = !hasTabs
 

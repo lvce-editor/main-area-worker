@@ -128,7 +128,7 @@ test('getViewProviderEntries falls back through provider title metadata', async 
 
 test('reopenEditorWith reopens an image preview as a text editor in the same tab', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
-    'ExtensionHostQuickPick.showQuickPick': async ({ items }: any) => items[0].value,
+    'ExtensionHostQuickPick.showQuickPick': async ({ items }: { readonly items: readonly { readonly value: string }[] }) => items[0].value,
     'Layout.createViewlet': async () => {},
     'Viewlet.dispose': async () => {},
     'Viewlet.getTitle': async () => undefined,
@@ -208,7 +208,7 @@ test('reopenEditorWith directly reopens an image preview as text when requested'
 
 test('reopenEditorWith opens a selected registered provider', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
-    'ExtensionHostQuickPick.showQuickPick': async ({ items }: any) => items[1].value,
+    'ExtensionHostQuickPick.showQuickPick': async ({ items }: { readonly items: readonly { readonly value: string }[] }) => items[1].value,
     'Layout.createViewlet': async () => {},
     'Layout.getModuleId': async () => 'WebView',
     'Viewlet.dispose': async () => {},
@@ -278,7 +278,7 @@ test('reopenEditorWith does nothing when there is no active tab', async () => {
 
 test('reopenEditorWith keeps the current editor when a provider has no module', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
-    'ExtensionHostQuickPick.showQuickPick': async ({ items }: any) => items[1].value,
+    'ExtensionHostQuickPick.showQuickPick': async ({ items }: { readonly items: readonly { readonly value: string }[] }) => items[1].value,
     'Layout.getModuleId': async () => undefined,
     'WebView.getEditorProviders': async () => [
       {
@@ -299,7 +299,7 @@ test('reopenEditorWith keeps the current editor when a provider has no module', 
 
 test('reopenEditorWith stops when the selected tab closes during provider resolution', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
-    'ExtensionHostQuickPick.showQuickPick': async ({ items }: any) => items[0].value,
+    'ExtensionHostQuickPick.showQuickPick': async ({ items }: { readonly items: readonly { readonly value: string }[] }) => items[0].value,
     'WebView.getEditorProviders': async () => [],
   })
   const initialState = createState()
@@ -320,7 +320,7 @@ test('reopenEditorWith stops when the selected tab closes during provider resolu
 
 test('reopenEditorWith does not dispose an editor that has no viewlet', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
-    'ExtensionHostQuickPick.showQuickPick': async ({ items }: any) => items[0].value,
+    'ExtensionHostQuickPick.showQuickPick': async ({ items }: { readonly items: readonly { readonly value: string }[] }) => items[0].value,
     'Layout.createViewlet': async () => {},
     'Viewlet.getTitle': async () => undefined,
     'WebView.getEditorProviders': async () => [],

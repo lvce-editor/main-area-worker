@@ -3,7 +3,14 @@ import type { MainAreaState } from '../src/parts/MainAreaState/MainAreaState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { handleClickCloseTab } from '../src/parts/HandleClickCloseTab/HandleClickCloseTab.ts'
 
-test('handleClickCloseTab should return state unchanged when rawGroupIndex is empty', async () => {
+test.each([
+  { name: 'handleClickCloseTab should return state unchanged when rawGroupIndex is empty', value: '', value2: '0' },
+  { name: 'handleClickCloseTab should return state unchanged when rawIndex is empty', value: '0', value2: '' },
+  { name: 'handleClickCloseTab should return state unchanged when groupIndex is negative', value: '-1', value2: '0' },
+  { name: 'handleClickCloseTab should return state unchanged when groupIndex is out of bounds', value: '5', value2: '0' },
+  { name: 'handleClickCloseTab should return state unchanged when tab index is negative', value: '0', value2: '-1' },
+  { name: 'handleClickCloseTab should return state unchanged when tab index is out of bounds', value: '0', value2: '5' },
+] as const)('$name', async ({ value, value2 }) => {
   const state: MainAreaState = {
     ...createDefaultState(),
     layout: {
@@ -32,177 +39,7 @@ test('handleClickCloseTab should return state unchanged when rawGroupIndex is em
     },
   }
 
-  const result = await handleClickCloseTab(state, '', '0')
-
-  expect(result).toBe(state)
-})
-
-test('handleClickCloseTab should return state unchanged when rawIndex is empty', async () => {
-  const state: MainAreaState = {
-    ...createDefaultState(),
-    layout: {
-      activeGroupId: 1,
-      direction: 1,
-      groups: [
-        {
-          activeTabId: 1,
-          direction: 1,
-          id: 1,
-          isEmpty: false,
-          isFocused: true,
-          size: 100,
-          tabs: [
-            {
-              editorUid: -1,
-              icon: '',
-              id: 1,
-              isDirty: false,
-              isPreview: false,
-              title: 'File 1',
-            },
-          ],
-        },
-      ],
-    },
-  }
-
-  const result = await handleClickCloseTab(state, '0', '')
-
-  expect(result).toBe(state)
-})
-
-test('handleClickCloseTab should return state unchanged when groupIndex is negative', async () => {
-  const state: MainAreaState = {
-    ...createDefaultState(),
-    layout: {
-      activeGroupId: 1,
-      direction: 1,
-      groups: [
-        {
-          activeTabId: 1,
-          direction: 1,
-          id: 1,
-          isEmpty: false,
-          isFocused: true,
-          size: 100,
-          tabs: [
-            {
-              editorUid: -1,
-              icon: '',
-              id: 1,
-              isDirty: false,
-              isPreview: false,
-              title: 'File 1',
-            },
-          ],
-        },
-      ],
-    },
-  }
-
-  const result = await handleClickCloseTab(state, '-1', '0')
-
-  expect(result).toBe(state)
-})
-
-test('handleClickCloseTab should return state unchanged when groupIndex is out of bounds', async () => {
-  const state: MainAreaState = {
-    ...createDefaultState(),
-    layout: {
-      activeGroupId: 1,
-      direction: 1,
-      groups: [
-        {
-          activeTabId: 1,
-          direction: 1,
-          id: 1,
-          isEmpty: false,
-          isFocused: true,
-          size: 100,
-          tabs: [
-            {
-              editorUid: -1,
-              icon: '',
-              id: 1,
-              isDirty: false,
-              isPreview: false,
-              title: 'File 1',
-            },
-          ],
-        },
-      ],
-    },
-  }
-
-  const result = await handleClickCloseTab(state, '5', '0')
-
-  expect(result).toBe(state)
-})
-
-test('handleClickCloseTab should return state unchanged when tab index is negative', async () => {
-  const state: MainAreaState = {
-    ...createDefaultState(),
-    layout: {
-      activeGroupId: 1,
-      direction: 1,
-      groups: [
-        {
-          activeTabId: 1,
-          direction: 1,
-          id: 1,
-          isEmpty: false,
-          isFocused: true,
-          size: 100,
-          tabs: [
-            {
-              editorUid: -1,
-              icon: '',
-              id: 1,
-              isDirty: false,
-              isPreview: false,
-              title: 'File 1',
-            },
-          ],
-        },
-      ],
-    },
-  }
-
-  const result = await handleClickCloseTab(state, '0', '-1')
-
-  expect(result).toBe(state)
-})
-
-test('handleClickCloseTab should return state unchanged when tab index is out of bounds', async () => {
-  const state: MainAreaState = {
-    ...createDefaultState(),
-    layout: {
-      activeGroupId: 1,
-      direction: 1,
-      groups: [
-        {
-          activeTabId: 1,
-          direction: 1,
-          id: 1,
-          isEmpty: false,
-          isFocused: true,
-          size: 100,
-          tabs: [
-            {
-              editorUid: -1,
-              icon: '',
-              id: 1,
-              isDirty: false,
-              isPreview: false,
-              title: 'File 1',
-            },
-          ],
-        },
-      ],
-    },
-  }
-
-  const result = await handleClickCloseTab(state, '0', '5')
+  const result = await handleClickCloseTab(state, value, value2)
 
   expect(result).toBe(state)
 })

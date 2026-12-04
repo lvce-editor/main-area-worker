@@ -20,7 +20,7 @@ export const maybeCreateViewletForSelectedTab = async (
   uid: number,
   needsLoading: boolean,
   requestId: number,
-  switchCommands: readonly any[],
+  switchCommands: Parameters<typeof ExecuteViewletCommands.executeViewletCommands>[0],
 ): Promise<MainAreaState | undefined> => {
   const selectedTab = normalizeTabEditorInput(newState.layout.groups[groupIndex].tabs[index])
   if (!shouldCreateViewletForSelectedTab(selectedTab)) {

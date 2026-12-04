@@ -19,11 +19,13 @@ const getMaxFileSize = async (): Promise<number> => {
 
 export const getLargeFileSize = async (
   editorInput: EditorInput,
-  forceOpen: boolean = false,
-  applicationId?: string,
-  editorViewlet?: Promise<{ readonly largeFileLimit?: number }>,
+  ...[forceOpen = false, applicationId, editorViewlet]: readonly [
+    forceOpen?: boolean,
+    applicationId?: string,
+    editorViewlet?: Promise<{ readonly largeFileLimit?: number }>,
+  ]
 ): Promise<number | undefined> => {
-  if (editorInput.type !== 'editor' || forceOpen) {
+  if (forceOpen || editorInput.type !== 'editor') {
     return undefined
   }
   try {

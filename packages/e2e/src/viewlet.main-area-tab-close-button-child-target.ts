@@ -19,17 +19,6 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   await Main.openUri(file3)
 
   const tabs = Locator('.MainTab')
-  const waitForTabCount = async (count: number): Promise<void> => {
-    for (let attempt = 0; attempt < 60; attempt++) {
-      try {
-        await expect(tabs).toHaveCount(count)
-        return
-      } catch {
-        await new Promise(requestAnimationFrame)
-      }
-    }
-    await expect(tabs).toHaveCount(count)
-  }
   await expect(tabs).toHaveCount(3)
 
   const firstTab = Locator('.MainTab[title$="close-child-target-1.ts"]')
@@ -42,14 +31,14 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   await expect(selectedThirdTab).toBeVisible()
   // eslint-disable-next-line @typescript-eslint/no-deprecated, e2e/no-direct-click -- Exercise the close-button click after checking its mousedown event.
   await inactiveCloseButton.click()
-  await waitForTabCount(2)
+  await expect(tabs).toHaveCount(2)
   await expect(firstTab).toBeHidden()
   await expect(selectedThirdTab).toBeVisible()
 
   const activeCloseIcon = Locator('.MainTabSelected[title$="close-child-target-3.ts"] .EditorTabCloseButton .MaskIconClose')
   // eslint-disable-next-line @typescript-eslint/no-deprecated, e2e/no-direct-click -- Exercise nested close-icon click behavior.
   await activeCloseIcon.click()
-  await waitForTabCount(1)
+  await expect(tabs).toHaveCount(1)
   const thirdTab = Locator('.MainTab[title$="close-child-target-3.ts"]')
   const selectedSecondTab = Locator('.MainTabSelected[title$="close-child-target-2.ts"]')
   await expect(thirdTab).toBeHidden()

@@ -1,6 +1,7 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-tab-context-menu-inactive-tab'
+// The WebKit run skips this editor group and tab interaction.
 export const skip = ['webkit'] as const
 
 export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
@@ -27,6 +28,6 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   await expect(activeTab).toBeVisible()
   const inactiveSelectedTab = Locator('.MainTabSelected[title$="context-menu-inactive-1.ts"]')
   await expect(inactiveSelectedTab).toBeHidden()
-  const closeMenuItem = Locator('text=Close').first()
+  const closeMenuItem = Locator('.MenuItem', { hasText: 'Close' }).nth(0)
   await expect(closeMenuItem).toBeVisible()
 }

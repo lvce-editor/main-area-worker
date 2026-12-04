@@ -17,7 +17,7 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
   const dropId = await DragAndDrop.createDropSession([{ kind: 'string', type: 'text/uri-list', value: first }])
 
   const firstTab = Locator('.MainTab[title$="drag-tab-split-right-first.txt"]')
-  await Command.execute('TestFrameWork.performAction', firstTab, 'dispatchEvent', { init: { bubbles: true, button: 0 } as any, type: 'mousedown' })
+  await Command.execute('TestFrameWork.performAction', firstTab, 'dispatchEvent', { init: { bubbles: true, button: 0 }, type: 'mousedown' })
   await Command.execute('Main.handleDragOver', 10_000, 300)
   await Command.execute('Main.handleDrop', dropId)
 

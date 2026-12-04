@@ -50,10 +50,7 @@ const renderTabIcon = (tab: Tab): readonly VirtualDomNode[] => {
   if (tab.uri?.startsWith(ProcessExplorerScheme)) {
     return renderMaskIcon(ClassNames.MaskIconDebugAlt2)
   }
-  if (tab.uri?.startsWith(ExtensionDetailScheme)) {
-    return renderMaskIcon(ClassNames.MaskIconExtensions)
-  }
-  if (tab.uri?.startsWith(RunningExtensionsScheme)) {
+  if (tab.uri?.startsWith(ExtensionDetailScheme) || tab.uri?.startsWith(RunningExtensionsScheme)) {
     return renderMaskIcon(ClassNames.MaskIconExtensions)
   }
   if (tab.uri?.startsWith(SearchEditorScheme)) {

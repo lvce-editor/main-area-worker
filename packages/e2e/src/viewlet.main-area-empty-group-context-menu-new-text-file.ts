@@ -8,7 +8,7 @@ export const test: Test = async ({ Command, ContextMenu, Editor, expect, FileSys
 
   await Command.execute('Main.handleContextMenu', '', 10, 10)
 
-  const newTextFileMenuItem = Locator('text=New Text File')
+  const newTextFileMenuItem = Locator('.MenuItem', { hasText: 'New Text File' })
   await expect(newTextFileMenuItem).toBeVisible()
   await ContextMenu.selectItem('New Text File')
 

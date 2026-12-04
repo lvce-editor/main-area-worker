@@ -5,10 +5,7 @@ export const shouldLoadContentForTab = (tab: Tab): boolean => {
   if (tab.editorInput && tab.editorInput.type !== 'editor') {
     return false
   }
-  if (!tab.uri) {
-    return false
-  }
-  if (tab.loadingState === LoadingState.Loading) {
+  if (!tab.uri || tab.loadingState === LoadingState.Loading) {
     return false
   }
   return tab.loadingState !== LoadingState.Loaded || tab.editorUid === -1

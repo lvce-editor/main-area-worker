@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-copy-relative-path'
 
+// The scenario requires the integrated editor and workspace fixture.
 export const skip = true
 
 export const test: Test = async ({ ClipBoard, expect, FileSystem, Locator, Main, Workspace }) => {
@@ -20,7 +21,7 @@ export const test: Test = async ({ ClipBoard, expect, FileSystem, Locator, Main,
   await Main.handleTabContextMenu(0, 0, 0)
 
   // assert - verify Copy Relative Path menu item is visible
-  const copyRelativePathMenuItem = Locator('text=Copy Relative Path')
+  const copyRelativePathMenuItem = Locator('.MenuItem', { hasText: 'Copy Relative Path' })
   await expect(copyRelativePathMenuItem).toBeVisible()
 
   // act - execute copy relative path command

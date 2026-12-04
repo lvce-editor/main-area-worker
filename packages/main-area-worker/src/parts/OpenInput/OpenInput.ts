@@ -1,5 +1,6 @@
 import type { AsyncCommandContext } from '@lvce-editor/viewlet-registry'
 import { RendererWorker } from '@lvce-editor/rpc-registry'
+import type { EditorGroup } from '../EditorGroup/EditorGroup.ts'
 import type { MainAreaState } from '../MainAreaState/MainAreaState.ts'
 import type { OpenInputOptions } from '../OpenInputOptions/OpenInputOptions.ts'
 import * as ApplicationRpc from '../ApplicationRpc/ApplicationRpc.ts'
@@ -61,7 +62,8 @@ const getExistingTabState = (state: MainAreaState, existingTab: NonNullable<Retu
 const getActivePreviewEditorUid = (state: MainAreaState): number => {
   const { layout } = state
   const { activeGroupId, groups } = layout
-  const activeGroup = activeGroupId === -1 ? groups.find((group) => group.isFocused) : groups.find((group) => group.id === activeGroupId)
+  const matchesActiveGroup = (group: Readonly<EditorGroup>): boolean => (activeGroupId === -1 ? group.isFocused : group.id === activeGroupId)
+  const activeGroup = groups.find(matchesActiveGroup)
   const activeTab = activeGroup?.tabs.find((tab) => tab.id === activeGroup.activeTabId)
   return activeTab?.isPreview ? activeTab.editorUid : -1
 }

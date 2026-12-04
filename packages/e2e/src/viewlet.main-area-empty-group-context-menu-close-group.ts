@@ -24,6 +24,7 @@ const getLayout = (savedState: unknown, label: string): SavedLayout => {
 }
 
 export const name = 'viewlet.main-area-empty-group-context-menu-close-group'
+// The scenario requires the full editor layout and its editor groups.
 export const skip = true
 
 export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Workspace }) => {
@@ -38,7 +39,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
 
   await Command.execute('Main.handleContextMenu', String(sourceGroupId), 10, 10)
 
-  const closeGroupMenuItem = Locator('text=Close Editor Group')
+  const closeGroupMenuItem = Locator('.MenuItem', { hasText: 'Close Editor Group' })
   await expect(closeGroupMenuItem).toBeVisible()
   await Command.execute('MainArea.closeEditorGroup', sourceGroupId)
 

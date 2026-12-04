@@ -20,7 +20,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
   const groups = Locator('.EditorGroup')
   const leftGroup = groups.nth(0)
   await expect(leftGroup).toBeVisible()
-  await Command.execute('TestFrameWork.performAction', leftGroup, 'dispatchEvent', { init: {} as any, type: 'focus' })
+  await Command.execute('TestFrameWork.performAction', leftGroup, 'dispatchEvent', { init: {}, type: 'focus' })
 
   await Main.openUri(openedInFocusedGroup)
 

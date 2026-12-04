@@ -63,10 +63,10 @@ export const getLabel = (uri: string): string => {
 }
 
 /**
- *
- * @param {string} uri
- * @returns
- */
+
+@param {string} uri
+@returns
+*/
 export const getFileIcon = (uri: string): string => {
   if (uri === 'app://keybindings') {
     return `MaskIconRecordKey`
@@ -74,10 +74,7 @@ export const getFileIcon = (uri: string): string => {
   if (uri.startsWith('extension-detail://')) {
     return `MaskIconExtensions`
   }
-  if (uri.startsWith('process-explorer://')) {
-    return `MaskIconDebugAlt2`
-  }
-  if (uri.startsWith('workers:///')) {
+  if (uri.startsWith('process-explorer://') || uri.startsWith('workers:///')) {
     return `MaskIconDebugAlt2`
   }
   if (uri.startsWith('running-extensions://')) {

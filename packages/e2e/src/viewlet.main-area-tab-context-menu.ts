@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-tab-context-menu'
 
+// The scenario requires the integrated editor and workspace fixture.
 export const skip = 1
 
 export const test: Test = async ({ expect, FileSystem, Locator, Main }) => {
@@ -18,16 +19,16 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main }) => {
   await Main.handleTabContextMenu(0, 0, 0)
 
   // assert
-  const closeMenuItem = Locator('text=Close').first()
+  const closeMenuItem = Locator('.MenuItem', { hasText: 'Close' }).nth(0)
   await expect(closeMenuItem).toBeVisible()
-  const closeOthersMenuItem = Locator('text=Close Others')
+  const closeOthersMenuItem = Locator('.MenuItem', { hasText: 'Close Others' })
   await expect(closeOthersMenuItem).toBeVisible()
-  const closeToTheRightMenuItem = Locator('text=Close To The Right')
+  const closeToTheRightMenuItem = Locator('.MenuItem', { hasText: 'Close To The Right' })
   await expect(closeToTheRightMenuItem).toBeVisible()
-  const closeAllMenuItem = Locator('text=Close All')
+  const closeAllMenuItem = Locator('.MenuItem', { hasText: 'Close All' })
   await expect(closeAllMenuItem).toBeVisible()
-  const revealInExplorerMenuItem = Locator('text=Reveal in Explorer')
+  const revealInExplorerMenuItem = Locator('.MenuItem', { hasText: 'Reveal in Explorer' })
   await expect(revealInExplorerMenuItem).toBeVisible()
-  const findReferencesMenuItem = Locator('text=Find File References')
+  const findReferencesMenuItem = Locator('.MenuItem', { hasText: 'Find File References' })
   await expect(findReferencesMenuItem).toBeVisible()
 }

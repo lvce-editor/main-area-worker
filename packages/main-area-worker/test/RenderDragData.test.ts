@@ -56,7 +56,7 @@ test('renderDragData should render file drag data for the pointed tab', () => {
 test('renderDragData should preserve an existing uri scheme', () => {
   const state = createState('file:///workspace/file.txt')
 
-  expect(renderDragData(createDefaultState(), state)[2].items[0].data).toBe('file:///workspace/file.txt')
+  expect(renderDragData(createDefaultState(), state)[2]?.items[0].data).toBe('file:///workspace/file.txt')
 })
 
 test('renderDragData should return no command without a pointed tab', () => {

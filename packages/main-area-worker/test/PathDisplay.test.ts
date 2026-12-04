@@ -1,224 +1,92 @@
 import { expect, test } from '@jest/globals'
 import * as PathDisplay from '../src/parts/PathDisplay/PathDisplay.ts'
 
-test('getTitle should return empty string for empty uri', () => {
-  const result: ReturnType<typeof PathDisplay.getTitle> = PathDisplay.getTitle('', 'file:///home/user')
-  expect(result).toBe('')
+test.each([
+  { expected: '', homeDir: 'file:///home/user', name: 'return empty string for empty uri', uri: '' },
+  { expected: 'file:///some/path/file.txt', homeDir: '', name: 'return uri when homeDir is empty', uri: 'file:///some/path/file.txt' },
+  {
+    expected: 'file:///other/path/file.txt',
+    homeDir: 'file:///home/user',
+    name: 'return uri when uri does not start with homeDir',
+    uri: 'file:///other/path/file.txt',
+  },
+  {
+    expected: '~/documents/file.txt',
+    homeDir: 'file:///home/user',
+    name: 'replace homeDir uri with ~ when file uri starts with homeDir uri',
+    uri: 'file:///home/user/documents/file.txt',
+  },
+  {
+    expected: '~/documents/file.txt',
+    homeDir: 'file:///home/user/',
+    name: 'normalize a trailing slash in the home directory',
+    uri: 'file:///home/user/documents/file.txt',
+  },
+  { expected: '~', homeDir: 'file:///home/user', name: 'handle exact match with homeDir', uri: 'file:///home/user' },
+  { expected: '~/', homeDir: 'file:///home/user', name: 'handle uri that is just homeDir with trailing slash', uri: 'file:///home/user/' },
+  { expected: '/home/user/documents/file.txt', homeDir: 'file:///home/user', name: 'not replace plain paths', uri: '/home/user/documents/file.txt' },
+  {
+    expected: 'file:///home/user2/documents/file.txt',
+    homeDir: 'file:///home/user',
+    name: 'not replace similar sibling paths',
+    uri: 'file:///home/user2/documents/file.txt',
+  },
+] as const)('getTitle should $name', ({ expected, homeDir, uri }) => {
+  expect(PathDisplay.getTitle(uri, homeDir)).toBe(expected)
 })
 
-test('getTitle should return uri when homeDir is empty', () => {
-  const uri: string = 'file:///some/path/file.txt'
-  const result: ReturnType<typeof PathDisplay.getTitle> = PathDisplay.getTitle(uri, '')
-  expect(result).toBe(uri)
+test.each([
+  { expected: 'Settings', name: 'return Settings for settings:// uri', uri: 'settings://general' },
+  { expected: 'Settings', name: 'return Settings for settings:// uri with path', uri: 'settings://editor/preferences' },
+  { expected: 'Simple Browser', name: 'return Simple Browser for simple-browser:// uri', uri: 'simple-browser://example.com' },
+  { expected: 'Simple Browser', name: 'return Simple Browser for simple-browser:// uri with path', uri: 'simple-browser://example.com/page' },
+  { expected: 'Process Explorer', name: 'return Process Explorer for process-explorer:// uri', uri: 'process-explorer://' },
+  { expected: 'Process Explorer', name: 'return Process Explorer for process-explorer:// uri with path', uri: 'process-explorer://main' },
+  { expected: 'Running Extensions', name: 'return Running Extensions for running-extensions:// uri', uri: 'running-extensions://' },
+  { expected: 'Import Firefox Cookies', name: 'return Import Firefox Cookies for cookie-import-view:// uri', uri: 'cookie-import-view:///' },
+  {
+    expected: 'Import Firefox Cookies',
+    name: 'return Import Firefox Cookies for nested cookie-import-view:// uri',
+    uri: 'cookie-import-view:///firefox/default',
+  },
+  { expected: 'Keyboard Shortcuts', name: 'return Keyboard Shortcuts for app://keybindings', uri: 'app://keybindings' },
+  { expected: 'file.txt', name: 'return basename for regular file path', uri: '/path/to/file.txt' },
+  { expected: '', name: 'return empty string for empty uri', uri: '' },
+  { expected: 'file.txt', name: 'return basename for other protocol schemes', uri: 'file:///path/to/file.txt' },
+  {
+    expected: 'file.txt (Working Tree)',
+    name: 'return working tree label for inline diff uri',
+    uri: 'inline-diff://data://before<->/path/to/file.txt',
+  },
+  { expected: 'file.ts (Working Tree)', name: 'format inline diffs without an explicit base uri', uri: 'inline-diff://file:///workspace/file.ts' },
+] as const)('getLabel should $name', ({ expected, uri }) => {
+  expect(PathDisplay.getLabel(uri)).toBe(expected)
 })
 
-test('getTitle should return uri when uri does not start with homeDir', () => {
-  const uri: string = 'file:///other/path/file.txt'
-  const homeDir: string = 'file:///home/user'
-  const result: ReturnType<typeof PathDisplay.getTitle> = PathDisplay.getTitle(uri, homeDir)
-  expect(result).toBe(uri)
+test.each([
+  { expected: 'MaskIconDebugAlt2', name: 'return the debug icon for Workers view', uri: 'workers:///1' },
+  { expected: 'MaskIconRecordKey', name: 'return MaskIconRecordKey for app://keybindings', uri: 'app://keybindings' },
+  { expected: 'MaskIconExtensions', name: 'return MaskIconExtensions for extension-detail:/// uri', uri: 'extension-detail:///extension-id' },
+  {
+    expected: 'MaskIconExtensions',
+    name: 'return MaskIconExtensions for extension-detail:/// uri with path',
+    uri: 'extension-detail:///extension-id/details',
+  },
+  { expected: 'MaskIconDebugAlt2', name: 'return MaskIconDebugAlt2 for process-explorer:// uri', uri: 'process-explorer://' },
+  { expected: 'MaskIconDebugAlt2', name: 'return MaskIconDebugAlt2 for process-explorer:// uri with path', uri: 'process-explorer://main' },
+  { expected: 'MaskIconExtensions', name: 'return MaskIconExtensions for running-extensions:// uri', uri: 'running-extensions://' },
+  { expected: 'MaskIconRecordKey', name: 'return MaskIconRecordKey for cookie-import-view:// uri', uri: 'cookie-import-view:///' },
+  { expected: 'MaskIconSearch', name: 'return MaskIconSearch for search-editor:// uri', uri: 'search-editor://42-123/Search' },
+  { expected: '', name: 'return empty string for regular file path', uri: '/path/to/file.txt' },
+  { expected: '', name: 'return empty string for empty uri', uri: '' },
+  { expected: '', name: 'return empty string for other protocol schemes', uri: 'file:///path/to/file.txt' },
+  { expected: 'MaskIconSettingsGear', name: 'return MaskIconSettingsGear for settings:// uri', uri: 'settings://general' },
+  { expected: 'MaskIconSettingsGear', name: 'return MaskIconSettingsGear for settings:// uri with path', uri: 'settings://editor/preferences' },
+  { expected: '', name: 'return empty string for simple-browser:// uri', uri: 'simple-browser://example.com' },
+] as const)('getFileIcon should $name', ({ expected, uri }) => {
+  expect(PathDisplay.getFileIcon(uri)).toBe(expected)
 })
-
-test('getTitle should replace homeDir uri with ~ when file uri starts with homeDir uri', () => {
-  const homeDir: string = 'file:///home/user'
-  const uri: string = 'file:///home/user/documents/file.txt'
-  const result: ReturnType<typeof PathDisplay.getTitle> = PathDisplay.getTitle(uri, homeDir)
-  expect(result).toBe('~/documents/file.txt')
-})
-
-test('getTitle should normalize a trailing slash in the home directory', () => {
-  expect(PathDisplay.getTitle('file:///home/user/documents/file.txt', 'file:///home/user/')).toBe('~/documents/file.txt')
-})
-
-test('getTitle should handle exact match with homeDir', () => {
-  const homeDir: string = 'file:///home/user'
-  const uri: string = 'file:///home/user'
-  const result: ReturnType<typeof PathDisplay.getTitle> = PathDisplay.getTitle(uri, homeDir)
-  expect(result).toBe('~')
-})
-
-test('getTitle should handle uri that is just homeDir with trailing slash', () => {
-  const homeDir: string = 'file:///home/user'
-  const uri: string = 'file:///home/user/'
-  const result: ReturnType<typeof PathDisplay.getTitle> = PathDisplay.getTitle(uri, homeDir)
-  expect(result).toBe('~/')
-})
-
-test('getTitle should not replace plain paths', () => {
-  const homeDir: string = 'file:///home/user'
-  const uri: string = '/home/user/documents/file.txt'
-  const result: ReturnType<typeof PathDisplay.getTitle> = PathDisplay.getTitle(uri, homeDir)
-  expect(result).toBe(uri)
-})
-
-test('getTitle should not replace similar sibling paths', () => {
-  const homeDir: string = 'file:///home/user'
-  const uri: string = 'file:///home/user2/documents/file.txt'
-  const result: ReturnType<typeof PathDisplay.getTitle> = PathDisplay.getTitle(uri, homeDir)
-  expect(result).toBe(uri)
-})
-
-test('getLabel should return Settings for settings:// uri', () => {
-  const uri: string = 'settings://general'
-  const result: ReturnType<typeof PathDisplay.getLabel> = PathDisplay.getLabel(uri)
-  expect(result).toBe('Settings')
-})
-
-test('getLabel should return Settings for settings:// uri with path', () => {
-  const uri: string = 'settings://editor/preferences'
-  const result: ReturnType<typeof PathDisplay.getLabel> = PathDisplay.getLabel(uri)
-  expect(result).toBe('Settings')
-})
-
-test('getLabel should return Simple Browser for simple-browser:// uri', () => {
-  const uri: string = 'simple-browser://example.com'
-  const result: ReturnType<typeof PathDisplay.getLabel> = PathDisplay.getLabel(uri)
-  expect(result).toBe('Simple Browser')
-})
-
-test('getLabel should return Simple Browser for simple-browser:// uri with path', () => {
-  const uri: string = 'simple-browser://example.com/page'
-  const result: ReturnType<typeof PathDisplay.getLabel> = PathDisplay.getLabel(uri)
-  expect(result).toBe('Simple Browser')
-})
-
-test('getLabel should return Process Explorer for process-explorer:// uri', () => {
-  const uri: string = 'process-explorer://'
-  const result: ReturnType<typeof PathDisplay.getLabel> = PathDisplay.getLabel(uri)
-  expect(result).toBe('Process Explorer')
-})
-
-test('getLabel should return Process Explorer for process-explorer:// uri with path', () => {
-  const uri: string = 'process-explorer://main'
-  const result: ReturnType<typeof PathDisplay.getLabel> = PathDisplay.getLabel(uri)
-  expect(result).toBe('Process Explorer')
-})
-
-test('getLabel should return Running Extensions for running-extensions:// uri', () => {
-  expect(PathDisplay.getLabel('running-extensions://')).toBe('Running Extensions')
-})
-
-test('getFileIcon should return the debug icon for Workers view', () => {
-  expect(PathDisplay.getFileIcon('workers:///1')).toBe('MaskIconDebugAlt2')
-})
-
-test('getLabel should return Import Firefox Cookies for cookie-import-view:// uri', () => {
-  expect(PathDisplay.getLabel('cookie-import-view:///')).toBe('Import Firefox Cookies')
-})
-
-test('getLabel should return Import Firefox Cookies for nested cookie-import-view:// uri', () => {
-  expect(PathDisplay.getLabel('cookie-import-view:///firefox/default')).toBe('Import Firefox Cookies')
-})
-
-test('getLabel should return Keyboard Shortcuts for app://keybindings', () => {
-  const uri: string = 'app://keybindings'
-  const result: ReturnType<typeof PathDisplay.getLabel> = PathDisplay.getLabel(uri)
-  expect(result).toBe('Keyboard Shortcuts')
-})
-
-test('getLabel should return basename for regular file path', () => {
-  const uri: string = '/path/to/file.txt'
-  const result: ReturnType<typeof PathDisplay.getLabel> = PathDisplay.getLabel(uri)
-  expect(result).toBe('file.txt')
-})
-
-test('getLabel should return empty string for empty uri', () => {
-  const uri: string = ''
-  const result: ReturnType<typeof PathDisplay.getLabel> = PathDisplay.getLabel(uri)
-  expect(result).toBe('')
-})
-
-test('getLabel should return basename for other protocol schemes', () => {
-  const uri: string = 'file:///path/to/file.txt'
-  const result: ReturnType<typeof PathDisplay.getLabel> = PathDisplay.getLabel(uri)
-  expect(result).toBe('file.txt')
-})
-
-test('getLabel should return working tree label for inline diff uri', () => {
-  const uri: string = 'inline-diff://data://before<->/path/to/file.txt'
-  const result: ReturnType<typeof PathDisplay.getLabel> = PathDisplay.getLabel(uri)
-  expect(result).toBe('file.txt (Working Tree)')
-})
-
-test('getFileIcon should return MaskIconRecordKey for app://keybindings', () => {
-  const uri: string = 'app://keybindings'
-  const result: ReturnType<typeof PathDisplay.getFileIcon> = PathDisplay.getFileIcon(uri)
-  expect(result).toBe('MaskIconRecordKey')
-})
-
-test('getFileIcon should return MaskIconExtensions for extension-detail:/// uri', () => {
-  const uri: string = 'extension-detail:///extension-id'
-  const result: ReturnType<typeof PathDisplay.getFileIcon> = PathDisplay.getFileIcon(uri)
-  expect(result).toBe('MaskIconExtensions')
-})
-
-test('getFileIcon should return MaskIconExtensions for extension-detail:/// uri with path', () => {
-  const uri: string = 'extension-detail:///extension-id/details'
-  const result: ReturnType<typeof PathDisplay.getFileIcon> = PathDisplay.getFileIcon(uri)
-  expect(result).toBe('MaskIconExtensions')
-})
-
-test('getFileIcon should return MaskIconDebugAlt2 for process-explorer:// uri', () => {
-  const uri: string = 'process-explorer://'
-  const result: ReturnType<typeof PathDisplay.getFileIcon> = PathDisplay.getFileIcon(uri)
-  expect(result).toBe('MaskIconDebugAlt2')
-})
-
-test('getFileIcon should return MaskIconDebugAlt2 for process-explorer:// uri with path', () => {
-  const uri: string = 'process-explorer://main'
-  const result: ReturnType<typeof PathDisplay.getFileIcon> = PathDisplay.getFileIcon(uri)
-  expect(result).toBe('MaskIconDebugAlt2')
-})
-
-test('getFileIcon should return MaskIconExtensions for running-extensions:// uri', () => {
-  expect(PathDisplay.getFileIcon('running-extensions://')).toBe('MaskIconExtensions')
-})
-
-test('getFileIcon should return MaskIconRecordKey for cookie-import-view:// uri', () => {
-  expect(PathDisplay.getFileIcon('cookie-import-view:///')).toBe('MaskIconRecordKey')
-})
-
-test('getFileIcon should return MaskIconSearch for search-editor:// uri', () => {
-  expect(PathDisplay.getFileIcon('search-editor://42-123/Search')).toBe('MaskIconSearch')
-})
-
-test('getFileIcon should return empty string for regular file path', () => {
-  const uri: string = '/path/to/file.txt'
-  const result: ReturnType<typeof PathDisplay.getFileIcon> = PathDisplay.getFileIcon(uri)
-  expect(result).toBe('')
-})
-
-test('getFileIcon should return empty string for empty uri', () => {
-  const uri: string = ''
-  const result: ReturnType<typeof PathDisplay.getFileIcon> = PathDisplay.getFileIcon(uri)
-  expect(result).toBe('')
-})
-
-test('getFileIcon should return empty string for other protocol schemes', () => {
-  const uri: string = 'file:///path/to/file.txt'
-  const result: ReturnType<typeof PathDisplay.getFileIcon> = PathDisplay.getFileIcon(uri)
-  expect(result).toBe('')
-})
-
-test('getFileIcon should return MaskIconSettingsGear for settings:// uri', () => {
-  expect(PathDisplay.getFileIcon('settings://general')).toBe('MaskIconSettingsGear')
-})
-
-test('getFileIcon should return MaskIconSettingsGear for settings:// uri with path', () => {
-  expect(PathDisplay.getFileIcon('settings://editor/preferences')).toBe('MaskIconSettingsGear')
-})
-
-test('getFileIcon should return empty string for simple-browser:// uri', () => {
-  const uri: string = 'simple-browser://example.com'
-  const result: ReturnType<typeof PathDisplay.getFileIcon> = PathDisplay.getFileIcon(uri)
-  expect(result).toBe('')
-})
-
 test('getLabel should return labels for chat debug and language models uris', () => {
   expect(PathDisplay.getLabel('chat-debug://session')).toBe('Chat Debug')
   expect(PathDisplay.getLabel('language-models://installed')).toBe('Language Models')
-})
-
-test('getLabel should format inline diffs without an explicit base uri', () => {
-  expect(PathDisplay.getLabel('inline-diff://file:///workspace/file.ts')).toBe('file.ts (Working Tree)')
 })

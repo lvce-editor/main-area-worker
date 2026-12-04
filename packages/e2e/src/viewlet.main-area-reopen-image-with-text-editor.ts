@@ -1,11 +1,12 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-reopen-image-with-text-editor'
+// The WebKit run skips this editor group and tab interaction.
 export const skip = ['webkit'] as const
 
 export const test: Test = async ({ Command, Editor, expect, Extension, FileSystem, Locator, Main }) => {
   const dispatchPointerDownWhenReady = async (locator: ReturnType<typeof Locator>): Promise<void> => {
-    const eventInit = { bubbles: true, clientX: 200, clientY: 100, pointerId: 1 } as any
+    const eventInit = { bubbles: true, clientX: 200, clientY: 100, pointerId: 1 }
     for (let attempt = 0; attempt < 60; attempt++) {
       try {
         await Command.execute('TestFrameWork.performAction', locator, 'dispatchEvent', { init: eventInit, type: 'pointerdown' })
@@ -26,17 +27,17 @@ export const test: Test = async ({ Command, Editor, expect, Extension, FileSyste
   await FileSystem.writeFile(imageUri, content)
   await Main.openUri(imageUri)
 
-  const image = Locator('img').first()
+  const image = Locator('img').nth(0)
   await expect(image).toBeVisible()
 
   const reopenPromise = Command.execute('Main.reopenEditorWith')
-  const textEditorChoice = Locator('.QuickPickItem').first()
+  const textEditorChoice = Locator('.QuickPickItem').nth(0)
   await dispatchPointerDownWhenReady(textEditorChoice)
   await reopenPromise
   await Editor.shouldHaveText(content)
 
   const reopenAsImagePromise = Command.execute('Main.reopenEditorWith')
-  const mediaPreviewChoice = Locator('.QuickPickItem', { hasText: 'Media Preview' }).first()
+  const mediaPreviewChoice = Locator('.QuickPickItem', { hasText: 'Media Preview' }).nth(0)
   await dispatchPointerDownWhenReady(mediaPreviewChoice)
   await reopenAsImagePromise
 

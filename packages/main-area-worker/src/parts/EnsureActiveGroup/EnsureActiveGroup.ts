@@ -1,3 +1,4 @@
+import type { EditorGroup } from '../EditorGroup/EditorGroup.ts'
 import type { EditorInput } from '../EditorInput/EditorInput.ts'
 import type { MainAreaState, Tab } from '../MainAreaState/MainAreaState.ts'
 import { createEmptyGroup } from '../CreateEmptyGroup/CreateEmptyGroup.ts'
@@ -11,15 +12,18 @@ import { getUriTitle } from '../UpdateTabUriTitles/UpdateTabUriTitles.ts'
 export const ensureActiveGroup = (
   state: MainAreaState,
   uri: string,
-  preview: boolean = false,
-  title: string = PathDisplay.getLabel(uri),
-  editorInput?: EditorInput,
+  {
+    editorInput,
+    preview = false,
+    title = PathDisplay.getLabel(uri),
+  }: { readonly preview?: boolean; readonly title?: string; readonly editorInput?: EditorInput } = {},
 ): MainAreaState => {
   const resolvedEditorInput: EditorInput = editorInput ?? { type: 'editor', uri }
   // Find the active group (by activeGroupId or isFocused flag)
   const { homeDirUri, layout } = state
   const { activeGroupId, groups } = layout
-  const activeGroup = activeGroupId === -1 ? groups.find((group) => group.isFocused) : groups.find((group) => group.id === activeGroupId)
+  const matchesActiveGroup = (group: Readonly<EditorGroup>): boolean => (activeGroupId === -1 ? group.isFocused : group.id === activeGroupId)
+  const activeGroup = groups.find(matchesActiveGroup)
 
   // Generate a request ID for content loading
   const requestId = GetNextRequestId.getNextRequestId()
@@ -89,7 +93,7 @@ export const ensureActiveGroup = (
     }
     newState = openTab(state, activeGroup.id, newTab)
   } else {
-    newState = createEmptyGroup(state, uri, requestId, preview, title, resolvedEditorInput)
+    newState = createEmptyGroup(state, uri, requestId, { editorInput: resolvedEditorInput, preview, title })
   }
 
   return newState

@@ -20,7 +20,7 @@ export const test: Test = async ({ Command, ContextMenu, expect, FileSystem, Loc
   // act - use the tab context menu while the sidebar is hidden
   await Command.execute('Layout.hideSideBar')
   await Main.handleTabContextMenu(0, 0, 0)
-  const revealInExplorerMenuItem = Locator('text=Reveal in Explorer View')
+  const revealInExplorerMenuItem = Locator('.MenuItem', { hasText: 'Reveal in Explorer View' })
   await expect(revealInExplorerMenuItem).toBeVisible()
   await ContextMenu.selectItem('Reveal in Explorer View')
 

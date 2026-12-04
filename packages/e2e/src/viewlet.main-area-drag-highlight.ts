@@ -9,7 +9,7 @@ export const test: Test = async ({ Command, expect, Locator, Main }) => {
   const nestedDragOverlay = Locator('.EditorGroupsContainer .DragOverlay')
 
   await Command.execute('TestFrameWork.performAction', main, 'dispatchEvent', {
-    init: { bubbles: true, clientX: 500, clientY: 300 } as any,
+    init: { bubbles: true, clientX: 500, clientY: 300 },
     type: 'dragover',
   })
   await Main.handleClickAction('', '')
@@ -17,7 +17,7 @@ export const test: Test = async ({ Command, expect, Locator, Main }) => {
   await expect(mainDragOverlay).toHaveCount(1)
   await expect(nestedDragOverlay).toHaveCount(0)
 
-  await Command.execute('TestFrameWork.performAction', main, 'dispatchEvent', { init: { bubbles: true } as any, type: 'dragleave' })
+  await Command.execute('TestFrameWork.performAction', main, 'dispatchEvent', { init: { bubbles: true }, type: 'dragleave' })
   await Main.handleClickAction('', '')
   await expect(dragOverlay).toBeHidden()
 }

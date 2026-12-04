@@ -5,5 +5,5 @@ export interface DomEventListener {
   readonly passive?: boolean
   readonly preventDefault?: boolean
   readonly stopPropagation?: boolean
-  readonly trackPointerEvents?: any
+  readonly trackPointerEvents?: readonly [move: string | number, up: string | number]
 }

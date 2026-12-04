@@ -32,9 +32,9 @@ const getChangedEditorUid = (
   }
   const uris = getEditorInputUris(editorInput)
   if (
-    (reloadAll && (uris.length > 0 || uri)) ||
+    (reloadAll && (uri || uris.length > 0)) ||
     uris.some((editorUri) => changedUris.has(editorUri)) ||
-    (uris.length === 0 && uri && changedUris.has(uri))
+    (uri && uris.length === 0 && changedUris.has(uri))
   ) {
     return editorUid
   }
@@ -42,7 +42,7 @@ const getChangedEditorUid = (
 }
 
 const reloadChangedEditors = async (state: MainAreaState, changed: readonly string[], reloadAll: boolean): Promise<void> => {
-  if (changed.length === 0 && !reloadAll) {
+  if (!reloadAll && changed.length === 0) {
     return
   }
   const changedUris = new Set(changed)

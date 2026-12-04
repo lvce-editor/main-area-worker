@@ -1,6 +1,7 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-editor-layout-two-columns-bottom-from-grid'
+// The scenario requires the full editor layout and its editor groups.
 export const skip = 1
 
 const assert = (condition: boolean, message: string): void => {

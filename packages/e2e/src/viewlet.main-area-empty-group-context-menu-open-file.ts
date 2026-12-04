@@ -1,6 +1,7 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-empty-group-context-menu-open-file'
+// The scenario requires the full editor layout and its editor groups.
 export const skip = true
 
 export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspace }) => {
@@ -13,7 +14,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspa
   await Command.execute('Main.handleContextMenu', '', 10, 10)
   await Command.execute('Viewlet.openWidget', 'QuickPick', 'file')
 
-  const quickPickItem = Locator('.QuickPickItemLabel').first()
+  const quickPickItem = Locator('.QuickPickItemLabel').nth(0)
   await expect(quickPickItem).toBeVisible()
   await expect(quickPickItem).toContainText('context-menu-open-file.ts')
 }

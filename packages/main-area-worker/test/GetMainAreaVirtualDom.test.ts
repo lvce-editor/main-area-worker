@@ -32,7 +32,7 @@ test('getMainAreaVirtualDom should return correct structure for single group', (
       },
     ],
   }
-  const result = getMainAreaVirtualDom(layout, true)
+  const result = getMainAreaVirtualDom(layout, { splitButtonEnabled: true })
 
   expect(result).toEqual([
     {
@@ -166,7 +166,7 @@ test('getMainAreaVirtualDom should hide the close button for a single empty grou
     ],
   }
 
-  const result = getMainAreaVirtualDom(layout, true)
+  const result = getMainAreaVirtualDom(layout, { splitButtonEnabled: true })
 
   expect(result).toEqual([
     {
@@ -246,7 +246,7 @@ test('getMainAreaVirtualDom should handle multiple groups', () => {
       },
     ],
   }
-  const result = getMainAreaVirtualDom(layout, true)
+  const result = getMainAreaVirtualDom(layout, { splitButtonEnabled: true })
 
   // Find sash node
   const sashNode = result.find((node) => node.className === 'Sash SashVertical')
@@ -494,11 +494,14 @@ test('getMainAreaVirtualDom should render a drag overlay', () => {
     groups: [],
   }
 
-  const result = getMainAreaVirtualDom(layout, false, {
-    height: 300,
-    width: 400,
-    x: 0,
-    y: 0,
+  const result = getMainAreaVirtualDom(layout, {
+    dragOverlay: {
+      height: 300,
+      width: 400,
+      x: 0,
+      y: 0,
+    },
+    splitButtonEnabled: false,
   })
 
   expect(result[0].childCount).toBe(2)
@@ -588,7 +591,7 @@ test('getMainAreaVirtualDom should render horizontal sashes without inline style
     ],
   }
 
-  const result = getMainAreaVirtualDom(layout, false)
+  const result = getMainAreaVirtualDom(layout, { splitButtonEnabled: false })
 
   const sashNodes = result.filter((node) => node.className === 'Sash SashVertical')
   expect(sashNodes).toHaveLength(2)

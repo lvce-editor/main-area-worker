@@ -51,12 +51,8 @@ export const loadTabContentAsync = async (
     const latestTab = findTab(latestState, tabId)
 
     // If the tab no longer exists, discard this result
-    if (!latestTab) {
-      return latestState
-    }
-
-    // If the tab is no longer in loading state, discard this result (newer request started)
-    if (latestTab.loadingState !== LoadingState.Loading) {
+    // The tab may have closed or started a newer request.
+    if (!latestTab || latestTab.loadingState !== LoadingState.Loading) {
       return latestState
     }
 
@@ -73,12 +69,8 @@ export const loadTabContentAsync = async (
     const latestState = getLatestState()
     const latestTab = findTab(latestState, tabId)
 
-    if (!latestTab) {
-      return latestState
-    }
-
-    // If the tab is no longer in loading state, discard this result (newer request started)
-    if (latestTab.loadingState !== LoadingState.Loading) {
+    // The tab may have closed or started a newer request.
+    if (!latestTab || latestTab.loadingState !== LoadingState.Loading) {
       return latestState
     }
 

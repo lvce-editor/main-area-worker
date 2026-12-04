@@ -7,7 +7,7 @@ export const getSashOffset = (layout: MainAreaLayout, groupIndex: number, width:
   const { direction, groups } = layout
   const percentOffset = groups.slice(0, groupIndex).reduce((total, group) => total + group.size, 0)
 
-  if (direction !== LayoutDirection.Horizontal || !width || !Number.isFinite(width)) {
+  if (!width || direction !== LayoutDirection.Horizontal || !Number.isFinite(width)) {
     return `${percentOffset}%`
   }
 

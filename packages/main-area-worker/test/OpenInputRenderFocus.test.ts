@@ -1,12 +1,11 @@
 import type { AsyncCommandContext } from '@lvce-editor/viewlet-registry'
 import { expect, test } from '@jest/globals'
 import { createMockRpc } from '@lvce-editor/rpc'
-import { RendererWorker } from '@lvce-editor/rpc-registry'
+import { RendererWorker, RendererProcess } from '@lvce-editor/rpc-registry'
 import type { MainAreaState } from '../src/parts/MainAreaState/MainAreaState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import * as MainAreaStates from '../src/parts/MainAreaStates/MainAreaStates.ts'
 import { openInput, openInputWithContext } from '../src/parts/OpenInput/OpenInput.ts'
-import * as RendererProcess from '../src/parts/RendererProcess/RendererProcess.ts'
 
 test.each([
   { expected: ['render', 'focus'], focus: true, initialCursorPosition: undefined },

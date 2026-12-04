@@ -1,5 +1,5 @@
 import { LazyTransferMessagePortRpcParent, type Rpc } from '@lvce-editor/rpc'
-import * as RendererProcess from '../RendererProcess/RendererProcess.ts'
+import { RendererProcess } from '@lvce-editor/rpc-registry'
 
 export const send = async (port: MessagePort): Promise<void> => {
   await RendererProcess.invokeAndTransfer('DragAndDrop.handleMessagePort', port)

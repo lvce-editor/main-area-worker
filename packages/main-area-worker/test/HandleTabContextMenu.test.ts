@@ -1,11 +1,10 @@
 import { expect, jest, test } from '@jest/globals'
 import { MenuEntryId } from '@lvce-editor/constants'
 import { createMockRpc } from '@lvce-editor/rpc'
-import { RendererProcess as RendererProcessRegistry, RendererWorker } from '@lvce-editor/rpc-registry'
+import { RendererProcess as RendererProcessRegistry, RendererWorker, RendererProcess } from '@lvce-editor/rpc-registry'
 import type { MainAreaState } from '../src/parts/MainAreaState/MainAreaState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { handleTabContextMenu } from '../src/parts/HandleTabContextMenu/HandleTabContextMenu.ts'
-import * as RendererProcess from '../src/parts/RendererProcess/RendererProcess.ts'
 
 test('handleTabContextMenu should show context menu with correct parameters', async () => {
   using mockRpc = RendererWorker.registerMockRpc({

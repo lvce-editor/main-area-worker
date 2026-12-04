@@ -8,6 +8,7 @@ import * as DirentType from '../src/parts/DirentType/DirentType.ts'
 import { loadContentShell } from '../src/parts/LoadContent/LoadContentShell.ts'
 import * as MainAreaStates from '../src/parts/MainAreaStates/MainAreaStates.ts'
 import { openInput, openInputWithContext } from '../src/parts/OpenInput/OpenInput.ts'
+import { openLargeFile } from '../src/parts/OpenLargeFile/OpenLargeFile.ts'
 import { updateTab } from '../src/parts/UpdateTab/UpdateTab.ts'
 
 const isSetupInvocation = ([command]: readonly unknown[]): boolean =>
@@ -48,7 +49,7 @@ test('openInput should open editor input via Layout.getModuleId', async () => {
   expect(tab.uri).toBe('file:///path/to/file.ts')
   expect(tab.title).toBe('file.ts')
   expect(mockRpc.invocations.filter(isSetupInvocation)).toEqual([
-    ['Layout.getModuleId', 'file:///path/to/file.ts'],
+    ['Layout.getModuleId', 'file:///path/to/file.ts', null, true],
     [
       'Layout.createViewlet',
       'Editor',
@@ -84,7 +85,7 @@ test('openInput resolves the file size and viewlet module ID in parallel', async
 
   await moduleIdRequested.promise
   expect(mockRpc.invocations).toContainEqual(['FileSystem.getFileSize', 'file:///path/to/file.ts'])
-  expect(mockRpc.invocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/file.ts'])
+  expect(mockRpc.invocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/file.ts', null, true])
 
   fileSize.resolve(2)
   await opening
@@ -214,9 +215,9 @@ test('openInput renders loaded editor content before the title request finishes'
   await titleRequested.promise
   expect(settled).toBe(false)
   expect(mockRpc.invocations).toEqual([
+    ['Layout.getModuleId', 'file:///path/to/file.ts', null, true],
     ['FileSystem.getFileSize', 'file:///path/to/file.ts'],
     ['Preferences.get', 'files.maxFileSizeMB'],
-    ['Layout.getModuleId', 'file:///path/to/file.ts'],
     [
       'Layout.createViewlet',
       'Editor',
@@ -261,7 +262,7 @@ test('openInput should add pretty uri title for file under home dir', async () =
   expect(tab.title).toBe('file.md')
   expect(tab.uriTitle).toBe('~/Documents/file.md')
   expect(mockRpc.invocations.filter(isSetupInvocation)).toEqual([
-    ['Layout.getModuleId', 'file:///home/user/Documents/file.md'],
+    ['Layout.getModuleId', 'file:///home/user/Documents/file.md', null, true],
     [
       'Layout.createViewlet',
       'Editor',
@@ -529,7 +530,7 @@ test('openInput should expose an Error message when resolving the viewlet fails'
     loadingState: 5,
   })
   expect(mockRpc.invocations.filter(isSetupInvocation)).toEqual([
-    ['Layout.getModuleId', 'file:///failed.ts'],
+    ['Layout.getModuleId', 'file:///failed.ts', null, true],
     [
       'Layout.createViewlet',
       'Editor',
@@ -683,4 +684,30 @@ test.each([undefined, 1, 3] as const)('openInput loads an inactive restored tab 
     'file:///LICENSE',
     [{ deferLoadContentLater: true, focus: false }],
   ])
+})
+
+test('openInput uses the resolved viewer limit and supports overriding its warning', async () => {
+  const mb = 1024 * 1024
+  const largeFileLimit = 750 * mb
+  const uri = 'file:///snapshot.heapsnapshot'
+  let fileSize = largeFileLimit
+  using mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.getFileSize': async () => fileSize,
+    'Layout.createViewlet': async () => {},
+    'Layout.getModuleId': async () => ({ largeFileLimit, moduleId: 'ExtensionView' }),
+    'Preferences.get': async () => 50,
+  })
+  const options = { editorInput: { type: 'editor', uri } as const, focus: false, reuseExisting: false }
+
+  const allowed = await openInput(createDefaultState(), options)
+  expect(allowed.layout.groups[0].tabs[0].loadingState).toBe(3)
+  expect(mockRpc.invocations).toContainEqual(expect.arrayContaining(['Layout.createViewlet', 'ExtensionView']))
+
+  fileSize++
+  const warned = await openInput(allowed, options)
+  expect(warned.layout.groups[0].tabs.at(-1)).toMatchObject({ editorUid: -1, fileSize, largeFileLimit, loadingState: 6 })
+
+  const forced = await openLargeFile(warned)
+  const forcedGroup = forced.layout.groups[0]
+  expect(forcedGroup.tabs.find((tab) => tab.id === forcedGroup.activeTabId)?.loadingState).toBe(3)
 })

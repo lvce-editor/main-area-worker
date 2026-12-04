@@ -605,7 +605,7 @@ test('openUri should calculate bounds with correct TAB_HEIGHT offset', async () 
 
   expect(result).toBeDefined()
   expect(mockRpc.invocations.filter(isSetupInvocation)).toEqual([
-    ['Layout.getModuleId', 'file:///path/to/file.ts'],
+    ['Layout.getModuleId', 'file:///path/to/file.ts', null, true],
     [
       'Layout.createViewlet',
       'editor.text',
@@ -636,7 +636,7 @@ test('openUri should create viewlet for new tab', async () => {
 
   expect(result).toBeDefined()
   expect(mockRpc.invocations.filter(isSetupInvocation)).toEqual([
-    ['Layout.getModuleId', 'file:///path/to/file.ts'],
+    ['Layout.getModuleId', 'file:///path/to/file.ts', null, true],
     [
       'Layout.createViewlet',
       'editor.text',
@@ -664,7 +664,7 @@ test('openUri should not create viewlet when getViewletModuleId returns undefine
   const result = await openUri(state, options)
 
   expect(result).toBeDefined()
-  expect(mockRpc.invocations.filter(isSetupInvocation)).toEqual([['Layout.getModuleId', 'file:///path/to/file.ts']])
+  expect(mockRpc.invocations.filter(isSetupInvocation)).toEqual([['Layout.getModuleId', 'file:///path/to/file.ts', null, true]])
 })
 
 test('openUri should assign valid editorUid after viewlet creation', async () => {
@@ -689,7 +689,7 @@ test('openUri should assign valid editorUid after viewlet creation', async () =>
   expect(tab.editorUid).not.toBe(-1)
   expect(typeof tab.editorUid).toBe('number')
   expect(mockRpc.invocations.filter(isSetupInvocation)).toEqual([
-    ['Layout.getModuleId', 'file:///path/to/file.ts'],
+    ['Layout.getModuleId', 'file:///path/to/file.ts', null, true],
     [
       'Layout.createViewlet',
       'editor.text',
@@ -725,7 +725,7 @@ test('openUri should pass correct parameters to createViewlet', async () => {
   const tab = result.layout.groups[0].tabs[0]
 
   expect(mockRpc.invocations.filter(isSetupInvocation)).toEqual([
-    ['Layout.getModuleId', 'file:///path/to/test.js'],
+    ['Layout.getModuleId', 'file:///path/to/test.js', null, true],
     [
       'Layout.createViewlet',
       'editor.text',
@@ -787,7 +787,7 @@ test('openUri should switch viewlet from previous tab to new tab', async () => {
   expect(result).toBeDefined()
   expect(result.layout.groups[0].tabs).toHaveLength(2)
   expect(mockRpc.invocations.filter(isSetupInvocation)).toEqual([
-    ['Layout.getModuleId', 'file:///path/to/new.ts'],
+    ['Layout.getModuleId', 'file:///path/to/new.ts', null, true],
     [
       'Layout.createViewlet',
       'editor.text',
@@ -823,7 +823,7 @@ test('openUri should handle bounds calculation with different main area dimensio
   const tab = result.layout.groups[0].tabs[0]
 
   expect(mockRpc.invocations.filter(isSetupInvocation)).toEqual([
-    ['Layout.getModuleId', 'file:///large-screen.ts'],
+    ['Layout.getModuleId', 'file:///large-screen.ts', null, true],
     [
       'Layout.createViewlet',
       'editor.text',
@@ -859,7 +859,7 @@ test('openUri should use TAB_HEIGHT constant of 35 pixels', async () => {
   const tab = result.layout.groups[0].tabs[0]
 
   expect(mockRpc.invocations.filter(isSetupInvocation)).toEqual([
-    ['Layout.getModuleId', 'file:///document.md'],
+    ['Layout.getModuleId', 'file:///document.md', null, true],
     [
       'Layout.createViewlet',
       'editor.markdown',
@@ -898,7 +898,7 @@ test('openUri should load and set file icon for new tab', async () => {
   expect(result).toBeDefined()
   expect(tab.icon).toBe('file-icon-typescript')
   expect(mockRpc.invocations.filter(isSetupInvocation)).toEqual([
-    ['Layout.getModuleId', 'file:///path/to/file.ts'],
+    ['Layout.getModuleId', 'file:///path/to/file.ts', null, true],
     [
       'Layout.createViewlet',
       'editor.text',
@@ -932,7 +932,7 @@ test('openUri should preserve built-in tab metadata for cookie importer uri', as
   expect(tab.title).toBe('Import Firefox Cookies')
   expect(tab.icon).toBe('MaskIconRecordKey')
   expect(mockRpc.invocations.filter(isSetupInvocation)).toEqual([
-    ['Layout.getModuleId', 'cookie-import-view:///'],
+    ['Layout.getModuleId', 'cookie-import-view:///', null, true],
     [
       'Layout.createViewlet',
       'CookieImport',
@@ -972,7 +972,7 @@ test('openUri should update fileIconCache with loaded icon', async () => {
 
   expect(result.fileIconCache['file:///path/to/file.txt']).toBe('file-icon-text')
   expect(mockRpc.invocations.filter(isSetupInvocation)).toEqual([
-    ['Layout.getModuleId', 'file:///path/to/file.txt'],
+    ['Layout.getModuleId', 'file:///path/to/file.txt', null, true],
     [
       'Layout.createViewlet',
       'editor.text',
@@ -1014,7 +1014,7 @@ test('openUri should handle icon loading failure gracefully', async () => {
   expect(result.layout.groups[0].tabs).toHaveLength(1)
   expect(result.layout.groups[0].tabs[0].uri).toBe('file:///path/to/file.ts')
   expect(mockRpc.invocations.filter(isSetupInvocation)).toEqual([
-    ['Layout.getModuleId', 'file:///path/to/file.ts'],
+    ['Layout.getModuleId', 'file:///path/to/file.ts', null, true],
     [
       'Layout.createViewlet',
       'editor.text',
@@ -1085,8 +1085,8 @@ test('openUri should handle race condition when second call starts while first a
   const createViewletInvocations = mockRpc.invocations.filter(([method]) => method === 'Layout.createViewlet')
   expect(getModuleIdInvocations).toHaveLength(2)
   expect(createViewletInvocations).toHaveLength(2)
-  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/file1.ts'])
-  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/file2.ts'])
+  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/file1.ts', null, true])
+  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/file2.ts', null, true])
 })
 
 test('openUri should not create duplicate tabs when the same URI is opened simultaneously', async () => {
@@ -1121,7 +1121,7 @@ test('openUri should not create duplicate tabs when the same URI is opened simul
   const createViewletInvocations = mockRpc.invocations.filter(([method]) => method === 'Layout.createViewlet')
   expect(getModuleIdInvocations).toHaveLength(1)
   expect(createViewletInvocations).toHaveLength(1)
-  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/file.ts'])
+  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/file.ts', null, true])
 })
 
 test('openUri should handle race condition when second call starts while first awaits file icons', async () => {
@@ -1188,8 +1188,8 @@ test('openUri should handle race condition when second call starts while first a
   const createViewletInvocations = mockRpc.invocations.filter(([method]) => method === 'Layout.createViewlet')
   expect(getModuleIdInvocations).toHaveLength(2)
   expect(createViewletInvocations).toHaveLength(2)
-  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/file1.ts'])
-  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/file2.ts'])
+  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/file1.ts', null, true])
+  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/file2.ts', null, true])
 })
 
 test('openUri should handle multiple simultaneous calls without losing tabs', async () => {
@@ -1257,10 +1257,10 @@ test('openUri should handle multiple simultaneous calls without losing tabs', as
   const createViewletInvocations = mockRpc.invocations.filter(([method]) => method === 'Layout.createViewlet')
   expect(getModuleIdInvocations).toHaveLength(4)
   expect(createViewletInvocations).toHaveLength(4)
-  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/file1.ts'])
-  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/file2.ts'])
-  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/file3.ts'])
-  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/file4.ts'])
+  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/file1.ts', null, true])
+  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/file2.ts', null, true])
+  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/file3.ts', null, true])
+  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/file4.ts', null, true])
 })
 
 test('openUri should preserve existing tabs when race condition occurs', async () => {
@@ -1350,8 +1350,8 @@ test('openUri should preserve existing tabs when race condition occurs', async (
   const createViewletInvocations = mockRpc.invocations.filter(([method]) => method === 'Layout.createViewlet')
   expect(getModuleIdInvocations).toHaveLength(2)
   expect(createViewletInvocations).toHaveLength(2)
-  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/new1.ts'])
-  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/new2.ts'])
+  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/new1.ts', null, true])
+  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/new2.ts', null, true])
 })
 
 test('openUri should handle race condition with createViewlet delays', async () => {
@@ -1406,6 +1406,6 @@ test('openUri should handle race condition with createViewlet delays', async () 
   const createViewletInvocations = mockRpc.invocations.filter(([method]) => method === 'Layout.createViewlet')
   expect(getModuleIdInvocations).toHaveLength(2)
   expect(createViewletInvocations).toHaveLength(2)
-  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/file1.ts'])
-  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/file2.ts'])
+  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/file1.ts', null, true])
+  expect(getModuleIdInvocations).toContainEqual(['Layout.getModuleId', 'file:///path/to/file2.ts', null, true])
 })

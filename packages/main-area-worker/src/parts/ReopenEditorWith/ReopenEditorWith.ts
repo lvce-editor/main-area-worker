@@ -4,8 +4,11 @@ import type { EditorInput } from '../EditorInput/EditorInput.ts'
 import type { MainAreaState } from '../MainAreaState/MainAreaState.ts'
 import * as ApplicationRpc from '../ApplicationRpc/ApplicationRpc.ts'
 import { createViewlet } from '../CreateViewlet/CreateViewlet.ts'
+import { disposeEditors } from '../DisposeEditors/DisposeEditors.ts'
 import { findTabById } from '../FindTabById/FindTabById.ts'
+import { getLargeFileSize } from '../GetLargeFileSize/GetLargeFileSize.ts'
 import { getViewletModuleIdForEditorInput } from '../GetViewletModuleIdForEditorInput/GetViewletModuleIdForEditorInput.ts'
+import * as LoadingState from '../LoadingState/LoadingState.ts'
 import { getSelectedTabBounds } from '../SelectTab/GetSelectedTabBounds/GetSelectedTabBounds.ts'
 import { updateTab } from '../UpdateTab/UpdateTab.ts'
 import * as ViewletLifecycle from '../ViewletLifecycle/ViewletLifecycle.ts'
@@ -83,7 +86,7 @@ export const reopenEditorWith = async (context: AsyncCommandContext<MainAreaStat
       placeholder: 'Select Editor',
     })
   }
-  if (!selected) {
+  if (!selected || !findTabById(context.getState(), initialTab.id)) {
     return
   }
 
@@ -99,14 +102,18 @@ export const reopenEditorWith = async (context: AsyncCommandContext<MainAreaStat
           type: 'webview',
           uri: initialTab.uri,
         }
-  const viewletModuleId = await getViewletModuleIdForEditorInput(editorInput, context.getState().applicationId)
+  const { applicationId } = initialState
+  const [viewletModuleId, fileSize] = await Promise.all([
+    getViewletModuleIdForEditorInput(editorInput, applicationId),
+    getLargeFileSize(editorInput, false, applicationId),
+  ])
   if (!viewletModuleId) {
     return
   }
 
   const latestState = context.getState()
   const latestTab = findTabById(latestState, initialTab.id)
-  if (!latestTab) {
+  if (!latestTab || latestTab.tab.editorUid !== initialTab.editorUid || latestTab.tab.editorInput !== initialTab.editorInput) {
     return
   }
 
@@ -115,8 +122,17 @@ export const reopenEditorWith = async (context: AsyncCommandContext<MainAreaStat
     editorInput,
     editorUid: -1,
     errorMessage: undefined,
-    loadingState: undefined,
+    fileSize,
+    largeFileLimit: undefined,
+    loadingState: fileSize === undefined ? undefined : LoadingState.Large,
   })
+  if (fileSize !== undefined) {
+    await context.updateState(() => resetState)
+    if (oldEditorUid !== -1) {
+      await disposeEditors([oldEditorUid])
+    }
+    return
+  }
   const bounds = getSelectedTabBounds(resetState, latestTab.groupId)
   const stateWithViewlet = ViewletLifecycle.createViewletForTab(resetState, initialTab.id, viewletModuleId, bounds)
   await context.updateState(() => stateWithViewlet)

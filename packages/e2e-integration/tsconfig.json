@@ -18,5 +18,5 @@
     "forceConsistentCasingInFileNames": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["src", "fixtures"]
+  "include": ["src", "fixtures", "viewlet.main-area-heap-snapshot-file-limit.ts"]
 }

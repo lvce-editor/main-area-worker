@@ -17,16 +17,24 @@ const getMaxFileSize = async (): Promise<number> => {
   return defaultMaxFileSizeMb * bytesPerMegabyte
 }
 
-export const getLargeFileSize = async (editorInput: EditorInput, forceOpen: boolean = false, applicationId?: string): Promise<number | undefined> => {
+export const getLargeFileSize = async (
+  editorInput: EditorInput,
+  ...[forceOpen = false, applicationId, editorViewlet]: readonly [
+    forceOpen?: boolean,
+    applicationId?: string,
+    editorViewlet?: Promise<{ readonly largeFileLimit?: number }>,
+  ]
+): Promise<number | undefined> => {
   if (forceOpen || editorInput.type !== 'editor') {
     return undefined
   }
   try {
-    const [fileSize, maxFileSize] = await Promise.all([
+    const [fileSize, maxFileSize, viewlet] = await Promise.all([
       ApplicationRpc.invoke(applicationId, 'FileSystem.getFileSize', editorInput.uri),
       getMaxFileSize(),
+      editorViewlet,
     ])
-    return typeof fileSize === 'number' && fileSize > maxFileSize ? fileSize : undefined
+    return typeof fileSize === 'number' && fileSize > (viewlet?.largeFileLimit ?? maxFileSize) ? fileSize : undefined
   } catch {
     // File systems without stat support should retain the existing open behavior.
     return undefined

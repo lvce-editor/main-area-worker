@@ -19,7 +19,7 @@ import { getEditorInputUri } from '../GetEditorInputUri/GetEditorInputUri.ts'
 import { getLargeFileSize } from '../GetLargeFileSize/GetLargeFileSize.ts'
 import { getNextRequestId } from '../GetNextRequestId/GetNextRequestId.ts'
 import { getStateWithTab } from '../GetStateWithTab/GetStateWithTab.ts'
-import { getViewletModuleIdForEditorInput } from '../GetViewletModuleIdForEditorInput/GetViewletModuleIdForEditorInput.ts'
+import { resolveEditorViewlet } from '../GetViewletModuleIdForEditorInput/GetViewletModuleIdForEditorInput.ts'
 import { isDirectoryEditorInput } from '../IsDirectoryEditorInput/IsDirectoryEditorInput.ts'
 import * as LoadingState from '../LoadingState/LoadingState.ts'
 import { get, set } from '../MainAreaStates/MainAreaStates.ts'
@@ -254,15 +254,17 @@ export const openInputWithContext = async (context: AsyncCommandContext<MainArea
     return
   }
 
-  const [fileSize, viewletModuleId] = await Promise.all([
-    getLargeFileSize(editorInput, options.forceOpen === true, state.applicationId),
-    getViewletModuleIdForEditorInput(editorInput, state.applicationId),
+  const editorViewlet = resolveEditorViewlet(editorInput, state.applicationId)
+  const [fileSize, { largeFileLimit, moduleId: viewletModuleId }] = await Promise.all([
+    getLargeFileSize(editorInput, options.forceOpen === true, state.applicationId, editorViewlet),
+    editorViewlet,
   ])
   if (fileSize !== undefined) {
     const latestState = context.getState()
     const largeFileState = updateTab(latestState, tabId, {
       editorUid: -1,
       fileSize,
+      largeFileLimit,
       loadingState: LoadingState.Large,
     })
     await context.updateState(() => largeFileState)

@@ -23,6 +23,7 @@ export const getStateWithTab = (
         editorInput,
         errorMessage: '',
         fileSize: undefined,
+        largeFileLimit: undefined,
         loadingState: LoadingState.Loading,
         title,
         uri,

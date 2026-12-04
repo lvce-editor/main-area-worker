@@ -172,6 +172,8 @@ test('reopenEditorWith reopens an image preview as a text editor in the same tab
         placeholder: 'Select Editor',
       },
     ],
+    ['FileSystem.getFileSize', 'file:///workspace/image.png'],
+    ['Preferences.get', 'files.maxFileSizeMB'],
     ['Layout.createViewlet', 'Editor', tab.editorUid, 7, { height: 565, width: 800, x: 0, y: 35 }, 'file:///workspace/image.png'],
     ['Viewlet.getTitle', tab.editorUid],
     ['Viewlet.dispose', 42],
@@ -196,6 +198,8 @@ test('reopenEditorWith directly reopens an image preview as text when requested'
   })
   expect(tab).not.toHaveProperty('editorType')
   expect(mockRpc.invocations).toEqual([
+    ['FileSystem.getFileSize', 'file:///workspace/image.png'],
+    ['Preferences.get', 'files.maxFileSizeMB'],
     ['Layout.createViewlet', 'Editor', tab.editorUid, 7, { height: 565, width: 800, x: 0, y: 35 }, 'file:///workspace/image.png'],
     ['Viewlet.getTitle', tab.editorUid],
     ['Viewlet.dispose', 42],
@@ -341,4 +345,25 @@ test('reopenEditorWith does not dispose an editor that has no viewlet', async ()
 
   expect(getState().layout.groups[0].tabs[0].loadingState).toBe(3)
   expect(mockRpc.invocations.some(([command]) => command === 'Viewlet.dispose')).toBe(false)
+})
+
+test('reopenEditorWith checks the text limit before replacing the current viewer', async () => {
+  const size = 2 * 1024 * 1024
+  using mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.getFileSize': async () => size,
+    'Preferences.get': async () => 1,
+    'Viewlet.dispose': async () => {},
+  })
+  const { context, getState } = createContext(createState())
+
+  await reopenEditorWith(context, 'editor')
+
+  expect(getState().layout.groups[0].tabs[0]).toMatchObject({
+    editorInput: { forceText: true, type: 'editor' },
+    editorUid: -1,
+    fileSize: size,
+    loadingState: 6,
+  })
+  expect(mockRpc.invocations).toContainEqual(['Viewlet.dispose', 42])
+  expect(mockRpc.invocations).not.toContainEqual(expect.arrayContaining(['Layout.createViewlet']))
 })

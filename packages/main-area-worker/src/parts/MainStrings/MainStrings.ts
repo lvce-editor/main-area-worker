@@ -5,6 +5,7 @@ import {
   OpenInTextEditor,
   BinaryFileNotDisplayed,
   ConfigureLimit,
+  LargeFileExceedsViewerLimit,
   LargeFileNotDisplayed,
   SplitUp,
   SplitDown,
@@ -175,4 +176,8 @@ export const togglePreview = (): string => {
 
 export const retry = (): string => {
   return I18nString.i18nString(Retry)
+}
+
+export const largeFileExceedsViewerLimit = (): string => {
+  return I18nString.i18nString(LargeFileExceedsViewerLimit)
 }

@@ -73,7 +73,7 @@ export interface MainAreaState {
   readonly openRequestId?: number
   readonly pendingRestoreTabIds?: readonly number[]
   pendingViewletUpdate?: {
-    readonly disposal: number
+    readonly disposal?: number
     readonly focus?: number
   }
   readonly platform: number

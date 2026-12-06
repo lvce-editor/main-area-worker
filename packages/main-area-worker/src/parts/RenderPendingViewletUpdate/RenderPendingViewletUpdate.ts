@@ -9,8 +9,11 @@ export const renderPendingViewletUpdate = (oldState: MainAreaState, newState: Ma
   if (!update) {
     return []
   }
-  setTimeout(() => {
-    void RendererWorker.disposeEditor(update.disposal).catch(() => {})
-  }, 50)
+  if (update.disposal !== undefined) {
+    const { disposal } = update
+    setTimeout(() => {
+      void RendererWorker.disposeEditor(disposal).catch(() => {})
+    }, 50)
+  }
   return update.focus === undefined ? [] : ['Viewlet.setFocusContext', update.focus, WhenExpression.FocusEditorText, 0, update.focus, 'Editor']
 }

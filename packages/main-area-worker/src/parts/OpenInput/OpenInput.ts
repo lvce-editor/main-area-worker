@@ -23,6 +23,7 @@ import { resolveEditorViewlet } from '../GetViewletModuleIdForEditorInput/GetVie
 import { isDirectoryEditorInput } from '../IsDirectoryEditorInput/IsDirectoryEditorInput.ts'
 import * as LoadingState from '../LoadingState/LoadingState.ts'
 import { get, set } from '../MainAreaStates/MainAreaStates.ts'
+import { hasBinaryFileSuffix } from '../NormalizeTabEditorInput/NormalizeTabEditorInput.ts'
 import * as PathDisplay from '../PathDisplay/PathDisplay.ts'
 import { prepareTabIcon } from '../PrepareTabIcon/PrepareTabIcon.ts'
 import { getSelectedTabBounds } from '../SelectTab/GetSelectedTabBounds/GetSelectedTabBounds.ts'
@@ -186,6 +187,15 @@ const isSupersededPreview = (state: MainAreaState, initialState: MainAreaState, 
   return preview && (state.openRequestId !== requestId || getActiveTabId(state) !== getActiveTabId(initialState))
 }
 
+// Explorer clicks open files as raw 'editor' inputs, bypassing getNormalizedOpenEditorInput.
+// Apply the same binary suffix classification here so archives do not render as garbled text.
+const isBinaryEditorInput = (editorInput: OpenInputOptions['editorInput']): boolean => {
+  if (editorInput.type === 'binary') {
+    return true
+  }
+  return editorInput.type === 'editor' && editorInput.forceText !== true && hasBinaryFileSuffix(editorInput.uri)
+}
+
 export const openInputWithContext = async (context: AsyncCommandContext<MainAreaState>, options: OpenInputOptions): Promise<void> => {
   Assert.object(context.getState())
   Assert.object(options)
@@ -243,9 +253,10 @@ export const openInputWithContext = async (context: AsyncCommandContext<MainArea
     return
   }
 
-  if (editorInput.type === 'binary') {
+  if (isBinaryEditorInput(editorInput)) {
     const latestState = context.getState()
     const binaryState = updateTab(latestState, tabId, {
+      editorInput: { type: 'binary', uri },
       editorUid: -1,
       loadingState: LoadingState.Binary,
     })

@@ -611,6 +611,35 @@ test('read-detected binary errors replace the failed viewlet with a reopen place
   expect(mockRpc.invocations).toContainEqual(['Viewlet.dispose', createCall[2]])
 })
 
+test('archive files open as binary without creating a text viewlet', async () => {
+  using mockRpc = RendererWorker.registerMockRpc({
+    'Layout.createViewlet': async () => {},
+    'Layout.getModuleId': async () => 'Editor',
+    'Viewlet.dispose': async () => {},
+  })
+  const state = createDefaultState()
+  const uri = 'file:///home/user/vscode-memory-leak-finder-results-linux.zip'
+  const result = await openInput(state, { editorInput: { type: 'editor', uri }, focus: false, preview: true })
+  const tab = result.layout.groups[0].tabs[0]
+  expect(tab).toMatchObject({ editorInput: { type: 'binary', uri }, editorUid: -1, isPreview: true, loadingState: 4, uri })
+  expect(mockRpc.invocations.find(([command]) => command === 'Layout.createViewlet')).toBeUndefined()
+})
+
+test('archive files opened as text still create an editor viewlet', async () => {
+  using mockRpc = RendererWorker.registerMockRpc({
+    'Layout.createViewlet': async () => {},
+    'Layout.getModuleId': async () => 'Editor',
+    'Viewlet.dispose': async () => {},
+  })
+  const state = createDefaultState()
+  const uri = 'file:///home/user/archive.tar.br'
+  const result = await openInput(state, { editorInput: { forceText: true, type: 'editor', uri }, focus: false, preview: false })
+  const tab = result.layout.groups[0].tabs[0]
+  expect(tab.loadingState).not.toBe(4)
+  expect(tab.editorInput).not.toMatchObject({ type: 'binary' })
+  expect(mockRpc.invocations.find(([command]) => command === 'Layout.createViewlet')).toBeDefined()
+})
+
 test('initial providers start after attachment and focus without holding the open request', async () => {
   const attachment = Promise.withResolvers<void>()
   const attached = Promise.withResolvers<void>()

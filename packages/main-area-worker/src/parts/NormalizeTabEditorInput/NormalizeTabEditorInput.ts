@@ -61,7 +61,7 @@ const getLowerCaseExtension = (uri: string): string => {
   return cleanPath.slice(lastDotIndex).toLowerCase()
 }
 
-const hasBinaryFileSuffix = (uri: string): boolean => {
+export const hasBinaryFileSuffix = (uri: string): boolean => {
   const pathName = getPathName(uri)
   const endIndex = getPathEndIndex(pathName)
   const cleanPath = pathName.slice(0, endIndex).toLowerCase()

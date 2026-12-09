@@ -67,6 +67,50 @@ jobs:
         env:
           PLAYWRIGHT_BROWSERS_PATH: 0
 
+  missing-file-reproduction:
+    name: missing-file-reproduction (${{ matrix.attempt }})
+    strategy:
+      fail-fast: false
+      matrix:
+        attempt: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: 0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/checkout@v7
+        with:
+          repository: lvce-editor/lvce-editor
+          ref: 0b6a4938baca785ba74969648272e6d720ff46b5
+          path: .tmp/lvce-integration
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '26.9.0'
+      - name: Install application dependencies
+        working-directory: .tmp/lvce-integration
+        run: npm ci
+      - name: Install Chromium
+        working-directory: .tmp/lvce-integration/packages/extension-host-worker-tests
+        run: npx playwright install --with-deps chromium
+      - name: Prepare missing-file test
+        run: node packages/e2e-integration/prepare.mjs .tmp/lvce-integration viewlet.main-open-not-found-create-file
+      - name: Run missing-file test
+        working-directory: .tmp/lvce-integration/packages/extension-host-worker-tests
+        shell: bash
+        run: npm run e2e:headless -- --test-name-prefix=viewlet.main-open-not-found-create-file 2>&1 | tee "$RUNNER_TEMP/missing-file.log"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: missing-file-attempt-${{ matrix.attempt }}
+          path: ${{ runner.temp }}/missing-file.log
+          if-no-files-found: warn
+
   electron:
     strategy:
       fail-fast: false

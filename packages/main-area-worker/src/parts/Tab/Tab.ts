@@ -9,6 +9,7 @@ export interface Tab {
   readonly icon: string
   readonly id: number
   readonly isDirty: boolean
+  readonly isPinned?: boolean
   readonly isPreview: boolean
   readonly language?: string
   readonly largeFileLimit?: number

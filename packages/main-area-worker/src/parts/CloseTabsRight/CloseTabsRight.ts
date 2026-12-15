@@ -28,19 +28,21 @@ export const closeTabsRight = (state: MainAreaState, groupId?: number, tabId?: n
     return state
   }
 
-  const newTabs = tabs.slice(0, targetTabIndex + 1)
+  const newTabs = tabs.filter((tab, index) => index <= targetTabIndex || tab.isPinned === true)
 
   if (newTabs.length === tabs.length) {
     return state
   }
 
   const groupIndex = groups.findIndex((g) => g.id === targetGroupId)
-  const closedTabs = tabs.slice(targetTabIndex + 1).map((tab, index) => ({
-    group,
-    groupIndex,
-    tab,
-    tabIndex: targetTabIndex + index + 1,
-  }))
+  const closedTabs = tabs
+    .map((tab, index) => ({
+      group,
+      groupIndex,
+      tab,
+      tabIndex: index,
+    }))
+    .filter((entry) => entry.tabIndex > targetTabIndex && entry.tab.isPinned !== true)
 
   const newGroups = groups.map((g) => {
     if (g.id === targetGroupId) {

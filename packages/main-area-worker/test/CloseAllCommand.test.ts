@@ -61,3 +61,40 @@ test('closeAllCommand renders the empty layout before concurrently disposing edi
   expect(completed).toBe(true)
   expect(mockRpc.invocations).toHaveLength(3)
 })
+
+test('closeAllCommand keeps editors of pinned tabs alive and disposes only removed editors', async () => {
+  const disposed: number[] = []
+  using mockRpc = RendererWorker.registerMockRpc({
+    'Layout.renderMainAreaPending': async () => {},
+    'Viewlet.dispose': async (editorUid: number) => {
+      disposed.push(editorUid)
+    },
+  })
+  const state: MainAreaState = {
+    ...createDefaultState(),
+    layout: {
+      activeGroupId: 1,
+      direction: 1,
+      groups: [
+        {
+          activeTabId: 1,
+          direction: 1,
+          id: 1,
+          isEmpty: false,
+          isFocused: true,
+          size: 100,
+          tabs: [
+            { editorUid: 101, icon: '', id: 1, isDirty: false, isPinned: true, isPreview: false, title: 'Pinned' },
+            { editorUid: 102, icon: '', id: 2, isDirty: false, isPreview: false, title: 'Unpinned' },
+          ],
+        },
+      ],
+    },
+  }
+
+  const result = await closeAllCommand(closeAll, state)
+
+  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toEqual([1])
+  expect(disposed).toEqual([102])
+  expect(mockRpc.invocations).toHaveLength(2)
+})

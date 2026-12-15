@@ -27,11 +27,11 @@ export const closeOtherTabs = (state: MainAreaState, groupId?: number): MainArea
       tab,
       tabIndex,
     }))
-    .filter((entry) => entry.tab.id !== activeTabId)
+    .filter((entry) => entry.tab.id !== activeTabId && entry.tab.isPinned !== true)
 
   const newGroups = groups.map((g) => {
     if (g.id === targetGroupId) {
-      const newTabs = g.tabs.filter((tab) => tab.id === activeTabId)
+      const newTabs = g.tabs.filter((tab) => tab.id === activeTabId || tab.isPinned === true)
       return {
         ...g,
         activeTabId,

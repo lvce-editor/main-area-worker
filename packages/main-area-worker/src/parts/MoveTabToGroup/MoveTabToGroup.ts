@@ -1,5 +1,16 @@
-import type { MainAreaState } from '../MainAreaState/MainAreaState.ts'
+import type { MainAreaState, Tab } from '../MainAreaState/MainAreaState.ts'
 import { closeEditorGroup } from '../CloseEditorGroup/CloseEditorGroup.ts'
+import { getPinnedTabCount } from '../GetPinnedTabCount/GetPinnedTabCount.ts'
+
+// Pinned tabs form the leading block of a group. Keep pinned tabs inside that block and
+// unpinned tabs after it, so a drop never splits the two.
+const clampToTabBlock = (index: number, tabs: readonly Tab[], tab: Tab): number => {
+  const pinnedCount = getPinnedTabCount(tabs)
+  if (tab.isPinned === true) {
+    return Math.min(index, pinnedCount)
+  }
+  return Math.max(index, pinnedCount)
+}
 
 export const moveTabToGroup = (
   state: MainAreaState,
@@ -27,7 +38,7 @@ export const moveTabToGroup = (
       return state
     }
     const sourceIndex = sourceGroup.tabs.findIndex((tab) => tab.id === tabId)
-    const insertionBoundary = Math.min(Math.max(targetIndex, 0), sourceGroup.tabs.length)
+    const insertionBoundary = clampToTabBlock(Math.min(Math.max(targetIndex, 0), sourceGroup.tabs.length), sourceGroup.tabs, tabToMove)
     const insertionIndex = insertionBoundary > sourceIndex ? insertionBoundary - 1 : insertionBoundary
     if (insertionIndex === sourceIndex) {
       return state
@@ -67,7 +78,8 @@ export const moveTabToGroup = (
     }
 
     if (group.id === targetGroupId) {
-      const insertIndex = targetIndex === undefined ? group.tabs.length : Math.min(Math.max(targetIndex, 0), group.tabs.length)
+      const insertIndex =
+        targetIndex === undefined ? group.tabs.length : clampToTabBlock(Math.min(Math.max(targetIndex, 0), group.tabs.length), group.tabs, tabToMove)
       const newTabs = [...group.tabs]
       newTabs.splice(insertIndex, 0, tabToMove)
 

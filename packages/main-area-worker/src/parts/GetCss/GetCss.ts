@@ -16,6 +16,14 @@ export const getCss = (layout?: MainAreaLayout, width: number = 0, dragOverlay?:
     `.EditorGroupHeader {
   --EditorGroupHeight: ${tabHeight}px;
 }`,
+    `.MaskIconPinned {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 1h6v2l1.5 3v2H8.75v6.5L8 15.5l-.75-1V8H3.5V6L5 3z'/%3E%3C/svg%3E");
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  width: 16px;
+  height: 16px;
+}`,
     `.EditorContent--loading {
   align-items: center;
   justify-content: center;

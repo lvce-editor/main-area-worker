@@ -95,7 +95,7 @@ export const renderTab = (
   groupIndex: number,
   dropIndicatorPosition?: DropIndicatorPosition,
 ): readonly VirtualDomNode[] => {
-  const closeButtonNodes = renderTabActions(tab.isDirty, tabIndex, groupIndex)
+  const closeButtonNodes = renderTabActions(tab.isDirty, tabIndex, groupIndex, tab.isPinned === true)
   const tabIconNodes = renderTabIcon(tab)
   let className = ClassNames.MainTab
   if (isActive) {
@@ -106,6 +106,9 @@ export const renderTab = (
   }
   if (tab.isPreview) {
     className = mergeClassNames(className, ClassNames.MainTabPreview)
+  }
+  if (tab.isPinned === true) {
+    className = mergeClassNames(className, ClassNames.MainTabPinned)
   }
 
   return [

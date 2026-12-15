@@ -116,10 +116,11 @@ export const getMenuEntries = (state: MainAreaState, groupId?: number, tabId?: n
       label: ViewletMainStrings.keepOpen(),
     },
     {
-      command: '',
+      args: [group.id, tab.id],
+      command: tab.isPinned === true ? 'Main.unpinTab' : 'Main.pinTab',
       flags: MenuItemFlags.None,
       id: 'pin',
-      label: ViewletMainStrings.pin(),
+      label: tab.isPinned === true ? ViewletMainStrings.unpin() : ViewletMainStrings.pin(),
     },
     MenuEntrySeparator.menuEntrySeparator,
     {

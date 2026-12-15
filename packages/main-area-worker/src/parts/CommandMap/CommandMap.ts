@@ -31,6 +31,7 @@ import { handleClickAction } from '../HandleClickAction/HandleClickAction.ts'
 import { handleClickCloseTab } from '../HandleClickCloseTab/HandleClickCloseTab.ts'
 import { handleClickTab } from '../HandleClickTab/HandleClickTab.ts'
 import { handleClickTogglePreview } from '../HandleClickTogglePreview/HandleClickTogglePreview.ts'
+import { handleClickUnpinTab } from '../HandleClickUnpinTab/HandleClickUnpinTab.ts'
 import { handleContextMenu } from '../HandleContextMenu/HandleContextMenu.ts'
 import { handleDoubleClick } from '../HandleDoubleClick/HandleDoubleClick.ts'
 import { handleDragLeave } from '../HandleDragLeave/HandleDragLeave.ts'
@@ -93,6 +94,7 @@ import {
   setEditorLayoutTwoRows,
   setEditorLayoutTwoRowsRight,
 } from '../SetEditorLayout/SetEditorLayout.ts'
+import { setTabPinned } from '../SetTabPinned/SetTabPinned.ts'
 import { splitDown } from '../SplitDown/SplitDown.ts'
 import { splitEditorGroupAndResize } from '../SplitEditorGroupAndResize/SplitEditorGroupAndResize.ts'
 import { splitLeft } from '../SplitLeft/SplitLeft.ts'
@@ -171,11 +173,13 @@ export const commandMap = {
   'Main.openUri': wrapSerialAsyncCommand(openUriWithContext),
   'Main.openUris': wrapSerialAsyncCommand(openUrisWithContext),
   'Main.openUrisInThreeColumns': wrapSerialAsyncCommand(openUrisInThreeColumnsWithContext),
+  'Main.pinTab': wrapSerialCommand((state: MainAreaState, groupId: number, tabId: number) => setTabPinned(state, groupId, tabId, true)),
   'Main.restoreClosedTab': wrapSerialCommand(restoreClosedTab),
   'Main.save': wrapSerialCommand(Save.save),
   'Main.saveAll': wrapAsyncCommand(Save.saveAll),
   'Main.saveState': wrapGetter(saveState),
   'Main.splitRight': splitRightAndResize,
+  'Main.unpinTab': wrapSerialCommand((state: MainAreaState, groupId: number, tabId: number) => setTabPinned(state, groupId, tabId, false)),
   'MainArea.closeActiveEditor': wrapSerialCommand(closeActiveEditor),
   'MainArea.closeAll': closeAllAndRenderTabs,
   'MainArea.closeAllEditors': closeAllAndRenderTabs,
@@ -211,6 +215,7 @@ export const commandMap = {
   'MainArea.handleClickCloseTab': wrapSerialCommand(handleClickCloseTab),
   'MainArea.handleClickTab': wrapSerialCommand(handleClickTab),
   'MainArea.handleClickTogglePreview': wrapSerialCommand(handleClickTogglePreview),
+  'MainArea.handleClickUnpinTab': wrapSerialCommand(handleClickUnpinTab),
   'MainArea.handleCloseButtonMouseDown': (state: MainAreaState) => state,
   'MainArea.handleContextMenu': wrapSerialCommand(handleContextMenu),
   'MainArea.handleDoubleClick': wrapSerialCommand(handleDoubleClick),

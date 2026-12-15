@@ -18,7 +18,7 @@ const getNextActiveTabId = (tabs: readonly Tab[], newTabs: readonly Tab[], activ
 
 const closeSavedInGroup = (group: EditorGroup): EditorGroup => {
   const { activeTabId, tabs } = group
-  const newTabs = tabs.filter((tab) => tab.isDirty)
+  const newTabs = tabs.filter((tab) => tab.isDirty || tab.isPinned === true)
   if (newTabs.length === tabs.length) {
     return group
   }
@@ -42,7 +42,7 @@ export const closeSaved = (state: MainAreaState): MainAreaState => {
         tab,
         tabIndex,
       }))
-      .filter((entry) => !entry.tab.isDirty)
+      .filter((entry) => !entry.tab.isDirty && entry.tab.isPinned !== true)
   })
   const newGroups = groups.map(closeSavedInGroup)
   return withGroups(addClosedTabs(state, closedTabs), newGroups)

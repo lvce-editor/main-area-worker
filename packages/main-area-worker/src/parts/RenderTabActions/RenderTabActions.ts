@@ -14,7 +14,33 @@ const closeIconNode: VirtualDomNode = {
   type: VirtualDomElements.Div,
 }
 
-export const renderTabActions = (isDirty: boolean, tabIndex: number, groupIndex: number): readonly VirtualDomNode[] => {
+const pinIconNode: VirtualDomNode = {
+  childCount: 0,
+  className: ClassNames.MaskIconPinned,
+  type: VirtualDomElements.Div,
+}
+
+// A pinned tab replaces its close button with an unpin button that shows the pin glyph.
+const renderUnpinButton = (tabIndex: number, groupIndex: number): readonly VirtualDomNode[] => {
+  return [
+    {
+      'aria-label': 'Unpin',
+      childCount: 1,
+      className: ClassNames.EditorTabCloseButton,
+      'data-groupIndex': groupIndex,
+      'data-index': tabIndex,
+      onClick: DomEventListenerFunctions.HandleClickUnpinTab,
+      onMouseDown: DomEventListenerFunctions.HandleCloseButtonMouseDown,
+      type: VirtualDomElements.Button,
+    },
+    pinIconNode,
+  ]
+}
+
+export const renderTabActions = (isDirty: boolean, tabIndex: number, groupIndex: number, isPinned = false): readonly VirtualDomNode[] => {
+  if (isPinned) {
+    return renderUnpinButton(tabIndex, groupIndex)
+  }
   if (isDirty) {
     return [
       {

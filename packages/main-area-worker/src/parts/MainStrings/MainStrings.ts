@@ -22,6 +22,7 @@ import {
   CloseToTheRight,
   CopyPath,
   CopyRelativePath,
+  CopyBreadcrumbsPath,
   FindFileReferences,
   ReopenEditorWith,
   Share,
@@ -128,6 +129,10 @@ export const copyPath = (): string => {
 
 export const copyRelativePath = (): string => {
   return I18nString.i18nString(CopyRelativePath)
+}
+
+export const copyBreadcrumbsPath = (): string => {
+  return I18nString.i18nString(CopyBreadcrumbsPath)
 }
 
 export const reopenEditorWith = (): string => {

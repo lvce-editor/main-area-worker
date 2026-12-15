@@ -41,7 +41,7 @@ test('getMenuEntries returns correct menu entries for active tab with path', () 
     },
   }
   const result = MenuEntriesTab.getMenuEntries(state)
-  expect(result).toHaveLength(27)
+  expect(result).toHaveLength(28)
   expect(result.map((entry) => entry.label)).toEqual([
     'Close',
     'Close Others',
@@ -51,6 +51,7 @@ test('getMenuEntries returns correct menu entries for active tab with path', () 
     '',
     'Copy Path',
     'Copy Relative Path',
+    'Copy Breadcrumbs Path',
     '',
     'Reopen Editor With...',
     '',

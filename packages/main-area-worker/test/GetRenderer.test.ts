@@ -7,6 +7,7 @@ import { renderActiveTabVisibility } from '../src/parts/RenderActiveTabVisibilit
 import { renderCss } from '../src/parts/RenderCss/RenderCss.ts'
 import { renderIncremental } from '../src/parts/RenderIncremental/RenderIncremental.ts'
 import * as RenderItems from '../src/parts/RenderItems/RenderItems.ts'
+import { renderPendingEditorCommands } from '../src/parts/RenderPendingEditorCommands/RenderPendingEditorCommands.ts'
 import { renderPendingViewletUpdate } from '../src/parts/RenderPendingViewletUpdate/RenderPendingViewletUpdate.ts'
 
 test('getRenderer should return RenderItems.renderItems for RenderItems diff type', () => {
@@ -79,4 +80,8 @@ test('getRenderer should return the active tab visibility renderer', () => {
 
 test('getRenderer should return the pending viewlet update renderer', () => {
   expect(GetRenderer.getRenderer(DiffType.RenderPendingViewletUpdate)).toBe(renderPendingViewletUpdate)
+})
+
+test('getRenderer should return the pending editor commands renderer', () => {
+  expect(GetRenderer.getRenderer(DiffType.RenderPendingEditorCommands)).toBe(renderPendingEditorCommands)
 })

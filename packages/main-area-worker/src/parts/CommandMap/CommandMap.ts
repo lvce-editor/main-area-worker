@@ -99,6 +99,7 @@ import { splitLeft } from '../SplitLeft/SplitLeft.ts'
 import { splitRight } from '../SplitRight/SplitRight.ts'
 import { splitUp } from '../SplitUp/SplitUp.ts'
 import { handlePanelDrop, handleTerminalExit } from '../TerminalTransfer/TerminalTransfer.ts'
+import { withEditorGroupResize } from '../WithEditorGroupResize/WithEditorGroupResize.ts'
 
 const pendingLoads = new Map<number, Promise<void>>()
 const loadContent = wrapSerialCommand(LoadContent.loadContent)
@@ -226,10 +227,10 @@ export const commandMap = {
   'MainArea.handlePanelDrop': wrapSerialAsyncCommand(handlePanelDrop),
   'MainArea.handleResize': resize,
   'MainArea.handleSashCornerPointerDown': wrapSerialCommand(handleSashCornerPointerDown),
-  'MainArea.handleSashCornerPointerMove': wrapSerialCommand(handleSashCornerPointerMove),
+  'MainArea.handleSashCornerPointerMove': wrapSerialCommand(withEditorGroupResize(handleSashCornerPointerMove)),
   'MainArea.handleSashCornerPointerUp': wrapSerialCommand(handleSashCornerPointerUp),
   'MainArea.handleSashPointerDown': wrapSerialCommand(handleSashPointerDown),
-  'MainArea.handleSashPointerMove': wrapSerialCommand(handleSashPointerMove),
+  'MainArea.handleSashPointerMove': wrapSerialCommand(withEditorGroupResize(handleSashPointerMove)),
   'MainArea.handleSashPointerUp': wrapSerialCommand(handleSashPointerUp),
   'MainArea.handleTabContextMenu': wrapSerialCommand(handleTabContextMenu),
   'MainArea.handleTabDragOver': wrapSerialCommand(handleTabDragOver),

@@ -100,3 +100,37 @@ test('unchanged active group render does not queue an empty renderer transaction
   expect(await Render2.render2(uid, [])).toEqual([])
   expect(queueCommands).not.toHaveBeenCalled()
 })
+
+test('render2 applies pending editor commands outside of the main area transaction', async () => {
+  const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[]) => 21)
+  RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': queueCommands } }))
+  const uid = 1002
+  const oldState = createDefaultState()
+  const activeState = ensureActiveGroup({ ...oldState, uid }, 'file:///test.txt')
+  const newState = { ...activeState, pendingEditorRenderCommands: [['Viewlet.commitPending', 11, 3]] as const }
+  const expectedCommands = ApplyRender.applyRender(oldState, activeState, Diff.diff(oldState, activeState))
+  MainAreaStates.set(uid, oldState, newState)
+
+  const result = await Render2.render2(uid, [DiffType.RenderItems, DiffType.RenderPendingEditorCommands])
+
+  expect(queueCommands).toHaveBeenCalledWith(uid, expectedCommands)
+  expect(result).toEqual([
+    ['Viewlet.commitPending', 11, 3],
+    ['Viewlet.commitPending', uid, 21],
+  ])
+  expect(MainAreaStates.get(uid).newState.pendingEditorRenderCommands).toBeUndefined()
+  expect(diff2(uid)).toEqual([])
+})
+
+test('render2 applies pending editor commands without queueing an empty main area transaction', async () => {
+  const queueCommands = jest.fn(() => 1)
+  RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': queueCommands } }))
+  const uid = 1003
+  const state = { ...createDefaultState(), uid }
+  MainAreaStates.set(uid, state, { ...state, pendingEditorRenderCommands: [['Viewlet.commitPending', 11, 4]] })
+
+  expect(diff2(uid)).toEqual([DiffType.RenderPendingEditorCommands])
+  expect(await Render2.render2(uid, [DiffType.RenderPendingEditorCommands])).toEqual([['Viewlet.commitPending', 11, 4]])
+  expect(queueCommands).not.toHaveBeenCalled()
+  expect(diff2(uid)).toEqual([])
+})

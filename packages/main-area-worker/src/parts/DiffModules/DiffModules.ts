@@ -9,7 +9,18 @@ const isPendingViewletUpdateEqual = (oldState: MainAreaState, newState: MainArea
   return newState.pendingViewletUpdate === undefined
 }
 
-export const modules = [DiffItems.isEqual, DiffCss.isEqual, isPendingViewletUpdateEqual, DiffDragData.isEqual, DiffActiveTabVisibility.isEqual]
+const isPendingEditorRenderCommandsEqual = (oldState: MainAreaState, newState: MainAreaState): boolean => {
+  return newState.pendingEditorRenderCommands === undefined
+}
+
+export const modules = [
+  DiffItems.isEqual,
+  DiffCss.isEqual,
+  isPendingViewletUpdateEqual,
+  DiffDragData.isEqual,
+  DiffActiveTabVisibility.isEqual,
+  isPendingEditorRenderCommandsEqual,
+]
 
 export const numbers = [
   DiffType.RenderIncremental,
@@ -17,4 +28,5 @@ export const numbers = [
   DiffType.RenderPendingViewletUpdate,
   DiffType.RenderDragData,
   DiffType.RenderActiveTabVisibility,
+  DiffType.RenderPendingEditorCommands,
 ]

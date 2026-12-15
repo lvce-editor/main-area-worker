@@ -1,6 +1,7 @@
 import type { EditorGroup } from '../EditorGroup/EditorGroup.ts'
 import type { FileIconCache } from '../FileIconCache/FileIconCache.ts'
 import type { MainAreaLayout } from '../MainAreaLayout/MainAreaLayout.ts'
+import type { RenderCommand } from '../RenderCommand/RenderCommand.ts'
 import type { Tab } from '../Tab/Tab.ts'
 
 export type { EditorGroup } from '../EditorGroup/EditorGroup.ts'
@@ -71,6 +72,8 @@ export interface MainAreaState {
   readonly minGroupHeightPx: number
   readonly minGroupWidthPx: number
   readonly openRequestId?: number
+  // Render commands of child editors, applied with the next main area render.
+  pendingEditorRenderCommands?: readonly RenderCommand[]
   readonly pendingRestoreTabIds?: readonly number[]
   pendingViewletUpdate?: {
     readonly disposal?: number

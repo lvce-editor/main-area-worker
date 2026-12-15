@@ -4,6 +4,7 @@ import type { MenuEntry } from '../MenuEntry/MenuEntry.ts'
 import { findGroupById } from '../FindGroupById/FindGroupById.ts'
 import * as ViewletMainStrings from '../MainStrings/MainStrings.ts'
 import * as MenuEntrySeparator from '../MenuEntrySeparator/MenuEntrySeparator.ts'
+import { SplitAndMoveMenuId } from '../SplitAndMoveMenuId/SplitAndMoveMenuId.ts'
 
 export const getMenuEntries = (state: MainAreaState, groupId?: number, tabId?: number): readonly MenuEntry[] => {
   const { layout } = state
@@ -129,9 +130,10 @@ export const getMenuEntries = (state: MainAreaState, groupId?: number, tabId?: n
       label: ViewletMainStrings.splitRight(),
     },
     {
+      args: [{ groupId: group.id, menuId: SplitAndMoveMenuId, tabId: tab.id }],
       command: '',
-      flags: MenuItemFlags.None,
-      id: 'splitAndMove',
+      flags: MenuItemFlags.SubMenu,
+      id: SplitAndMoveMenuId,
       label: ViewletMainStrings.splitAndMove(),
     },
     {

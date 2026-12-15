@@ -32,6 +32,10 @@ import {
   KeepOpen,
   Pin,
   SplitAndMove,
+  MoveAbove,
+  MoveBelow,
+  MoveLeft,
+  MoveRight,
   MoveIntoNewWindow,
   CopyIntoNewWindow,
   NewTextFile,
@@ -165,6 +169,22 @@ export const pin = (): string => {
 
 export const splitAndMove = (): string => {
   return I18nString.i18nString(SplitAndMove)
+}
+
+export const moveAbove = (): string => {
+  return I18nString.i18nString(MoveAbove)
+}
+
+export const moveBelow = (): string => {
+  return I18nString.i18nString(MoveBelow)
+}
+
+export const moveLeft = (): string => {
+  return I18nString.i18nString(MoveLeft)
+}
+
+export const moveRight = (): string => {
+  return I18nString.i18nString(MoveRight)
 }
 
 export const moveIntoNewWindow = (): string => {

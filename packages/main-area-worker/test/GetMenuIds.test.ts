@@ -1,10 +1,11 @@
 import { expect, test } from '@jest/globals'
 import { MenuEntryId } from '@lvce-editor/constants'
 import * as GetMenuIds from '../src/parts/GetMenuIds/GetMenuIds.ts'
+import { SplitAndMoveMenuId } from '../src/parts/SplitAndMoveMenuId/SplitAndMoveMenuId.ts'
 
-test('getMenuIds - should return array containing main and tab menu entry ids', () => {
+test('getMenuIds - should return array containing main, tab and split and move menu entry ids', () => {
   const result = GetMenuIds.getMenuIds()
-  expect(result).toEqual([MenuEntryId.Main, MenuEntryId.Tab])
+  expect(result).toEqual([MenuEntryId.Main, MenuEntryId.Tab, SplitAndMoveMenuId])
 })
 
 test('getMenuIds - should return read-only array', () => {

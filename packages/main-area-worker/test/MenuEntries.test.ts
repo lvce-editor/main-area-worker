@@ -4,6 +4,7 @@ import type { ContextMenuProps } from '../src/parts/ContextMenuProps/ContextMenu
 import type { MainAreaState } from '../src/parts/MainAreaState/MainAreaState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import * as MenuEntries from '../src/parts/MenuEntries/MenuEntries.ts'
+import { SplitAndMoveMenuId } from '../src/parts/SplitAndMoveMenuId/SplitAndMoveMenuId.ts'
 
 test('getMenuEntries returns tab menu entries when menuId is Tab', async () => {
   const state: MainAreaState = {
@@ -70,7 +71,7 @@ test('getMenuEntries returns main menu entries when menuId is Main', async () =>
     id: 'splitRight',
     label: 'Split Right',
   })
-  expect(result.filter((entry) => entry.id.startsWith('split')).map((entry) => entry.command)).toEqual([
+  expect(result.filter((entry) => String(entry.id).startsWith('split')).map((entry) => entry.command)).toEqual([
     'Main.splitUp',
     'Main.splitDown',
     'Main.splitLeft',
@@ -109,7 +110,7 @@ test('getMenuEntries omits group-specific entries for empty main area sentinel',
     id: 'splitRight',
     label: 'Split Right',
   })
-  expect(result.filter((entry) => entry.id.startsWith('split')).map((entry) => entry.command)).toEqual([
+  expect(result.filter((entry) => String(entry.id).startsWith('split')).map((entry) => entry.command)).toEqual([
     'Main.splitUp',
     'Main.splitDown',
     'Main.splitLeft',
@@ -368,4 +369,41 @@ test('getMenuEntries handles tab without uri', async () => {
   const result = await MenuEntries.getMenuEntries(state, props)
   expect(result).toBeDefined()
   expect(Array.isArray(result)).toBe(true)
+})
+
+test('getMenuEntries returns split and move submenu entries for the given tab', async () => {
+  const state: MainAreaState = {
+    ...createDefaultState(),
+    layout: {
+      activeGroupId: 3,
+      direction: 1,
+      groups: [
+        {
+          activeTabId: 5,
+          direction: 1,
+          id: 3,
+          isEmpty: false,
+          isFocused: true,
+          size: 100,
+          tabs: [
+            { editorUid: -1, icon: '', id: 4, isDirty: false, isPreview: false, title: 'a.txt', uri: '/a.txt' },
+            { editorUid: -1, icon: '', id: 5, isDirty: false, isPreview: false, title: 'b.txt', uri: '/b.txt' },
+          ],
+        },
+      ],
+    },
+  }
+  const props: ContextMenuProps = {
+    groupId: 3,
+    menuId: SplitAndMoveMenuId,
+    tabId: 4,
+  }
+  const result = await MenuEntries.getMenuEntries(state, props)
+  expect(result.find((entry) => entry.label === 'Move Below')).toEqual({
+    args: [3, 4],
+    command: 'Main.moveEditorBelow',
+    flags: 0,
+    id: 'moveEditorBelow',
+    label: 'Move Below',
+  })
 })

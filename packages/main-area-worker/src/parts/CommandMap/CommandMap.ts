@@ -265,6 +265,7 @@ export const commandMap = {
   'MainArea.openUri': wrapSerialAsyncCommand(openUriWithContext),
   'MainArea.openUris': wrapSerialAsyncCommand(openUrisWithContext),
   'MainArea.openUrisInThreeColumns': wrapSerialAsyncCommand(openUrisInThreeColumnsWithContext),
+  'MainArea.pinTab': wrapSerialCommand((state: MainAreaState, groupId: number, tabId: number) => setTabPinned(state, groupId, tabId, true)),
   'MainArea.refresh': wrapSerialCommand(refresh),
   'MainArea.render2': render2,
   'MainArea.renderEventListeners': renderEventListeners,
@@ -290,4 +291,5 @@ export const commandMap = {
   'MainArea.splitRight': splitRightAndResize,
   'MainArea.splitUp': splitUpAndResize,
   'MainArea.terminate': terminate,
+  'MainArea.unpinTab': wrapSerialCommand((state: MainAreaState, groupId: number, tabId: number) => setTabPinned(state, groupId, tabId, false)),
 }

@@ -18,6 +18,7 @@ export const getMenuEntries = (state: MainAreaState, groupId?: number, tabId?: n
     return []
   }
   const { uri: path } = tab
+  const isLastTab = tabs.indexOf(tab) === tabs.length - 1
   return [
     {
       command: 'Main.closeFocusedTab',
@@ -34,7 +35,7 @@ export const getMenuEntries = (state: MainAreaState, groupId?: number, tabId?: n
     {
       args: [group.id, tab.id],
       command: 'Main.closeTabsRight',
-      flags: MenuItemFlags.None,
+      flags: isLastTab ? MenuItemFlags.Disabled : MenuItemFlags.None,
       id: 'tabCloseToTheRight',
       label: ViewletMainStrings.closeToTheRight(),
     },

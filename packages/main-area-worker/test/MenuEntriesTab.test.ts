@@ -296,3 +296,51 @@ test('getMenuEntries targets the tab that opened the context menu', () => {
   expect(getEntryById(result, 'copyPath')?.args).toEqual(['/target.txt'])
   expect(getEntryById(result, 'findFileReferences')?.args).toEqual(['References', true, '/target.txt'])
 })
+
+const createStateWithTabs = (tabIds: readonly number[], activeTabId: number): MainAreaState => {
+  return {
+    ...createDefaultState(),
+    layout: {
+      activeGroupId: 1,
+      direction: 1,
+      groups: [
+        {
+          activeTabId,
+          direction: 1,
+          id: 1,
+          isEmpty: false,
+          isFocused: true,
+          size: 100,
+          tabs: tabIds.map((id) => ({
+            editorUid: -1,
+            icon: '',
+            id,
+            isDirty: false,
+            isPreview: false,
+            title: `file-${id}.txt`,
+            uri: `/file-${id}.txt`,
+          })),
+        },
+      ],
+    },
+  }
+}
+
+test('getMenuEntries disables close to the right for the last tab of several', () => {
+  const state = createStateWithTabs([0, 1, 2], 2)
+  const result = MenuEntriesTab.getMenuEntries(state, 1, 2)
+  expect(getEntryById(result, 'tabCloseToTheRight')?.flags).toBe(MenuItemFlags.Disabled)
+})
+
+test('getMenuEntries enables close to the right for the first and middle tabs', () => {
+  const state = createStateWithTabs([0, 1, 2], 0)
+  expect(getEntryById(MenuEntriesTab.getMenuEntries(state, 1, 0), 'tabCloseToTheRight')?.flags).toBe(MenuItemFlags.None)
+  expect(getEntryById(MenuEntriesTab.getMenuEntries(state, 1, 1), 'tabCloseToTheRight')?.flags).toBe(MenuItemFlags.None)
+})
+
+test('getMenuEntries disables close to the right for the only tab in a group', () => {
+  const state = createStateWithTabs([5], 5)
+  const result = MenuEntriesTab.getMenuEntries(state, 1, 5)
+  expect(getEntryById(result, 'tabCloseToTheRight')?.flags).toBe(MenuItemFlags.Disabled)
+  expect(getEntryById(result, 'tabCloseToTheRight')?.args).toEqual([1, 5])
+})

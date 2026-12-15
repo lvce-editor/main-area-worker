@@ -28,18 +28,22 @@ export const handleSashPointerMove = async (state: MainAreaState, clientX: numbe
     return state
   }
   const isNestedSash = beforeSegment === afterSegment
+  // A nested sash moves along its segment's direction. Its group sizes are
+  // shares of the whole main area, and the segment spans the full axis.
+  const sashDirection = isNestedSash && beforeSegment.direction !== undefined ? beforeSegment.direction : direction
+  const axisScale = isNestedSash ? getSegmentSize(beforeSegment) / 100 : 1
 
-  const axisSize = direction === LayoutDirection.Horizontal ? width : height
+  const axisSize = sashDirection === LayoutDirection.Horizontal ? width : height
   if (!axisSize) {
     return state
   }
 
-  const deltaPx = direction === LayoutDirection.Horizontal ? clientX - sashDrag.startClientX : clientY - sashDrag.startClientY
-  const deltaPercent = (deltaPx / axisSize) * 100
+  const deltaPx = sashDirection === LayoutDirection.Horizontal ? clientX - sashDrag.startClientX : clientY - sashDrag.startClientY
+  const deltaPercent = (deltaPx / axisSize) * 100 * axisScale
 
   const totalResizableSize = sashDrag.beforeSize + sashDrag.afterSize
-  const minGroupSizePx = direction === LayoutDirection.Horizontal ? minGroupWidthPx : minGroupHeightPx
-  let minGroupSize = getMinGroupSizePercent(axisSize, minGroupSizePx)
+  const minGroupSizePx = sashDirection === LayoutDirection.Horizontal ? minGroupWidthPx : minGroupHeightPx
+  let minGroupSize = getMinGroupSizePercent(axisSize, minGroupSizePx) * axisScale
 
   // If the minimum size makes it impossible to fit two groups, relax the constraint
   if (2 * minGroupSize > totalResizableSize) {

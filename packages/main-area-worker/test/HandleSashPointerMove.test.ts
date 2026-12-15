@@ -161,6 +161,7 @@ test('handleSashPointerMove should use vertical axis and round group sizes', asy
     layout: {
       ...createBaseState().layout,
       direction: 2,
+      groups: createBaseState().layout.groups.map((group) => ({ ...group, direction: 2 })),
     },
     sashDrag: {
       afterGroupId: 2,
@@ -185,6 +186,7 @@ test('handleSashPointerMove should clamp vertical groups to the minimum height',
     layout: {
       ...createBaseState().layout,
       direction: 2,
+      groups: createBaseState().layout.groups.map((group) => ({ ...group, direction: 2 })),
     },
     sashDrag: {
       afterGroupId: 2,
@@ -254,3 +256,40 @@ test('handleSashPointerMove should preserve nested horizontal group widths durin
   expect(smallerNestedSegment.layout.groups.map((group) => group.size)).toEqual([60, 16, 24])
   expect(largerNestedSegment.layout.groups.map((group) => group.size)).toEqual([40, 24, 36])
 })
+
+test.each([
+  { direction: 1, end: [520, 500], nestedDirection: 2 },
+  { direction: 2, end: [600, 420], nestedDirection: 1 },
+] as const)(
+  'handleSashPointerMove should resize nested grid groups along the nested axis (root direction $direction)',
+  async ({ direction, end, nestedDirection }) => {
+    const createGroup = (id: number, segmentId: number) => ({
+      activeTabId: -1,
+      direction: nestedDirection,
+      id,
+      isEmpty: true,
+      isFocused: false,
+      segmentId,
+      size: 25,
+      tabs: [],
+    })
+    const state: MainAreaState = {
+      ...createDefaultState(),
+      height: 800,
+      layout: {
+        activeGroupId: 1,
+        direction,
+        groups: [createGroup(1, 1), createGroup(2, 1), createGroup(3, 3), createGroup(4, 3)],
+      },
+      width: 1000,
+    }
+
+    const draggingState = await handleSashPointerDown(state, '1:2', 500, 400)
+    const result = await handleSashPointerMove(draggingState, end[0], end[1])
+
+    // 100px along the nested axis is 12.5% of the 800px height or 10% of the 1000px width.
+    // Each nested group covers half the main area, so this moves 6.25 or 5 area percent.
+    const expectedDelta = nestedDirection === 2 ? 6.25 : 5
+    expect(result.layout.groups.map((group) => group.size)).toEqual([25 + expectedDelta, 25 - expectedDelta, 25, 25])
+  },
+)

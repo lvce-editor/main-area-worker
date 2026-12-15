@@ -33,7 +33,9 @@ export const test: Test = async ({ ContextMenu, expect, FileSystem, Locator, Mai
   const allTabs = Locator('.MainTab')
   await expect(allTabs).toHaveCount(2)
 
-  // cleanup - unpin and close everything so later scenarios that reuse this page start clean
+  // cleanup - unpin and close everything so later scenarios that reuse this page start clean.
+  // The tab menu targets the active tab, so activate the pinned tab first.
+  await Main.selectTab(0, 0)
   await Main.handleTabContextMenu(0, 0, 0)
   await ContextMenu.selectItem('Unpin')
   await Main.closeAllEditors()

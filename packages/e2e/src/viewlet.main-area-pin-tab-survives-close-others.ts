@@ -32,4 +32,10 @@ export const test: Test = async ({ ContextMenu, expect, FileSystem, Locator, Mai
   await expect(closedTab).toBeHidden()
   const allTabs = Locator('.MainTab')
   await expect(allTabs).toHaveCount(2)
+
+  // cleanup - unpin and close everything so later scenarios that reuse this page start clean
+  await Main.handleTabContextMenu(0, 0, 0)
+  await ContextMenu.selectItem('Unpin')
+  await Main.closeAllEditors()
+  await expect(allTabs).toHaveCount(0)
 }

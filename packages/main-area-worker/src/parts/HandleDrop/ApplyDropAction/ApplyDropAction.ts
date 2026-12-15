@@ -15,12 +15,21 @@ export const applyDropAction = async (
 ): Promise<void> => {
   switch (action.command) {
     case 'openFiles': {
+      let didSplit = false
       if (action.uris.length > 0 && splitDirection !== EditorSplitDirection.None) {
-        await context.updateState((state) => splitForDrop(state, splitDirection, targetGroupId))
+        await context.updateState((state) => {
+          const splitState = splitForDrop(state, splitDirection, targetGroupId)
+          didSplit = splitState !== state
+          if (!didSplit && targetGroupId !== undefined) {
+            // The layout cannot represent this split, so open the files in the group under the pointer instead.
+            return focusEditorGroup(state, targetGroupId)
+          }
+          return splitState
+        })
       } else if (targetGroupId !== undefined && action.uris.length > 0) {
         await context.updateState((state) => focusEditorGroup(state, targetGroupId))
       }
-      await openUrisWithContext(context, action.uris, splitDirection === EditorSplitDirection.None)
+      await openUrisWithContext(context, action.uris, !didSplit)
       break
     }
     case 'setPath':

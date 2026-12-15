@@ -692,21 +692,75 @@ test('splitEditorGroup should insert a leading group within a matching nested se
   expect(result.layout.groups[2].size).toBe(25)
 })
 
-test('splitEditorGroup should leave a nested layout unchanged when a root split is ambiguous', () => {
-  const groups = [createGroup(1), createGroup(2)]
+test('splitEditorGroup should split one group of a single nested segment across the segment', () => {
   const state: MainAreaState = {
     ...createDefaultState(),
     layout: {
       activeGroupId: 1,
       direction: LayoutDirection.Horizontal,
-      groups,
+      groups: [createGroup(1), createGroup(2)],
     },
   }
 
   const result = splitEditorGroup(state, 1, GroupDirection.Right)
 
-  expect(result.layout.groups).toBe(groups)
-  expect(result.layout.activeGroupId).not.toBe(1)
+  expect(result.layout.direction).toBe(LayoutDirection.Vertical)
+  expect(result.layout.groups.map((group) => group.id)).toEqual([1, result.layout.activeGroupId, 2])
+  expect(result.layout.groups.map((group) => group.direction)).toEqual([
+    LayoutDirection.Horizontal,
+    LayoutDirection.Horizontal,
+    LayoutDirection.Vertical,
+  ])
+  expect(result.layout.groups.map((group) => group.size)).toEqual([25, 25, 50])
+  expect(result.layout.groups[0].segmentId).toBe(1)
+  expect(result.layout.groups[1].segmentId).toBe(1)
+  expect(result.layout.groups[2].segmentId).toBeUndefined()
+  expect(result.layout.groups[1].isFocused).toBe(true)
+  expect(result.layout.groups[1].tabs).toHaveLength(0)
+})
+
+test('splitEditorGroup should split a root group along the root direction next to a nested segment', () => {
+  const state: MainAreaState = {
+    ...createDefaultState(),
+    layout: {
+      activeGroupId: 1,
+      direction: LayoutDirection.Horizontal,
+      groups: [
+        { ...createGroup(1), direction: LayoutDirection.Horizontal, segmentId: undefined },
+        { ...createGroup(2), size: 25 },
+        { ...createGroup(3), size: 25 },
+      ],
+    },
+  }
+
+  const result = splitEditorGroup(state, 1, GroupDirection.Right)
+
+  expect(result.layout.direction).toBe(LayoutDirection.Horizontal)
+  expect(result.layout.groups.map((group) => group.id)).toEqual([1, result.layout.activeGroupId, 2, 3])
+  expect(result.layout.groups.map((group) => group.size)).toEqual([25, 25, 25, 25])
+  expect(result.layout.groups[1].direction).toBe(LayoutDirection.Horizontal)
+  expect(result.layout.groups[2]).toBe(state.layout.groups[1])
+  expect(result.layout.groups[3]).toBe(state.layout.groups[2])
+})
+
+test('splitEditorGroup should leave the layout unchanged when a nested split needs a third layout level', () => {
+  const state: MainAreaState = {
+    ...createDefaultState(),
+    layout: {
+      activeGroupId: 1,
+      direction: LayoutDirection.Horizontal,
+      groups: [
+        { ...createGroup(1), size: 25 },
+        { ...createGroup(2), size: 25 },
+        { ...createGroup(3), segmentId: 20, size: 25 },
+        { ...createGroup(4), segmentId: 20, size: 25 },
+      ],
+    },
+  }
+
+  const result = splitEditorGroup(state, 2, GroupDirection.Right)
+
+  expect(result).toBe(state)
 })
 
 test('splitEditorGroup should not mutate original state', () => {

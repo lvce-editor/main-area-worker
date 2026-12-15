@@ -1,7 +1,7 @@
 import type { EditorGroup } from '../EditorGroup/EditorGroup.ts'
 import type { MainAreaState } from '../MainAreaState/MainAreaState.ts'
 import type { SplitDirection } from '../MainAreaState/MainAreaState.ts'
-import { getGroupSegments } from '../GetGroupSegments/GetGroupSegments.ts'
+import { getGroupSegment, getGroupSegments } from '../GetGroupSegments/GetGroupSegments.ts'
 import * as GroupDirection from '../GroupDirection/GroupDirection.ts'
 import * as Id from '../Id/Id.ts'
 import * as LayoutDirection from '../LayoutDirection/LayoutDirection.ts'
@@ -175,17 +175,86 @@ const splitAtRootLevel = (
   return createNextState(state, newGroupId, rebalanceGroupSizes(reorderedGroups))
 }
 
+const splitRootGroupAlongRoot = (
+  state: MainAreaState,
+  groups: readonly EditorGroup[],
+  sourceGroup: EditorGroup,
+  groupId: number,
+  newGroupId: number,
+  direction: SplitDirection,
+  baseNewGroup: EditorGroup,
+): MainAreaState => {
+  const { direction: layoutDirection } = state.layout
+  const sourceIndex = groups.findIndex((group) => group.id === groupId)
+  const halfSize = Number((sourceGroup.size / 2).toFixed(6))
+  const { segmentId: _segmentId, ...sourceGroupWithoutSegment } = sourceGroup
+  const updatedSourceGroup: EditorGroup = {
+    ...sourceGroupWithoutSegment,
+    direction: layoutDirection,
+    isFocused: false,
+    size: halfSize,
+  }
+  const newGroup: EditorGroup = {
+    ...baseNewGroup,
+    direction: layoutDirection,
+    size: Number((sourceGroup.size - halfSize).toFixed(6)),
+  }
+  const replacementGroups = isTrailingSplit(direction) ? [updatedSourceGroup, newGroup] : [newGroup, updatedSourceGroup]
+  const reorderedGroups = [...groups.slice(0, sourceIndex), ...replacementGroups, ...groups.slice(sourceIndex + 1)]
+  return createNextState(state, newGroupId, reorderedGroups)
+}
+
+// When every group belongs to one nested segment (for example after the sibling of a nested column was closed),
+// the nested direction is effectively the root direction. Promote it so that a split across it can nest again.
+const promoteSingleNestedSegment = (state: MainAreaState): MainAreaState => {
+  const { layout } = state
+  const { direction: layoutDirection, groups } = layout
+  const segments = getGroupSegments(groups, layoutDirection)
+  if (segments.length !== 1) {
+    return state
+  }
+  const [segment] = segments
+  if (segment.direction === undefined) {
+    return state
+  }
+  const { direction: segmentDirection } = segment
+  return {
+    ...state,
+    layout: {
+      ...layout,
+      direction: segmentDirection,
+      groups: groups.map(({ segmentId: _segmentId, ...group }) => ({
+        ...group,
+        direction: segmentDirection,
+      })),
+    },
+  }
+}
+
 export const splitEditorGroup = (state: MainAreaState, groupId: number, direction: SplitDirection): MainAreaState => {
+  if (state.layout.groups.every((group) => group.id !== groupId)) {
+    return state
+  }
+  const splitLayoutDirection = getSplitLayoutDirection(direction)
+  const normalizedState = splitLayoutDirection === state.layout.direction ? promoteSingleNestedSegment(state) : state
+  return splitEditorGroupInLayout(normalizedState, state, groupId, direction, splitLayoutDirection)
+}
+
+const splitEditorGroupInLayout = (
+  state: MainAreaState,
+  originalState: MainAreaState,
+  groupId: number,
+  direction: SplitDirection,
+  splitLayoutDirection: LayoutDirection.LayoutDirection,
+): MainAreaState => {
   const { layout } = state
   const { direction: layoutDirection, groups } = layout
   const sourceGroup = groups.find((group) => group.id === groupId)
   if (!sourceGroup) {
-    return state
+    return originalState
   }
 
   const newGroupId = Id.create()
-
-  const splitLayoutDirection = getSplitLayoutDirection(direction)
 
   const baseNewGroup: EditorGroup = {
     activeTabId: -1,
@@ -215,5 +284,11 @@ export const splitEditorGroup = (state: MainAreaState, groupId: number, directio
     return splitAtRootLevel(state, groups, groupId, newGroupId, direction, baseNewGroup)
   }
 
-  return createNextState(state, newGroupId, groups)
+  const sourceSegment = getGroupSegment(segments, groupId)
+  if (splitLayoutDirection === layoutDirection && sourceSegment?.direction === undefined) {
+    return splitRootGroupAlongRoot(state, groups, sourceGroup, groupId, newGroupId, direction, baseNewGroup)
+  }
+
+  // Splitting a nested group across its segment would need a third layout level, which the layout model cannot represent.
+  return originalState
 }

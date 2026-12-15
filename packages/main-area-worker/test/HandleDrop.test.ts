@@ -2,9 +2,11 @@ import type { AsyncCommandContext } from '@lvce-editor/viewlet-registry'
 import { afterEach, expect, jest, test } from '@jest/globals'
 import { PlatformType } from '@lvce-editor/constants'
 import { DragAndDropWorker, RendererWorker } from '@lvce-editor/rpc-registry'
-import type { MainAreaState } from '../src/parts/MainAreaState/MainAreaState.ts'
+import type { EditorGroup, MainAreaState } from '../src/parts/MainAreaState/MainAreaState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import * as DirentType from '../src/parts/DirentType/DirentType.ts'
+import * as EditorSplitDirection from '../src/parts/EditorSplitDirection/EditorSplitDirection.ts'
+import { getEditorGroupBounds } from '../src/parts/GetEditorGroupBounds/GetEditorGroupBounds.ts'
 import { handleDragOver } from '../src/parts/HandleDragOver/HandleDragOver.ts'
 import { handleDrop } from '../src/parts/HandleDrop/HandleDrop.ts'
 
@@ -752,4 +754,229 @@ test('keeps the cancelled state when dropped data is unsupported', async () => {
     ...initialState,
     dragOverlay: undefined,
   })
+})
+
+const createStackedGroup = (
+  id: number,
+  name: string,
+  direction: 1 | 2,
+  segmentId: number | undefined,
+  size: number,
+  isDirty = false,
+): EditorGroup => {
+  const uri = `file:///workspace/${name}`
+  return {
+    activeTabId: id + 1,
+    direction,
+    id,
+    isEmpty: false,
+    isFocused: false,
+    ...(segmentId !== undefined && { segmentId }),
+    size,
+    tabs: [
+      {
+        editorInput: {
+          type: 'editor',
+          uri,
+        },
+        editorUid: -1,
+        icon: '',
+        id: id + 1,
+        isDirty,
+        isPreview: false,
+        title: name,
+        uri,
+      },
+    ],
+  }
+}
+
+// Three stacked groups that remain from a nested segment after its sibling column was closed:
+// the root layout is horizontal, but every group belongs to the same vertical segment.
+const createThreeRowsInsideColumnState = (): MainAreaState => {
+  return {
+    ...createDefaultState(),
+    height: 600,
+    layout: {
+      activeGroupId: 20,
+      direction: 1,
+      groups: [
+        createStackedGroup(10, 'top.txt', 2, 10, 33.333333, true),
+        { ...createStackedGroup(20, 'middle.txt', 2, 10, 33.333333), isFocused: true },
+        createStackedGroup(30, 'bottom.txt', 2, 10, 33.333334),
+      ],
+    },
+    width: 800,
+  }
+}
+
+const createThreeColumnsInsideRowState = (): MainAreaState => {
+  return {
+    ...createDefaultState(),
+    height: 600,
+    layout: {
+      activeGroupId: 20,
+      direction: 2,
+      groups: [
+        createStackedGroup(10, 'left.txt', 1, 10, 33.333333, true),
+        { ...createStackedGroup(20, 'middle.txt', 1, 10, 33.333333), isFocused: true },
+        createStackedGroup(30, 'right.txt', 1, 10, 33.333334),
+      ],
+    },
+    width: 900,
+  }
+}
+
+const createThreeRowsState = (): MainAreaState => {
+  return {
+    ...createDefaultState(),
+    height: 600,
+    layout: {
+      activeGroupId: 20,
+      direction: 2,
+      groups: [
+        createStackedGroup(10, 'top.txt', 2, undefined, 33.333333, true),
+        { ...createStackedGroup(20, 'middle.txt', 2, undefined, 33.333333), isFocused: true },
+        createStackedGroup(30, 'bottom.txt', 2, undefined, 33.333334),
+      ],
+    },
+    width: 800,
+  }
+}
+
+const getGroupUris = (state: MainAreaState): readonly (readonly (string | undefined)[])[] => {
+  return state.layout.groups.map((group) => group.tabs.map((tab) => tab.uri))
+}
+
+const getRenderedBounds = (
+  state: MainAreaState,
+): readonly {
+  readonly height: number
+  readonly uris: readonly (string | undefined)[]
+  readonly width: number
+  readonly x: number
+  readonly y: number
+}[] => {
+  return getEditorGroupBounds(state.layout, state.width, state.height).map(({ group, height, width, x, y }) => ({
+    height: Math.round(height),
+    uris: group.tabs.map((tab) => tab.uri),
+    width: Math.round(width),
+    x: Math.round(x),
+    y: Math.round(y),
+  }))
+}
+
+test.each([
+  ['a nested column', createThreeRowsInsideColumnState],
+  ['a vertical root', createThreeRowsState],
+])('splits only the middle row of three rows inside %s when dropping a file on its right edge', async (_name, createState) => {
+  using _dragRpc = registerDroppedUris(['file:///workspace/dropped.txt'])
+  using _mockRpc = RendererWorker.registerMockRpc({})
+  const initialState = createState()
+  const { context, getState } = createContext(handleDragOver(initialState, 790, 300))
+  expect(getState().dragOverlay?.targetGroupId).toBe(20)
+  expect(getState().dragOverlay?.splitDirection).toBe(EditorSplitDirection.Right)
+
+  await handleDrop(context, 1)
+
+  const state = getState()
+  expect(getGroupUris(state)).toEqual([
+    ['file:///workspace/top.txt'],
+    ['file:///workspace/middle.txt'],
+    ['file:///workspace/dropped.txt'],
+    ['file:///workspace/bottom.txt'],
+  ])
+  const [initialTopGroup] = initialState.layout.groups
+  expect(state.layout.groups[0]).toMatchObject({
+    activeTabId: initialTopGroup.activeTabId,
+    id: initialTopGroup.id,
+    size: initialTopGroup.size,
+    tabs: initialTopGroup.tabs,
+  })
+  expect(state.layout.groups[0].tabs[0].isDirty).toBe(true)
+  expect(state.layout.activeGroupId).toBe(state.layout.groups[2].id)
+  expect(getRenderedBounds(state)).toEqual([
+    { height: 200, uris: ['file:///workspace/top.txt'], width: 800, x: 0, y: 0 },
+    { height: 200, uris: ['file:///workspace/middle.txt'], width: 400, x: 0, y: 200 },
+    { height: 200, uris: ['file:///workspace/dropped.txt'], width: 400, x: 400, y: 200 },
+    { height: 200, uris: ['file:///workspace/bottom.txt'], width: 800, x: 0, y: 400 },
+  ])
+})
+
+test('splits only the middle row of three rows inside a nested column when dropping a file on its left edge', async () => {
+  using _dragRpc = registerDroppedUris(['file:///workspace/dropped.txt'])
+  using _mockRpc = RendererWorker.registerMockRpc({})
+  const { context, getState } = createContext(handleDragOver(createThreeRowsInsideColumnState(), 10, 300))
+  expect(getState().dragOverlay?.splitDirection).toBe(EditorSplitDirection.Left)
+
+  await handleDrop(context, 1)
+
+  expect(getRenderedBounds(getState())).toEqual([
+    { height: 200, uris: ['file:///workspace/top.txt'], width: 800, x: 0, y: 0 },
+    { height: 200, uris: ['file:///workspace/dropped.txt'], width: 400, x: 0, y: 200 },
+    { height: 200, uris: ['file:///workspace/middle.txt'], width: 400, x: 400, y: 200 },
+    { height: 200, uris: ['file:///workspace/bottom.txt'], width: 800, x: 0, y: 400 },
+  ])
+})
+
+test.each([
+  ['up', 450, 10, EditorSplitDirection.Up, ['file:///workspace/dropped.txt'], ['file:///workspace/middle.txt']],
+  ['down', 450, 590, EditorSplitDirection.Down, ['file:///workspace/middle.txt'], ['file:///workspace/dropped.txt']],
+])(
+  'splits only the middle column of three columns inside a nested row when dropping a file on its %s edge',
+  async (_name, eventX, eventY, expectedSplitDirection, firstUris, secondUris) => {
+    using _dragRpc = registerDroppedUris(['file:///workspace/dropped.txt'])
+    using _mockRpc = RendererWorker.registerMockRpc({})
+    const { context, getState } = createContext(handleDragOver(createThreeColumnsInsideRowState(), eventX, eventY))
+    expect(getState().dragOverlay?.targetGroupId).toBe(20)
+    expect(getState().dragOverlay?.splitDirection).toBe(expectedSplitDirection)
+
+    await handleDrop(context, 1)
+
+    expect(getRenderedBounds(getState())).toEqual([
+      { height: 600, uris: ['file:///workspace/left.txt'], width: 300, x: 0, y: 0 },
+      { height: 300, uris: firstUris, width: 300, x: 300, y: 0 },
+      { height: 300, uris: secondUris, width: 300, x: 300, y: 300 },
+      { height: 600, uris: ['file:///workspace/right.txt'], width: 300, x: 600, y: 0 },
+    ])
+  },
+)
+
+test('opens a dropped file in the target group when the requested split cannot be represented', async () => {
+  using _dragRpc = registerDroppedUris(['file:///workspace/dropped.txt'])
+  using _mockRpc = RendererWorker.registerMockRpc({})
+  const initialState: MainAreaState = {
+    ...createDefaultState(),
+    dragOverlay: {
+      height: 300,
+      splitDirection: EditorSplitDirection.Right,
+      targetGroupId: 20,
+      width: 200,
+      x: 200,
+      y: 300,
+    },
+    height: 600,
+    layout: {
+      activeGroupId: 10,
+      direction: 1,
+      groups: [
+        createStackedGroup(10, 'top-left.txt', 2, 1, 25),
+        createStackedGroup(20, 'bottom-left.txt', 2, 1, 25),
+        createStackedGroup(30, 'top-right.txt', 2, 2, 25),
+        createStackedGroup(40, 'bottom-right.txt', 2, 2, 25),
+      ],
+    },
+    width: 800,
+  }
+  const { context, getState } = createContext(initialState)
+
+  await handleDrop(context, 1)
+
+  expect(getGroupUris(getState())).toEqual([
+    ['file:///workspace/top-left.txt'],
+    ['file:///workspace/bottom-left.txt', 'file:///workspace/dropped.txt'],
+    ['file:///workspace/top-right.txt'],
+    ['file:///workspace/bottom-right.txt'],
+  ])
+  expect(getState().layout.activeGroupId).toBe(20)
 })

@@ -12,6 +12,7 @@ import { closeOtherTabs } from '../CloseOtherTabs/CloseOtherTabs.ts'
 import { closeSaved } from '../CloseSaved/CloseSaved.ts'
 import { closeTabsByUris } from '../CloseTabsByUris/CloseTabsByUris.ts'
 import { closeTabsRight } from '../CloseTabsRight/CloseTabsRight.ts'
+import { copyBreadcrumbsPath } from '../CopyBreadcrumbsPath/CopyBreadcrumbsPath.ts'
 import { copyIntoNewWindow } from '../CopyIntoNewWindow/CopyIntoNewWindow.ts'
 import { copyPath } from '../CopyPath/CopyPath.ts'
 import { copyRelativePath } from '../CopyRelativePath/CopyRelativePath.ts'
@@ -152,6 +153,7 @@ export const commandMap = {
   'Main.closeSaved': wrapSerialCommand(closeSaved),
   'Main.closeTabsByUris': wrapSerialCommand(closeTabsByUris),
   'Main.closeTabsRight': wrapSerialCommand(closeTabsRight),
+  'Main.copyBreadcrumbsPath': wrapSerialCommand(copyBreadcrumbsPath),
   'Main.copyPath': wrapSerialCommand(copyPath),
   'Main.copyRelativePath': wrapSerialCommand(copyRelativePath),
   'Main.focus': wrapSerialCommand(focus),
@@ -183,6 +185,7 @@ export const commandMap = {
   'MainArea.closeSaved': wrapSerialCommand(closeSaved),
   'MainArea.closeTabsByUris': wrapSerialCommand(closeTabsByUris),
   'MainArea.closeTabsRight': wrapSerialCommand(closeTabsRight),
+  'MainArea.copyBreadcrumbsPath': wrapSerialCommand(copyBreadcrumbsPath),
   'MainArea.copyIntoNewWindow': wrapSerialCommand(copyIntoNewWindow),
   'MainArea.copyPath': wrapSerialCommand(copyPath),
   'MainArea.copyRelativePath': wrapSerialCommand(copyRelativePath),

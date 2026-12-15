@@ -65,6 +65,13 @@ export const getMenuEntries = (state: MainAreaState, groupId?: number, tabId?: n
       id: 'copyRelativePath',
       label: ViewletMainStrings.copyRelativePath(),
     },
+    {
+      args: [path],
+      command: 'Main.copyBreadcrumbsPath',
+      flags: MenuItemFlags.None,
+      id: 'copyBreadcrumbsPath',
+      label: ViewletMainStrings.copyBreadcrumbsPath(),
+    },
     MenuEntrySeparator.menuEntrySeparator,
     {
       command: 'Main.reopenEditorWith',

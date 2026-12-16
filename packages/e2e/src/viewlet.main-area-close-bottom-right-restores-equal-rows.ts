@@ -20,7 +20,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
   await Main.openUri(topFile)
   await Main.splitDown()
   await Main.openUri(bottomFile)
-  await Main.splitRight()
+  await Command.execute('Main.newGroupRight')
 
   const { actual: height } = await Command.execute('TestFrameWork.checkConditionError', 'toHaveJSProperty', Locator('.Main'), { key: 'clientHeight' })
   const groups = Locator('.EditorGroup')

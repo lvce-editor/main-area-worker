@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-open-side-by-side'
 
-export const test: Test = async ({ expect, FileSystem, Locator, Main, SideBar, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, SideBar, Workspace }) => {
   // arrange
   await SideBar.hide()
   const tmpDir = await FileSystem.getTmpDir()
@@ -12,7 +12,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, SideBar, W
 
   // act
   await Main.openUri(`${tmpDir}/file-1.txt`)
-  await Main.splitRight()
+  await Command.execute('Main.newGroupRight')
   await Main.openUri(`${tmpDir}/file-2.txt`)
 
   // assert

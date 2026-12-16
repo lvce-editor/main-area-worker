@@ -2,9 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-split-right'
 
-export const skip = true
-
-export const test: Test = async ({ FileSystem, Main, QuickPick, Workspace }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Main, QuickPick, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(
@@ -21,5 +19,12 @@ content 2`,
   await QuickPick.selectItem('Main: Split Right')
 
   // assert
-  // TODO check that two editors are open now
+  const groups = Locator('.EditorGroup')
+  await expect(groups).toHaveCount(2)
+  await expect(groups.nth(0).locator('.MainTab[title$="file1.txt"]')).toHaveCount(1)
+  await expect(groups.nth(1).locator('.MainTabSelected[title$="file1.txt"]')).toHaveCount(1)
+  const editors = Locator('.Editor')
+  await expect(editors).toHaveCount(2)
+  await expect(editors.nth(0)).toHaveText('content 1content 2')
+  await expect(editors.nth(1)).toHaveText('content 1content 2')
 }

@@ -16,9 +16,9 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
   ])
 
   await Main.openUri(file1)
-  await Main.splitRight()
+  await Command.execute('Main.newGroupRight')
   await Main.openUri(file2)
-  await Main.splitRight()
+  await Command.execute('Main.newGroupRight')
   await Main.openUri(file3)
 
   await Main.selectTab(1, 0)

@@ -14,7 +14,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
   ])
   await Workspace.setUri(tmpDir)
   await Main.openUri(left)
-  await Main.splitRight()
+  await Command.execute('Main.newGroupRight')
   await Main.openUri(right)
 
   const groups = Locator('.EditorGroup')

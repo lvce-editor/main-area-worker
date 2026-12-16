@@ -12,7 +12,6 @@ export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Wo
   await Editor.type('x')
 
   await Main.splitRight()
-  await Main.openUri({ reuseExisting: false, uri })
 
   const editors = Locator('.Editor')
   await expect(editors).toHaveCount(2)

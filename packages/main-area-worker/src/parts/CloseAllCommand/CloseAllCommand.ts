@@ -3,7 +3,7 @@ import type { MainAreaState } from '../MainAreaState/MainAreaState.ts'
 import * as ApplicationRpc from '../ApplicationRpc/ApplicationRpc.ts'
 import { get, set } from '../MainAreaStates/MainAreaStates.ts'
 
-type CloseFunction = (state: MainAreaState) => Promise<MainAreaState>
+type CloseFunction = (state: MainAreaState) => MainAreaState | Promise<MainAreaState>
 
 export const closeAllCommand = async (close: CloseFunction, state: MainAreaState): Promise<MainAreaState> => {
   const editorUids = state.layout.groups.flatMap((group) => group.tabs.map((tab) => tab.editorUid)).filter((uid) => uid !== -1)

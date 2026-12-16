@@ -4,6 +4,8 @@ import type { MainAreaState } from '../src/parts/MainAreaState/MainAreaState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { newFile } from '../src/parts/NewFile/NewFile.ts'
 
+const untitledUriRegex = /^untitled:\/\/\/\d+$/
+
 test.each([1, -1])('newFile should create a new empty tab in the active or isFocused group (activeGroupId: %s)', async (activeGroupId) => {
   using mockRpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
@@ -47,7 +49,7 @@ test.each([1, -1])('newFile should create a new empty tab in the active or isFoc
   expect(result.layout.groups[0].tabs).toHaveLength(2)
   expect(result.layout.groups[0].tabs[1].title).toBe('Untitled')
   expect(result.layout.groups[0].tabs[1]).not.toHaveProperty('editorType')
-  expect(result.layout.groups[0].tabs[1].editorInput).toEqual({ type: 'editor', uri: 'untitled:///1' })
+  expect(result.layout.groups[0].tabs[1].editorInput).toEqual({ type: 'editor', uri: expect.stringMatching(untitledUriRegex) })
   expect(result.layout.groups[0].tabs[1].isDirty).toBe(false)
   expect(result.layout.groups[0].tabs[1].language).not.toBeUndefined()
   expect(result.layout.groups[0].activeTabId).toBe(result.layout.groups[0].tabs[1].id)
@@ -68,7 +70,7 @@ test('newFile should create a new group if no active group exists', async () => 
   expect(result.layout.groups[0].tabs).toHaveLength(1)
   expect(result.layout.groups[0].tabs[0].title).toBe('Untitled')
   expect(result.layout.groups[0].tabs[0]).not.toHaveProperty('editorType')
-  expect(result.layout.groups[0].tabs[0].editorInput).toEqual({ type: 'editor', uri: 'untitled:///1' })
+  expect(result.layout.groups[0].tabs[0].editorInput).toEqual({ type: 'editor', uri: expect.stringMatching(untitledUriRegex) })
   expect(result.layout.groups[0].activeTabId).toBe(result.layout.groups[0].tabs[0].id)
   expect(mockRpc.invocations.length).toBeGreaterThan(0)
 })
@@ -249,5 +251,23 @@ test('newFile should create a group when existing groups are inactive', async ()
   expect(result.layout.groups).toHaveLength(2)
   expect(result.layout.groups[0].tabs).toEqual([])
   expect(result.layout.groups[1].tabs[0].title).toBe('Untitled')
+  expect(mockRpc.invocations.length).toBeGreaterThan(0)
+})
+
+test('newFile gives every new file its own untitled uri', async () => {
+  using mockRpc = RendererWorker.registerMockRpc({
+    'Layout.createViewlet': async () => {},
+    'Viewlet.executeViewletCommand': async () => {},
+    'Viewlet.focusSelector': async () => {},
+  })
+
+  const first = await newFile(createDefaultState())
+  const second = await newFile(first)
+
+  const [firstTab, secondTab] = second.layout.groups[0].tabs
+  expect(firstTab.uri).toMatch(untitledUriRegex)
+  expect(secondTab.uri).toMatch(untitledUriRegex)
+  expect(secondTab.uri).not.toBe(firstTab.uri)
+  expect(secondTab.editorInput).toEqual({ type: 'editor', uri: secondTab.uri })
   expect(mockRpc.invocations.length).toBeGreaterThan(0)
 })

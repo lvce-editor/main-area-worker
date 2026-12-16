@@ -110,6 +110,16 @@ const loadContent = wrapSerialCommand(LoadContent.loadContent)
 
 const closeAllAndRenderTabs = wrapSerialCommand((state) => closeAllCommand(closeAll, state))
 const closeAllAndSaveAndRender = wrapSerialCommand((state) => closeAllCommand(closeAllAndSave, state))
+// Tabs removed by these commands must also dispose their editors. A leaked editor keeps its
+// document alive, and a later editor for the same uri would start with that stale text.
+const closeEditorGroupAndDispose = wrapSerialCommand((state, groupId: number) =>
+  closeAllCommand((current) => closeEditorGroup(current, groupId), state),
+)
+const closeOthersAndDispose = wrapSerialCommand((state, groupId?: number) => closeAllCommand((current) => closeOtherTabs(current, groupId), state))
+const closeSavedAndDispose = wrapSerialCommand((state) => closeAllCommand(closeSaved, state))
+const closeTabsRightAndDispose = wrapSerialCommand((state, groupId?: number, tabId?: number) =>
+  closeAllCommand((current) => closeTabsRight(current, groupId, tabId), state),
+)
 
 const moveEditor = (direction: SplitDirection) =>
   wrapSerialCommand((state, groupId?: number, tabId?: number) => moveEditorInDirectionAndResize(state, direction, groupId, tabId))
@@ -159,10 +169,10 @@ export const commandMap = {
   'Main.closeAllEditors': closeAllAndRenderTabs,
   'Main.closeAllEditorsAndSave': closeAllAndSaveAndRender,
   'Main.closeFocusedTab': wrapSerialCommand(closeFocusedTab),
-  'Main.closeOthers': wrapSerialCommand(closeOtherTabs),
-  'Main.closeSaved': wrapSerialCommand(closeSaved),
+  'Main.closeOthers': closeOthersAndDispose,
+  'Main.closeSaved': closeSavedAndDispose,
   'Main.closeTabsByUris': wrapSerialCommand(closeTabsByUris),
-  'Main.closeTabsRight': wrapSerialCommand(closeTabsRight),
+  'Main.closeTabsRight': closeTabsRightAndDispose,
   'Main.copyBreadcrumbsPath': wrapSerialCommand(copyBreadcrumbsPath),
   'Main.copyPath': wrapSerialCommand(copyPath),
   'Main.copyRelativePath': wrapSerialCommand(copyRelativePath),
@@ -191,12 +201,12 @@ export const commandMap = {
   'MainArea.closeAll': closeAllAndRenderTabs,
   'MainArea.closeAllEditors': closeAllAndRenderTabs,
   'MainArea.closeAllEditorsAndSave': closeAllAndSaveAndRender,
-  'MainArea.closeEditorGroup': wrapSerialCommand(closeEditorGroup),
+  'MainArea.closeEditorGroup': closeEditorGroupAndDispose,
   'MainArea.closeFocusedTab': wrapSerialCommand(closeFocusedTab),
-  'MainArea.closeOthers': wrapSerialCommand(closeOtherTabs),
-  'MainArea.closeSaved': wrapSerialCommand(closeSaved),
+  'MainArea.closeOthers': closeOthersAndDispose,
+  'MainArea.closeSaved': closeSavedAndDispose,
   'MainArea.closeTabsByUris': wrapSerialCommand(closeTabsByUris),
-  'MainArea.closeTabsRight': wrapSerialCommand(closeTabsRight),
+  'MainArea.closeTabsRight': closeTabsRightAndDispose,
   'MainArea.copyBreadcrumbsPath': wrapSerialCommand(copyBreadcrumbsPath),
   'MainArea.copyIntoNewWindow': wrapSerialCommand(copyIntoNewWindow),
   'MainArea.copyPath': wrapSerialCommand(copyPath),

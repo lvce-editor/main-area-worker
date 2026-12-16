@@ -12,10 +12,14 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main }) => {
 
   const locator1 = Locator('.EditorGroup')
   await expect(locator1).toHaveCount(2)
-  const locator2 = Locator('.MainTab')
+  const locator2 = locator1.nth(0).locator('.MainTab')
   await expect(locator2).toHaveCount(2)
-  const locator3 = Locator('.MainTab[title$="split-right-two-1.ts"]')
+  const locator3 = locator1.nth(0).locator('.MainTab[title$="split-right-two-1.ts"]')
   await expect(locator3).toBeVisible()
-  const locator4 = Locator('.MainTab[title$="split-right-two-2.ts"]')
+  const locator4 = locator1.nth(0).locator('.MainTab[title$="split-right-two-2.ts"]')
   await expect(locator4).toBeVisible()
+  const locator5 = locator1.nth(1).locator('.MainTab')
+  await expect(locator5).toHaveCount(1)
+  const locator6 = locator1.nth(1).locator('.MainTabSelected[title$="split-right-two-2.ts"]')
+  await expect(locator6).toBeVisible()
 }

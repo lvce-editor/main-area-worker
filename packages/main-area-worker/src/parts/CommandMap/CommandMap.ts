@@ -27,7 +27,7 @@ import { getComponentDom } from '../GetComponentDom/GetComponentDom.ts'
 import { getComponentState } from '../GetComponentState/GetComponentState.ts'
 import { getMenuIds } from '../GetMenuIds/GetMenuIds.ts'
 import * as HandleClick from '../HandleClick/HandleClick.ts'
-import { handleClickAction } from '../HandleClickAction/HandleClickAction.ts'
+import { handleClickActionWithContext } from '../HandleClickAction/HandleClickAction.ts'
 import { handleClickCloseTab } from '../HandleClickCloseTab/HandleClickCloseTab.ts'
 import { handleClickTab } from '../HandleClickTab/HandleClickTab.ts'
 import { handleClickTogglePreview } from '../HandleClickTogglePreview/HandleClickTogglePreview.ts'
@@ -101,6 +101,7 @@ import { splitEditorGroupAndResize } from '../SplitEditorGroupAndResize/SplitEdi
 import { splitEditorInDirection } from '../SplitEditorInDirection/SplitEditorInDirection.ts'
 import { splitLeft } from '../SplitLeft/SplitLeft.ts'
 import { splitRight } from '../SplitRight/SplitRight.ts'
+import { splitRightAndCopy } from '../SplitRightAndCopy/SplitRightAndCopy.ts'
 import { splitUp } from '../SplitUp/SplitUp.ts'
 import { handlePanelDrop, handleTerminalExit } from '../TerminalTransfer/TerminalTransfer.ts'
 import { withEditorGroupResize } from '../WithEditorGroupResize/WithEditorGroupResize.ts'
@@ -128,7 +129,9 @@ const splitEditor = (direction: SplitDirection) =>
 
 const splitDownAndResize = wrapSerialCommand((state, groupId?: number) => splitEditorGroupAndResize(state, splitDown, groupId))
 const splitLeftAndResize = wrapSerialCommand((state, groupId?: number) => splitEditorGroupAndResize(state, splitLeft, groupId))
-const splitRightAndResize = wrapSerialCommand((state, groupId?: number) => splitEditorGroupAndResize(state, splitRight, groupId))
+// Like VS Code's "New Editor Group to the Right": adds an empty group without copying the active tab.
+const newGroupRightAndResize = wrapSerialCommand((state, groupId?: number) => splitEditorGroupAndResize(state, splitRight, groupId))
+const splitRightAndCopyTab = wrapSerialAsyncCommand(splitRightAndCopy)
 const splitUpAndResize = wrapSerialCommand((state, groupId?: number) => splitEditorGroupAndResize(state, splitUp, groupId))
 
 const loadContentTracked = async (uid: number, ...args: readonly unknown[]): Promise<void> => {
@@ -195,7 +198,7 @@ export const commandMap = {
   'Main.save': wrapSerialCommand(Save.save),
   'Main.saveAll': wrapAsyncCommand(Save.saveAll),
   'Main.saveState': wrapGetter(saveState),
-  'Main.splitRight': splitRightAndResize,
+  'Main.splitRight': splitRightAndCopyTab,
   'Main.unpinTab': wrapSerialCommand((state: MainAreaState, groupId: number, tabId: number) => setTabPinned(state, groupId, tabId, false)),
   'MainArea.closeActiveEditor': wrapSerialCommand(closeActiveEditor),
   'MainArea.closeAll': closeAllAndRenderTabs,
@@ -228,7 +231,7 @@ export const commandMap = {
   'MainArea.getMenuEntries': wrapGetter(getMenuEntries),
   'MainArea.getMenuIds': getMenuIds,
   'MainArea.handleClick': wrapSerialAsyncCommand(HandleClick.handleClickWithContext),
-  'MainArea.handleClickAction': wrapSerialCommand(handleClickAction),
+  'MainArea.handleClickAction': wrapSerialAsyncCommand(handleClickActionWithContext),
   'MainArea.handleClickCloseTab': wrapSerialCommand(handleClickCloseTab),
   'MainArea.handleClickTab': wrapSerialCommand(handleClickTab),
   'MainArea.handleClickTogglePreview': wrapSerialCommand(handleClickTogglePreview),
@@ -281,6 +284,7 @@ export const commandMap = {
   'MainArea.moveEditorRight': moveEditor('right'),
   'MainArea.moveIntoNewWindow': wrapSerialCommand(moveIntoNewWindow),
   'MainArea.newFile': wrapSerialCommand(newFile),
+  'MainArea.newGroupRight': newGroupRightAndResize,
   'MainArea.newWindow': wrapSerialCommand(newWindow),
   'MainArea.openInput': wrapSerialAsyncCommand(openInputWithContext),
   'MainArea.openUri': wrapSerialAsyncCommand(openUriWithContext),
@@ -313,7 +317,7 @@ export const commandMap = {
   'MainArea.splitEditorRight': splitEditor('right'),
   'MainArea.splitEditorUp': splitEditor('up'),
   'MainArea.splitLeft': splitLeftAndResize,
-  'MainArea.splitRight': splitRightAndResize,
+  'MainArea.splitRight': splitRightAndCopyTab,
   'MainArea.splitUp': splitUpAndResize,
   'MainArea.terminate': terminate,
   'MainArea.unpinTab': wrapSerialCommand((state: MainAreaState, groupId: number, tabId: number) => setTabPinned(state, groupId, tabId, false)),

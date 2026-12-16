@@ -125,6 +125,7 @@ export const getMenuEntries = (state: MainAreaState, groupId?: number, tabId?: n
     },
     MenuEntrySeparator.menuEntrySeparator,
     {
+      args: [group.id, tab.id],
       command: 'Main.splitRight',
       flags: MenuItemFlags.None,
       id: 'splitRight',

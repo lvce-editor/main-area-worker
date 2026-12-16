@@ -11,10 +11,10 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace 
   await Main.openUri(file)
   await Main.splitRight()
 
-  const locator1 = Locator('.MainTab[title$="split-right-preserves.ts"]')
-  await expect(locator1).toBeVisible()
   const locator2 = Locator('.EditorGroup')
   await expect(locator2).toHaveCount(2)
+  const locator1 = locator2.nth(0).locator('.MainTab[title$="split-right-preserves.ts"]')
+  await expect(locator1).toBeVisible()
   const locator3 = Locator('.Main .SashVertical')
   await expect(locator3).toHaveCount(1)
 }

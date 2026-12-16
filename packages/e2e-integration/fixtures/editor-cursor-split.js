@@ -6,6 +6,9 @@ export const setup = async ({ Command, FileSystem, Main, Workspace }, direction)
   await Main.openUri(uri)
   if (direction) {
     await Command.execute(`Main.split${direction}`)
-    await Main.openUri({ uri, reuseExisting: false })
+    if (direction !== 'Right') {
+      // Split right already opens a copy of the active editor in the new group.
+      await Main.openUri({ uri, reuseExisting: false })
+    }
   }
 }

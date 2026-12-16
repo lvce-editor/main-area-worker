@@ -4,7 +4,7 @@ export const name = 'viewlet.main-area-split-right-100-times'
 
 const splitCount = 100
 
-export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await Workspace.setUri(tmpDir)
   const file1 = `${tmpDir}/file1.ts`
@@ -13,8 +13,9 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace 
 
   await Main.openUri(file1)
 
+  // Layout stress test: add empty groups. Split right would open a copy of the file in each of them.
   for (let i = 0; i < splitCount; i++) {
-    await Main.splitRight()
+    await Command.execute('Main.newGroupRight')
   }
 
   const editorGroups = Locator('.EditorGroup')

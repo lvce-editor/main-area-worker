@@ -10,7 +10,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, T
   const file = `${tmpDir}/flip-layout.txt`
   await FileSystem.writeFile(file, 'editor layout menu test')
   await Main.openUri(file)
-  await Main.splitRight()
+  await Command.execute('Main.newGroupRight')
   const second = `${tmpDir}/flip-layout-second.txt`
   await FileSystem.writeFile(second, 'second editor')
   await Main.openUri(second)

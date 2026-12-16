@@ -9,11 +9,9 @@ export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Wo
   await Workspace.setUri(tmpDir)
   await Main.openUri(uri)
   await Main.splitRight()
-  await Main.openUri({ reuseExisting: false, uri })
   await Main.splitDown()
   await Main.openUri({ reuseExisting: false, uri })
   await Main.splitRight()
-  await Main.openUri({ reuseExisting: false, uri })
   const editors = Locator('.Editor')
 
   await Editor.setCursor(0, 3)

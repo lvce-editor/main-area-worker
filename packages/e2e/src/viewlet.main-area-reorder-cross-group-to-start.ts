@@ -9,7 +9,7 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
   await FileSystem.setFiles(files.map((uri, index) => ({ content: String(index), uri })))
   await Main.closeAllEditors()
   await Main.openUris(files.slice(0, 2))
-  await Main.splitRight()
+  await Command.execute('Main.newGroupRight')
   await Main.openUris(files.slice(2))
   const dropId = await DragAndDrop.createDropSession([{ kind: 'string', type: 'text/uri-list', value: files[1] }])
   const leftTabs = Locator('.MainTab[data-group-index="0"]')

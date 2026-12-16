@@ -21,7 +21,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await Editor.setCursor(0, 0)
   await Editor.type('changed ')
   await expect(leftTab).toHaveClass('MainTabModified')
-  await Main.splitRight()
+  await Command.execute('Main.newGroupRight')
   await Main.openUri(rightUri)
 
   const editorGroups = Locator('.EditorGroup')

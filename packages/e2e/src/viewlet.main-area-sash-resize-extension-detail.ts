@@ -6,13 +6,13 @@ const waitForNextFrame = async (): Promise<void> => {
   await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
 }
 
-export const test: Test = async ({ Command, expect, ExtensionDetail, Locator, Main }) => {
+export const test: Test = async ({ Command, expect, ExtensionDetail, Locator }) => {
   // arrange
   await Command.execute('Layout.handleResize', 1400, 720)
   await ExtensionDetail.open('builtin.theme-atom-one-dark')
   const aside = Locator('.ExtensionDetail .Aside')
   await expect(aside).toBeVisible()
-  await Main.splitRight()
+  await Command.execute('Main.newGroupRight')
   await expect(aside).toBeVisible()
 
   const border = Locator('.Main .SashVertical .SashBorder')

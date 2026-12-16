@@ -1,8 +1,9 @@
+import type { AsyncCommandContext } from '@lvce-editor/viewlet-registry'
 import { expect, test } from '@jest/globals'
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 import type { MainAreaState } from '../src/parts/MainAreaState/MainAreaState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
-import { handleClickAction } from '../src/parts/HandleClickAction/HandleClickAction.ts'
+import { handleClickAction, handleClickActionWithContext } from '../src/parts/HandleClickAction/HandleClickAction.ts'
 
 test.each([
   { action: '', description: 'handleClickAction should return state unchanged when action is empty' },
@@ -238,42 +239,108 @@ test.each([
   expect(result).toBe(state)
 })
 
-test('handleClickAction should split editor group right when action is "split-right"', async () => {
-  const state: MainAreaState = {
-    ...createDefaultState(),
-    layout: {
-      activeGroupId: 1,
-      direction: 1,
-      groups: [
-        {
-          activeTabId: 1,
-          direction: 1,
-          id: 1,
-          isEmpty: false,
-          isFocused: true,
-          size: 100,
-          tabs: [
-            {
-              editorUid: -1,
-              icon: '',
-              id: 1,
-              isDirty: false,
-              isPreview: false,
-              title: 'File 1',
-            },
-          ],
-        },
-      ],
+const createSplitState = (): MainAreaState => ({
+  ...createDefaultState(),
+  layout: {
+    activeGroupId: 1,
+    direction: 1,
+    groups: [
+      {
+        activeTabId: 1,
+        direction: 1,
+        id: 1,
+        isEmpty: false,
+        isFocused: true,
+        size: 100,
+        tabs: [
+          {
+            editorUid: -1,
+            icon: '',
+            id: 1,
+            isDirty: false,
+            isPreview: false,
+            title: 'file1.ts',
+            uri: 'file:///test/file1.ts',
+          },
+        ],
+      },
+      {
+        activeTabId: -1,
+        direction: 1,
+        id: 2,
+        isEmpty: true,
+        isFocused: false,
+        size: 50,
+        tabs: [],
+      },
+    ],
+  },
+})
+
+const createContext = (initialState: MainAreaState): AsyncCommandContext<MainAreaState> => {
+  let state = initialState
+  return {
+    getState: () => state,
+    updateState: async (updater) => {
+      state = updater(state)
+      return state
     },
   }
+}
 
-  const result = await handleClickAction(state, 'split-right')
+test('handleClickActionWithContext should split right and copy the active tab when action is "split-right"', async () => {
+  using _mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.getFileSize': async () => 0,
+    'Layout.createViewlet': async () => {},
+    'Layout.getModuleId': async () => 'Editor',
+    'Layout.renderMainAreaPending': async () => {},
+    'Preferences.get': async () => undefined,
+    'Viewlet.getTitle': async () => '',
+    'Viewlet.runLoadContentLater': async () => {},
+  })
+  const context = createContext(createSplitState())
 
-  expect(result.layout.groups).toHaveLength(2)
-  expect(result.layout.groups[0].id).toBe(1)
-  expect(result.layout.groups[0].size).toBe(50)
-  expect(result.layout.groups[1].size).toBe(50)
-  expect(result.layout.activeGroupId).toBe(result.layout.groups[1].id)
+  await handleClickActionWithContext(context, 'split-right', '1')
+
+  const { activeGroupId, groups } = context.getState().layout
+  expect(groups).toHaveLength(3)
+  const newGroup = groups.find((group) => group.id !== 1 && group.id !== 2)
+  expect(newGroup).toBeDefined()
+  expect(groups.find((group) => group.id === 1)?.tabs).toHaveLength(1)
+  expect(newGroup?.tabs.map((tab) => tab.uri)).toEqual(['file:///test/file1.ts'])
+  expect(activeGroupId).toBe(newGroup?.id)
+})
+
+test('handleClickActionWithContext should split the clicked group when action is "split-right"', async () => {
+  using mockRpc = RendererWorker.registerMockRpc({})
+  const context = createContext(createSplitState())
+
+  await handleClickActionWithContext(context, 'split-right', '2')
+
+  const { activeGroupId, groups } = context.getState().layout
+  expect(groups).toHaveLength(3)
+  expect(groups.map((group) => group.id).slice(0, 2)).toEqual([1, 2])
+  expect(groups[2].tabs).toEqual([])
+  expect(activeGroupId).toBe(groups[2].id)
+  expect(mockRpc.invocations).not.toContainEqual(expect.arrayContaining(['Layout.createViewlet']))
+})
+
+test('handleClickActionWithContext should delegate other actions to handleClickAction', async () => {
+  const state = createSplitState()
+  const context = createContext(state)
+
+  await handleClickActionWithContext(context, 'close-group', '2')
+
+  expect(context.getState().layout.groups.map((group) => group.id)).toEqual([1])
+})
+
+test('handleClickActionWithContext should keep the state for unknown actions', async () => {
+  const state = createSplitState()
+  const context = createContext(state)
+
+  await handleClickActionWithContext(context, 'unknown-action')
+
+  expect(context.getState()).toBe(state)
 })
 
 test('handleClickAction should route retry-open to the active tab', async () => {

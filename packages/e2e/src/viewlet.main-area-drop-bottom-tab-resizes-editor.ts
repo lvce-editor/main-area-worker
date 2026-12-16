@@ -4,7 +4,6 @@ export const name = 'viewlet.main-area-drop-bottom-tab-resizes-editor'
 
 export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Locator, Main }) => {
   // arrange
-  await Command.execute('Layout.handleResize', 1200, 720)
   const tmpDir = await FileSystem.getTmpDir()
   const topFile = `${tmpDir}/drop-resize-top.txt`
   const bottomFile = `${tmpDir}/drop-resize-bottom.txt`

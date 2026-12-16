@@ -113,6 +113,8 @@ test('getMenuEntries includes correct path in args for reveal and find reference
   expect(getEntryById(result, 'reopenEditorWith')?.command).toBe('Main.reopenEditorWith')
   expect(getEntryById(result, 'moveIntoNewWindow')?.command).toBe('MainArea.moveIntoNewWindow')
   expect(getEntryById(result, 'copyIntoNewWindow')?.command).toBe('MainArea.copyIntoNewWindow')
+  expect(getEntryById(result, 'moveIntoNewWindow')?.args).toEqual([1, 0])
+  expect(getEntryById(result, 'copyIntoNewWindow')?.args).toEqual([1, 0])
   expect(getEntryById(result, 'findFileReferences')?.command).toBe('Layout.openSideBarViewlet')
   expect(getEntryById(result, 'findFileReferences')?.args).toEqual(['References', true, '/workspace/src/index.ts'])
 })

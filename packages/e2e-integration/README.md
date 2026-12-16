@@ -16,7 +16,7 @@ To prepare only scenarios whose filenames contain a given substring, pass it as 
 
 Preparation replaces the disposable application's scenarios and fixtures and overlays local build artifacts. See `config.json` for artifact and script destinations, and `.github/workflows/integration.yml` for static export, Electron, and settings requirements. Update the pinned application commit when its runtime needs updating.
 
-The PR workflow also runs `scripts/test-move-to-new-window.mjs` in real Electron on Linux, macOS, and Windows against its pinned application runtime. It covers typed process-explorer and heap-snapshot inputs, saved/dirty/untitled text, selection, content-only layout, destination failure, and window lifetime. Run it with a disposable application checkout:
+The PR workflow also runs `scripts/test-move-to-new-window.mjs` in real Electron on Linux, macOS, and Windows against its pinned application runtime. It covers typed process-explorer and heap-snapshot inputs, saved/dirty/untitled text, selection, Copy into New Window keeping the source tab and buffer, content-only layout, destination failure, and window lifetime. Run it with a disposable application checkout:
 
 ```sh
 npm run build

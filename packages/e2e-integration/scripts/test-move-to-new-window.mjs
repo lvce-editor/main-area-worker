@@ -60,16 +60,30 @@ const observe = (page) => {
   page.on('console', (message) => diagnostics.push(message.text()))
   page.on('pageerror', (error) => diagnostics.push(String(error)))
 }
+const getMainUid = async (page) => {
+  const states = await execute(page, 'Viewlet.getAllStates')
+  return Object.values(states).find(({ moduleId }) => moduleId === 'Main').uid
+}
 const move = async (source) => {
   const newWindow = app.waitForEvent('window', { timeout: 90_000 })
-  const states = await execute(source, 'Viewlet.getAllStates')
-  const main = Object.values(states).find(({ moduleId }) => moduleId === 'Main')
-  const moving = execute(source, 'Viewlet.executeViewletCommand', main.uid, 'moveIntoNewWindow')
+  const moving = execute(source, 'Viewlet.executeViewletCommand', await getMainUid(source), 'moveIntoNewWindow')
   moving.catch((error) => console.error('Move command failed:', error))
   const [, destination] = await Promise.all([moving, newWindow])
   observe(destination)
   await expect(destination.locator('.MainTab')).toHaveCount(1)
   await expect(source.locator('.MainTab')).toHaveCount(0)
+  await expect(destination.locator('.ActivityBar, .SideBar, .Panel, .StatusBar')).toHaveCount(0)
+  return destination
+}
+const copy = async (source) => {
+  const sourceTabCount = await source.locator('.MainTab').count()
+  const newWindow = app.waitForEvent('window', { timeout: 90_000 })
+  const copying = execute(source, 'Viewlet.executeViewletCommand', await getMainUid(source), 'copyIntoNewWindow')
+  copying.catch((error) => console.error('Copy command failed:', error))
+  const [, destination] = await Promise.all([copying, newWindow])
+  observe(destination)
+  await expect(destination.locator('.MainTab')).toHaveCount(1)
+  await expect(source.locator('.MainTab')).toHaveCount(sourceTabCount)
   await expect(destination.locator('.ActivityBar, .SideBar, .Panel, .StatusBar')).toHaveCount(0)
   return destination
 }
@@ -97,6 +111,15 @@ try {
   await expect(destination.locator('.ProcessExplorer tr')).not.toHaveCount(0)
   await capture(destination, 'process-explorer')
   await destination.close()
+  await execute(source, 'Main.openInput', { editorInput: { type: 'process-explorer' }, focus: true })
+  await expect(source.locator('.ProcessExplorer')).toBeVisible()
+  destination = await copy(source)
+  await expect(destination.locator('.ProcessExplorer')).toBeVisible()
+  await expect(source.locator('.ProcessExplorer')).toBeVisible()
+  await capture(destination, 'process-explorer-copy')
+  await destination.close()
+  await execute(source, 'Viewlet.executeViewletCommand', await getMainUid(source), 'closeAll')
+  await expect(source.locator('.MainTab')).toHaveCount(0)
   const snapshotUri = pathToFileURL(join(workspace, 'sample.heapsnapshot')).toString()
   await execute(source, 'Main.openUri', snapshotUri)
   await expect(source.locator('.HeapSnapshotTable')).toBeVisible({ timeout: 90_000 })
@@ -114,20 +137,28 @@ try {
   // must fail without removing the source's still-usable buffer.
   await execute(source, 'Main.openUri', uri)
   await rm(join(workspace, 'saved.txt'))
-  const states = await execute(source, 'Viewlet.getAllStates')
-  const main = Object.values(states).find(({ moduleId }) => moduleId === 'Main')
   const windowsBeforeFailure = app.windows().length
-  await assert.rejects(execute(source, 'Viewlet.executeViewletCommand', main.uid, 'moveIntoNewWindow'))
+  await assert.rejects(execute(source, 'Viewlet.executeViewletCommand', await getMainUid(source), 'moveIntoNewWindow'))
   await expect(source.locator('.MainTab')).toHaveCount(1)
   assert.equal((await execute(source, 'GetActiveEditor.getTextDocument')).text, 'saved text')
   await expect.poll(() => app.windows().length).toBe(windowsBeforeFailure)
   await writeFile(join(workspace, 'saved.txt'), 'saved text')
-  await execute(source, 'Viewlet.executeViewletCommand', main.uid, 'closeAll')
+  await execute(source, 'Viewlet.executeViewletCommand', await getMainUid(source), 'closeAll')
   await execute(source, 'Main.openUri', uri)
   const editorUid = await execute(source, 'GetActiveEditor.getActiveEditorId')
   await execute(source, 'Viewlet.executeViewletCommand', editorUid, 'setText', 'unsaved content')
   await execute(source, 'Viewlet.executeViewletCommand', editorUid, 'setSelections', [0, 1, 0, 5])
   await expect(source.locator('.MainTabModified')).toHaveCount(1)
+  // Copy keeps the source tab and its unsaved buffer; the detached copy gets the same text and selections.
+  const copied = await copy(source)
+  assert.equal((await execute(copied, 'GetActiveEditor.getTextDocument')).text, 'unsaved content')
+  assert.deepEqual(await execute(copied, 'GetActiveEditor.getSelections'), [0, 1, 0, 5])
+  await expect(copied.locator('.MainTabModified')).toHaveCount(1)
+  assert.equal((await execute(source, 'GetActiveEditor.getTextDocument')).text, 'unsaved content')
+  await expect(source.locator('.MainTabModified')).toHaveCount(1)
+  await execute(copied, 'Viewlet.executeViewletCommand', await execute(copied, 'GetActiveEditor.getActiveEditorId'), 'setText', 'edited copy')
+  assert.equal((await execute(source, 'GetActiveEditor.getTextDocument')).text, 'unsaved content')
+  await capture(copied, 'copy-unsaved-text')
   destination = await move(source)
   assert.equal((await execute(destination, 'GetActiveEditor.getTextDocument')).text, 'unsaved content')
   assert.deepEqual(await execute(destination, 'GetActiveEditor.getSelections'), [0, 1, 0, 5])
@@ -142,7 +173,7 @@ try {
   await capture(destination, 'parent-closed')
   // Discard test edits via the application's existing close confirmation.
   console.log(
-    'Electron tab move acceptance passed: saved/dirty/untitled text, process explorer, heap snapshot, initialization failure, layout, source removal and parent close',
+    'Electron tab move/copy acceptance passed: saved/dirty/untitled text, process explorer, heap snapshot, copy keeping the source, initialization failure, layout, source removal and parent close',
   )
 } catch (error) {
   console.error(diagnostics.join('\n'))

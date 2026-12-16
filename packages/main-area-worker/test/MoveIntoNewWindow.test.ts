@@ -95,3 +95,17 @@ test('ignores missing active group/tab', async () => {
   expect(await moveIntoNewWindow(missingTab)).toBe(missingTab)
   expect(mockRpc.invocations).toEqual([])
 })
+
+test('moves the right-clicked tab instead of the active tab', async () => {
+  using mockRpc = RendererWorker.registerMockRpc({ 'ElectronWindow.openNewWithEditorInput': async () => {} })
+  const state = createState()
+  const group = state.layout.groups[0]
+  const otherTab: Tab = { editorUid: -1, icon: '', id: 2, isDirty: true, isPreview: false, title: 'other.txt', uri: '/workspace/other.txt' }
+  const withSecondTab: MainAreaState = { ...state, layout: { ...state.layout, groups: [{ ...group, tabs: [...group.tabs, otherTab] }] } }
+  const result = await moveIntoNewWindow(withSecondTab, 1, 2)
+  expect(mockRpc.invocations.filter(([command]) => !command.startsWith('CacheStorage.'))).toEqual([
+    ['ElectronWindow.openNewWithEditorInput', { type: 'editor', uri: '/workspace/other.txt' }, -1, true],
+  ])
+  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toEqual([1])
+  expect(result.layout.groups[0].activeTabId).toBe(1)
+})

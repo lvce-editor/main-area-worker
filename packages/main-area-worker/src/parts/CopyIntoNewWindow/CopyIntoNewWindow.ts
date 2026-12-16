@@ -1,22 +1,15 @@
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 import type { MainAreaState } from '../MainAreaState/MainAreaState.ts'
-import { findGroupById } from '../FindGroupById/FindGroupById.ts'
+import { getNewWindowTarget } from '../GetNewWindowTarget/GetNewWindowTarget.ts'
 
-export const copyIntoNewWindow = async (state: MainAreaState): Promise<MainAreaState> => {
-  const { layout } = state
-  const { activeGroupId } = layout
-  const group = findGroupById(state, activeGroupId)
-  if (!group) {
+// Opens the tab, including unsaved text and selections, in a detached editor window
+// and keeps the source tab open.
+export const copyIntoNewWindow = async (state: MainAreaState, groupId?: number, tabId?: number): Promise<MainAreaState> => {
+  const target = getNewWindowTarget(state, groupId, tabId)
+  if (!target) {
     return state
   }
-  const { activeTabId } = group
-  if (activeTabId === -1) {
-    return state
-  }
-  const tab = group.tabs.find((tab) => tab.id === activeTabId)
-  if (!tab?.uri) {
-    return state
-  }
-  await RendererWorker.invoke('ElectronWindow.openNewWithUri', tab.uri)
+  const { editorInput, tab } = target
+  await RendererWorker.invoke('ElectronWindow.openNewWithEditorInput', editorInput, tab.editorUid, tab.isDirty, { copy: true })
   return state
 }

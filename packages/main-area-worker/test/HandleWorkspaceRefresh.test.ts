@@ -1,9 +1,11 @@
 import { expect, test } from '@jest/globals'
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 import type { EditorInput } from '../src/parts/EditorInput/EditorInput.ts'
-import type { MainAreaState, Tab } from '../src/parts/MainAreaState/MainAreaState.ts'
+import type { ClosedTabEntry, EditorGroup, MainAreaState, Tab } from '../src/parts/MainAreaState/MainAreaState.ts'
+import * as ClosedTabsStorage from '../src/parts/ClosedTabsStorage/ClosedTabsStorage.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { handleWorkspaceRefresh, handleWorkspaceRefreshWithContext } from '../src/parts/HandleWorkspaceRefresh/HandleWorkspaceRefresh.ts'
+import { mockCacheStorage } from '../test-support/MockCacheStorage.ts'
 
 const createTab = (id: number, editorInput: EditorInput, uri: string, editorUid = id): Tab => ({
   editorInput,
@@ -418,4 +420,48 @@ test('preserves a rename when an overlapping refresh finishes later', async () =
   await reload
 
   expect(currentState.layout.groups[0].tabs[0].uri).toBe('/workspace/renamed.txt')
+})
+
+test('removes deleted files from the closed tab history so they cannot be restored', async () => {
+  const uid = 4242
+  const deletedTab = createTab(1, { type: 'editor', uri: '/workspace/deleted.ts' }, '/workspace/deleted.ts', -1)
+  const existingTab = createTab(2, { type: 'editor', uri: '/workspace/existing.ts' }, '/workspace/existing.ts', -1)
+  const closedTab = createTab(3, { type: 'editor', uri: '/workspace/closed.ts' }, '/workspace/closed.ts', -1)
+  const group: EditorGroup = {
+    activeTabId: 2,
+    direction: 1,
+    id: 1,
+    isEmpty: false,
+    isFocused: true,
+    size: 100,
+    tabs: [deletedTab, existingTab],
+  }
+  const createEntry = (tab: Tab): ClosedTabEntry => ({ group: { ...group, tabs: [] }, groupIndex: 0, tab, tabIndex: 0 })
+  let storedEntries: readonly ClosedTabEntry[] = [createEntry(closedTab), createEntry(deletedTab)]
+  using _mockCache = mockCacheStorage({
+    getJson: () => (storedEntries.length === 0 ? undefined : storedEntries),
+    remove: () => {
+      storedEntries = []
+      return true
+    },
+    setJson: (_key: string, value: unknown) => {
+      storedEntries = value as readonly ClosedTabEntry[]
+    },
+  })
+  const state: MainAreaState = {
+    ...createDefaultState(),
+    layout: {
+      activeGroupId: 1,
+      direction: 1,
+      groups: [group],
+    },
+    uid,
+  }
+
+  const result = await handleWorkspaceRefresh(state, { deleted: ['/workspace/deleted.ts'] })
+
+  expect(result.layout.groups[0].tabs.map((tab) => tab.uri)).toEqual(['/workspace/existing.ts'])
+  const restored = await ClosedTabsStorage.takeLast(uid)
+  expect(restored?.tab.uri).toBe('/workspace/closed.ts')
+  await expect(ClosedTabsStorage.takeLast(uid)).resolves.toBeUndefined()
 })

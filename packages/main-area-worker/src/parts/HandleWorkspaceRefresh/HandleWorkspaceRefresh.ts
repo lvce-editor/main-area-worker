@@ -3,6 +3,7 @@ import { RendererWorker } from '@lvce-editor/rpc-registry'
 import type { EditorInput } from '../EditorInput/EditorInput.ts'
 import type { MainAreaState } from '../MainAreaState/MainAreaState.ts'
 import type { WorkspaceChanges, WorkspaceRefresh } from '../WorkspaceChanges/WorkspaceChanges.ts'
+import * as ClosedTabsStorage from '../ClosedTabsStorage/ClosedTabsStorage.ts'
 import { closeTabWithViewlet } from '../CloseTabWithViewlet/CloseTabWithViewlet.ts'
 import { handleUriChange } from '../HandleUriChange/HandleUriChange.ts'
 
@@ -74,6 +75,11 @@ export const handleWorkspaceRefresh = async (state: MainAreaState, refresh: Work
       }
     }
   }
+  // Closing the deleted tabs above records them as closed tabs. Remove them, and earlier
+  // entries for the deleted files, so that restoring a closed tab cannot reopen a missing file.
+  // Closed tab storage operations are serialized, so this runs after those additions and before
+  // any later restore, without delaying the file operation on cache storage.
+  void ClosedTabsStorage.removeUris(state.uid, deleted)
   await reloadChangedEditors(newState, changed, reloadAll)
   return newState
 }

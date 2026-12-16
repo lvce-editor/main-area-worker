@@ -102,6 +102,52 @@ export const clear = (uid: number): Promise<void> => {
   })
 }
 
+const isSameOrDescendantUri = (uri: string, deletedUri: string): boolean => {
+  return uri === deletedUri || uri.startsWith(`${deletedUri}/`) || uri.startsWith(`${deletedUri}\\`)
+}
+
+const getEntryUris = (entry: ClosedTabEntry): readonly string[] => {
+  const { editorInput, uri } = entry.tab
+  const uris: string[] = uri ? [uri] : []
+  if (editorInput && 'uri' in editorInput && editorInput.uri) {
+    uris.push(editorInput.uri)
+  }
+  if (editorInput?.type === 'diff-editor') {
+    uris.push(editorInput.uriLeft, editorInput.uriRight)
+  }
+  return uris
+}
+
+const referencesDeletedUri = (entry: ClosedTabEntry, deletedUris: readonly string[]): boolean => {
+  return getEntryUris(entry).some((uri) => deletedUris.some((deletedUri) => isSameOrDescendantUri(uri, deletedUri)))
+}
+
+// Removes history entries for deleted files, including files inside deleted folders,
+// so that restoring a closed tab never tries to reopen a file that no longer exists.
+export const removeUris = (uid: number, deletedUris: readonly string[]): Promise<void> => {
+  const uris = deletedUris.filter(Boolean)
+  if (uris.length === 0) {
+    return Promise.resolve()
+  }
+  return run(uid, async () => {
+    try {
+      const key = getKey(uid)
+      const entries = await getEntries(key)
+      const remaining = entries.filter((entry) => !referencesDeletedUri(entry, uris))
+      if (remaining.length === entries.length) {
+        return
+      }
+      if (remaining.length === 0) {
+        await removeEntries(key)
+        return
+      }
+      await setEntries(key, remaining)
+    } catch {
+      // Closed tab history is optional and must never break workspace changes.
+    }
+  })
+}
+
 export const takeLast = (uid: number): Promise<ClosedTabEntry | undefined> => {
   return run(uid, async () => {
     try {

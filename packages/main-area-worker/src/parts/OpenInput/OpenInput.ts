@@ -90,31 +90,38 @@ const shouldRetryExistingTab = (
   )
 }
 
-const applyReusedSelection = async (state: MainAreaState, tabId: number, args?: readonly unknown[]): Promise<void> => {
-  const destination = args?.[0]
-  if (!destination || typeof destination !== 'object') {
-    return
+// Search results send `selections` as [startRow, startColumn, endRow, endColumn]; older callers send the four named fields.
+const getDestinationSelections = (destination: Record<string, unknown>): Uint32Array | undefined => {
+  const { selections } = destination
+  if ((Array.isArray(selections) || selections instanceof Uint32Array) && selections.length >= 4) {
+    return new Uint32Array(selections.slice(0, 4))
   }
-  const { endColumnIndex, endRowIndex, startColumnIndex, startRowIndex } = destination as Record<string, unknown>
+  const { endColumnIndex, endRowIndex, startColumnIndex, startRowIndex } = destination
   if (
     typeof startRowIndex !== 'number' ||
     typeof startColumnIndex !== 'number' ||
     typeof endRowIndex !== 'number' ||
     typeof endColumnIndex !== 'number'
   ) {
+    return undefined
+  }
+  return new Uint32Array([startRowIndex, startColumnIndex, endRowIndex, endColumnIndex])
+}
+
+const applyReusedSelection = async (state: MainAreaState, tabId: number, args?: readonly unknown[]): Promise<void> => {
+  const destination = args?.[0]
+  if (!destination || typeof destination !== 'object') {
+    return
+  }
+  const selections = getDestinationSelections(destination as Record<string, unknown>)
+  if (!selections) {
     return
   }
   const tab = findTabById(state, tabId)?.tab
   if (!tab || tab.editorUid < 0 || tab.loadingState !== LoadingState.Loaded || tab.editorInput?.type !== 'editor') {
     return
   }
-  await ApplicationRpc.invoke(
-    state.applicationId,
-    'Viewlet.executeViewletCommand',
-    tab.editorUid,
-    'setSelections',
-    new Uint32Array([startRowIndex, startColumnIndex, endRowIndex, endColumnIndex]),
-  )
+  await ApplicationRpc.invoke(state.applicationId, 'Viewlet.executeViewletCommand', tab.editorUid, 'setSelections', selections)
 }
 
 const getViewletArgs = (options: OpenInputOptions): readonly unknown[] | undefined => {

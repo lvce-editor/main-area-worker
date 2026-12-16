@@ -5,6 +5,7 @@ export interface OpenUriOptions {
   readonly initialCursorPosition?: CursorPosition
   readonly preview?: boolean
   readonly reuseExisting?: boolean
+  readonly selections?: ArrayLike<number>
   readonly shouldFocus?: boolean
   readonly uri: string
 }

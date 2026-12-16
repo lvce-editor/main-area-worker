@@ -70,3 +70,65 @@ test('handleDragLeave should clear a tab drop indicator', () => {
     tabDropIndicator: undefined,
   })
 })
+
+test('handleDragLeave should keep the overlay when the pointer moves between child elements inside the main area', () => {
+  const state = {
+    ...createDefaultState(),
+    dragOverlay: {
+      height: 150,
+      width: 200,
+      x: 200,
+      y: 150,
+    },
+    height: 300,
+    width: 400,
+    x: 50,
+    y: 30,
+  }
+
+  expect(handleDragLeave(state, 250, 200)).toBe(state)
+})
+
+test('handleDragLeave should keep the tab drop indicator when the pointer moves between tabs', () => {
+  const state = {
+    ...createDefaultState(),
+    height: 300,
+    tabDropIndicator: { groupId: 1, index: 2 },
+    width: 400,
+    x: 50,
+    y: 30,
+  }
+
+  expect(handleDragLeave(state, 100, 40)).toBe(state)
+})
+
+test.each([
+  [49, 200],
+  [50, 200],
+  [450, 200],
+  [451, 200],
+  [250, 29],
+  [250, 30],
+  [250, 330],
+  [250, 331],
+  [0, 0],
+])('handleDragLeave should hide the overlay when the pointer leaves the main area at %d,%d', (eventX, eventY) => {
+  const state = {
+    ...createDefaultState(),
+    dragOverlay: {
+      height: 150,
+      width: 200,
+      x: 200,
+      y: 150,
+    },
+    height: 300,
+    width: 400,
+    x: 50,
+    y: 30,
+  }
+
+  expect(handleDragLeave(state, eventX, eventY)).toEqual({
+    ...state,
+    dragOverlay: undefined,
+  })
+})

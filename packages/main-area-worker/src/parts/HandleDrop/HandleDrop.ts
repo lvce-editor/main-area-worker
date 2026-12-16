@@ -21,7 +21,7 @@ export const handleDrop = async (context: AsyncCommandContext<MainAreaState>, dr
   const draggedTab = sourceGroup?.tabs[pointerDownTabIndex]
   const { splitDirection = EditorSplitDirection.None, targetGroupId } = initialState.dragOverlay ?? {}
   const { tabDropIndicator } = initialState
-  await context.updateState(handleDragLeave)
+  await context.updateState((state) => handleDragLeave(state))
   const { platform } = context.getState()
   const isElectron = platform === PlatformType.Electron
   const { strings, uris } = await DragAndDropWorker.getDroppedItemsByDropId(dropId, isElectron)

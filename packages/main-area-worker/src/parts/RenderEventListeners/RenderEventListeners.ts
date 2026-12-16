@@ -128,7 +128,7 @@ export const renderEventListeners = (): readonly DomEventListener[] => {
     },
     {
       name: DomEventListenersFunctions.HandleDragLeave,
-      params: ['handleDragLeave'],
+      params: ['handleDragLeave', EventExpression.ClientX, EventExpression.ClientY],
     },
     {
       name: DomEventListenersFunctions.HandleDrop,

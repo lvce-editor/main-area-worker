@@ -2,6 +2,7 @@ import type { EditorGroup } from '../EditorGroup/EditorGroup.ts'
 import type { MainAreaState, Tab } from '../MainAreaState/MainAreaState.ts'
 import * as Assert from '../Assert/Assert.ts'
 import { createEmptyGroup } from '../CreateEmptyGroup/CreateEmptyGroup.ts'
+import { createUntitledUri } from '../CreateUntitledUri/CreateUntitledUri.ts'
 import { createViewlet } from '../CreateViewlet/CreateViewlet.ts'
 import { findTabById } from '../FindTabById/FindTabById.ts'
 import { focus } from '../Focus/Focus.ts'
@@ -64,8 +65,9 @@ export const newFile = async (state: MainAreaState): Promise<MainAreaState> => {
   // Create a new empty tab
   const tabId = Id.create()
   const editorUid = Id.create()
+  const uri = createUntitledUri(newState)
   const newTab: Tab = {
-    editorInput: { type: 'editor', uri: 'untitled:///1' },
+    editorInput: { type: 'editor', uri },
     editorUid,
     errorMessage: '',
     icon: '',
@@ -75,7 +77,7 @@ export const newFile = async (state: MainAreaState): Promise<MainAreaState> => {
     language: 'plaintext',
     loadingState: LoadingState.Loading,
     title: 'Untitled',
-    uri: 'untitled:///1',
+    uri,
   }
 
   const stateWithNewTab = openTab(newState, targetGroupId, newTab)

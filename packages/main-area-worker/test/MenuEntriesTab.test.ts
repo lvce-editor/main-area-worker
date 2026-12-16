@@ -3,6 +3,7 @@ import { MenuItemFlags } from '@lvce-editor/constants'
 import type { MainAreaState } from '../src/parts/MainAreaState/MainAreaState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import * as MenuEntriesTab from '../src/parts/MenuEntriesTab/MenuEntriesTab.ts'
+import { SplitAndMoveMenuId } from '../src/parts/SplitAndMoveMenuId/SplitAndMoveMenuId.ts'
 
 const getEntryById = (
   entries: ReturnType<typeof MenuEntriesTab.getMenuEntries>,
@@ -295,6 +296,17 @@ test('getMenuEntries targets the tab that opened the context menu', () => {
   expect(getEntryById(result, 'tabCloseToTheRight')?.args).toEqual([1, 1])
   expect(getEntryById(result, 'copyPath')?.args).toEqual(['/target.txt'])
   expect(getEntryById(result, 'findFileReferences')?.args).toEqual(['References', true, '/target.txt'])
+})
+
+test('getMenuEntries opens the split and move submenu for the tab that opened the context menu', () => {
+  const result = MenuEntriesTab.getMenuEntries(createStateWithTabs([1, 2], 2), 1, 1)
+  expect(result.find((entry) => entry.label === 'Split & Move')).toEqual({
+    args: [{ groupId: 1, menuId: SplitAndMoveMenuId, tabId: 1 }],
+    command: '',
+    flags: MenuItemFlags.SubMenu,
+    id: SplitAndMoveMenuId,
+    label: 'Split & Move',
+  })
 })
 
 const createStateWithTabs = (tabIds: readonly number[], activeTabId: number): MainAreaState => {

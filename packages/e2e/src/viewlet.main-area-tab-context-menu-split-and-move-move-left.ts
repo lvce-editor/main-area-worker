@@ -13,8 +13,7 @@ export const test: Test = async ({ Command, ContextMenu, expect, FileSystem, Loc
   ])
   await Workspace.setUri(tmpDir)
   await Main.closeAllEditors()
-  await Main.openUri(first)
-  await Main.openUri(second)
+  await Main.openUris([first, second])
   const groups = Locator('.EditorGroup')
   await expect(groups).toHaveCount(1)
 

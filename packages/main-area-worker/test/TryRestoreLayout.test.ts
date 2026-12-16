@@ -205,3 +205,28 @@ test('only hotreload retains dirty flags while replacing stale worker editor IDs
   expect(TryRestoreLayout.tryRestoreLayout({ hotReload: true, layout })?.groups[0].tabs[0]).toMatchObject({ editorUid: -1, isDirty: true })
   expect(TryRestoreLayout.tryRestoreLayout({ layout })?.groups[0].tabs[0]).toMatchObject({ editorUid: -1, isDirty: false })
 })
+
+test('tryRestoreLayout keeps the pinned state of restored tabs', () => {
+  const result = TryRestoreLayout.tryRestoreLayout({
+    layout: {
+      activeGroupId: 1,
+      direction: 1,
+      groups: [
+        {
+          activeTabId: 1,
+          direction: 1,
+          id: 1,
+          isEmpty: false,
+          isFocused: true,
+          size: 100,
+          tabs: [
+            { editorUid: 1, icon: '', id: 1, isDirty: false, isPinned: true, isPreview: false, title: 'pinned.ts', uri: 'file:///pinned.ts' },
+            { editorUid: 2, icon: '', id: 2, isDirty: false, isPreview: false, title: 'plain.ts', uri: 'file:///plain.ts' },
+          ],
+        },
+      ],
+    },
+  })
+
+  expect(result?.groups[0].tabs.map((tab) => tab.isPinned)).toEqual([true, undefined])
+})

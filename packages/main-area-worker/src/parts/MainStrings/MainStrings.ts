@@ -31,6 +31,7 @@ import {
   RevealInExplorerView,
   KeepOpen,
   Pin,
+  Unpin,
   SplitAndMove,
   MoveAbove,
   MoveBelow,
@@ -165,6 +166,10 @@ export const keepOpen = (): string => {
 
 export const pin = (): string => {
   return I18nString.i18nString(Pin)
+}
+
+export const unpin = (): string => {
+  return I18nString.i18nString(Unpin)
 }
 
 export const splitAndMove = (): string => {

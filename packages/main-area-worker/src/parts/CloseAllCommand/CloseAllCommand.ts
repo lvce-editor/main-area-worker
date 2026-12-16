@@ -18,8 +18,11 @@ export const closeAllCommand = async (close: CloseFunction, state: MainAreaState
   } catch {
     // Older renderer workers render the final state when the command completes.
   }
+  // Pinned tabs can survive the close, so only dispose editors whose tabs were removed.
+  const remainingEditorUids = new Set(newState.layout.groups.flatMap((group) => group.tabs.map((tab) => tab.editorUid)))
+  const removedEditorUids = editorUids.filter((editorUid) => !remainingEditorUids.has(editorUid))
   await Promise.all(
-    editorUids.map(async (editorUid) => {
+    removedEditorUids.map(async (editorUid) => {
       try {
         await RendererWorker.disposeEditor(editorUid)
       } catch {

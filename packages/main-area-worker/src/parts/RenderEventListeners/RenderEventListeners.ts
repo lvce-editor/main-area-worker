@@ -22,6 +22,11 @@ export const renderEventListeners = (): readonly DomEventListener[] => {
       stopPropagation: true,
     },
     {
+      name: DomEventListenersFunctions.HandleClickUnpinTab,
+      params: ['handleClickUnpinTab', 'event.currentTarget.dataset.groupIndex', 'event.currentTarget.dataset.index'],
+      stopPropagation: true,
+    },
+    {
       name: DomEventListenersFunctions.HandleCloseButtonMouseDown,
       params: ['handleCloseButtonMouseDown'],
       stopPropagation: true,

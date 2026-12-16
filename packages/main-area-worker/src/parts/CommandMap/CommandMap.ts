@@ -1,6 +1,6 @@
 import { terminate } from '@lvce-editor/viewlet-registry'
 import type { Bounds } from '../GetEditorGroupBounds/GetEditorGroupBounds.ts'
-import type { MainAreaState } from '../MainAreaState/MainAreaState.ts'
+import type { MainAreaState, SplitDirection } from '../MainAreaState/MainAreaState.ts'
 import type { RenderCommand } from '../RenderCommand/RenderCommand.ts'
 import { closeActiveEditor } from '../CloseActiveEditor/CloseActiveEditor.ts'
 import { closeAll } from '../CloseAll/CloseAll.ts'
@@ -66,6 +66,7 @@ import { loadContentLater } from '../LoadContent/LoadContentLater.ts'
 import { loadContentShell } from '../LoadContent/LoadContentShell.ts'
 import { get, getCommandIds, set, wrapAsyncCommand, wrapGetter, wrapSerialAsyncCommand, wrapSerialCommand } from '../MainAreaStates/MainAreaStates.ts'
 import { getMenuEntries } from '../MenuEntries/MenuEntries.ts'
+import { moveEditorInDirectionAndResize } from '../MoveEditorInDirection/MoveEditorInDirection.ts'
 import { moveIntoNewWindow } from '../MoveIntoNewWindow/MoveIntoNewWindow.ts'
 import { newFile } from '../NewFile/NewFile.ts'
 import { newWindow } from '../NewWindow/NewWindow.ts'
@@ -97,6 +98,7 @@ import {
 import { setTabPinned } from '../SetTabPinned/SetTabPinned.ts'
 import { splitDown } from '../SplitDown/SplitDown.ts'
 import { splitEditorGroupAndResize } from '../SplitEditorGroupAndResize/SplitEditorGroupAndResize.ts'
+import { splitEditorInDirection } from '../SplitEditorInDirection/SplitEditorInDirection.ts'
 import { splitLeft } from '../SplitLeft/SplitLeft.ts'
 import { splitRight } from '../SplitRight/SplitRight.ts'
 import { splitUp } from '../SplitUp/SplitUp.ts'
@@ -108,6 +110,11 @@ const loadContent = wrapSerialCommand(LoadContent.loadContent)
 
 const closeAllAndRenderTabs = wrapSerialCommand((state) => closeAllCommand(closeAll, state))
 const closeAllAndSaveAndRender = wrapSerialCommand((state) => closeAllCommand(closeAllAndSave, state))
+
+const moveEditor = (direction: SplitDirection) =>
+  wrapSerialCommand((state, groupId?: number, tabId?: number) => moveEditorInDirectionAndResize(state, direction, groupId, tabId))
+const splitEditor = (direction: SplitDirection) =>
+  wrapSerialAsyncCommand((context, groupId?: number, tabId?: number) => splitEditorInDirection(context, direction, groupId, tabId))
 
 const splitDownAndResize = wrapSerialCommand((state, groupId?: number) => splitEditorGroupAndResize(state, splitDown, groupId))
 const splitLeftAndResize = wrapSerialCommand((state, groupId?: number) => splitEditorGroupAndResize(state, splitLeft, groupId))
@@ -258,6 +265,10 @@ export const commandMap = {
     const instance = get(uid)
     set(uid, instance.oldState, loadContentShell(instance.newState, savedState))
   },
+  'MainArea.moveEditorAbove': moveEditor('up'),
+  'MainArea.moveEditorBelow': moveEditor('down'),
+  'MainArea.moveEditorLeft': moveEditor('left'),
+  'MainArea.moveEditorRight': moveEditor('right'),
   'MainArea.moveIntoNewWindow': wrapSerialCommand(moveIntoNewWindow),
   'MainArea.newFile': wrapSerialCommand(newFile),
   'MainArea.newWindow': wrapSerialCommand(newWindow),
@@ -287,6 +298,10 @@ export const commandMap = {
   'MainArea.setEditorLayoutTwoRows': wrapSerialCommand(setEditorLayoutTwoRows),
   'MainArea.setEditorLayoutTwoRowsRight': wrapSerialCommand(setEditorLayoutTwoRowsRight),
   'MainArea.splitDown': splitDownAndResize,
+  'MainArea.splitEditorDown': splitEditor('down'),
+  'MainArea.splitEditorLeft': splitEditor('left'),
+  'MainArea.splitEditorRight': splitEditor('right'),
+  'MainArea.splitEditorUp': splitEditor('up'),
   'MainArea.splitLeft': splitLeftAndResize,
   'MainArea.splitRight': splitRightAndResize,
   'MainArea.splitUp': splitUpAndResize,

@@ -184,3 +184,108 @@ test('unavailable cache storage does not break editor commands', async () => {
   await expect(ClosedTabsStorage.clear(1)).resolves.toBeUndefined()
   await expect(ClosedTabsStorage.takeLast(1)).resolves.toBeUndefined()
 })
+
+const createEntryWithUri = (id: number, uri: string): ClosedTabEntry => {
+  const entry = createEntry(id)
+  const tab: Tab = {
+    ...entry.tab,
+    editorInput: { type: 'editor', uri },
+    uri,
+  }
+  return { ...entry, tab }
+}
+
+test('removeUris removes deleted files and files inside deleted folders', async () => {
+  let storedEntries: readonly ClosedTabEntry[] = [
+    createEntryWithUri(1, '/workspace/deleted.ts'),
+    createEntryWithUri(2, '/workspace/kept.ts'),
+    createEntryWithUri(3, '/workspace/folder/nested.ts'),
+    createEntryWithUri(4, '/workspace/folder-sibling.ts'),
+    createEntryWithUri(5, '/workspace/deleted.ts'),
+  ]
+  using _mockRpc = mockCacheStorage({
+    getJson: () => storedEntries,
+    setJson: (_key: string, value: unknown) => {
+      storedEntries = value as readonly ClosedTabEntry[]
+    },
+  })
+
+  await ClosedTabsStorage.removeUris(1, ['/workspace/deleted.ts', '/workspace/folder'])
+
+  expect(storedEntries.map((entry) => entry.tab.id)).toEqual([2, 4])
+})
+
+test('removeUris removes diff editor entries that reference a deleted file', async () => {
+  const diffEntry = createEntry(1)
+  const diffTab: Tab = {
+    ...diffEntry.tab,
+    editorInput: { type: 'diff-editor', uriLeft: '/workspace/left.ts', uriRight: '/workspace/right.ts' },
+    uri: 'diff://workspace/left.ts<->right.ts',
+  }
+  let storedEntries: readonly ClosedTabEntry[] = [{ ...diffEntry, tab: diffTab }, createEntryWithUri(2, '/workspace/kept.ts')]
+  using _mockRpc = mockCacheStorage({
+    getJson: () => storedEntries,
+    setJson: (_key: string, value: unknown) => {
+      storedEntries = value as readonly ClosedTabEntry[]
+    },
+  })
+
+  await ClosedTabsStorage.removeUris(1, ['/workspace/right.ts'])
+
+  expect(storedEntries.map((entry) => entry.tab.id)).toEqual([2])
+})
+
+test('removeUris clears the history when every entry was deleted', async () => {
+  using mockRpc = mockCacheStorage({
+    getJson: () => [createEntryWithUri(1, '/workspace/deleted.ts')],
+    remove: () => true,
+  })
+
+  await ClosedTabsStorage.removeUris(1, ['/workspace/deleted.ts'])
+
+  expect(mockRpc.invocations.map(([command]) => command)).toEqual(['Cache.getCacheStorageItem', 'Cache.removeCacheStorageItem'])
+})
+
+test('removeUris does not write when no entry references a deleted file', async () => {
+  using mockRpc = mockCacheStorage({
+    getJson: () => [createEntryWithUri(1, '/workspace/kept.ts')],
+  })
+
+  await ClosedTabsStorage.removeUris(1, ['/workspace/deleted.ts'])
+
+  expect(mockRpc.invocations.map(([command]) => command)).toEqual(['Cache.getCacheStorageItem'])
+})
+
+test('removeUris does nothing without deleted uris', async () => {
+  using mockRpc = mockCacheStorage({})
+
+  await ClosedTabsStorage.removeUris(1, [])
+
+  expect(mockRpc.invocations).toEqual([])
+})
+
+test('removeUris runs after pending additions and before a later restore', async () => {
+  let storedEntries: readonly ClosedTabEntry[] = []
+  using _mockRpc = mockCacheStorage({
+    getJson: () => (storedEntries.length === 0 ? undefined : storedEntries),
+    remove: () => {
+      storedEntries = []
+      return true
+    },
+    setJson: (_key: string, value: unknown) => {
+      storedEntries = value as readonly ClosedTabEntry[]
+    },
+  })
+
+  void ClosedTabsStorage.add(1, [createEntryWithUri(1, '/workspace/kept.ts')])
+  void ClosedTabsStorage.add(1, [createEntryWithUri(2, '/workspace/deleted.ts')])
+  void ClosedTabsStorage.removeUris(1, ['/workspace/deleted.ts'])
+  const restored = await ClosedTabsStorage.takeLast(1)
+
+  expect(restored?.tab.id).toBe(1)
+  await expect(ClosedTabsStorage.takeLast(1)).resolves.toBeUndefined()
+})
+
+test('removeUris ignores unavailable cache storage', async () => {
+  await expect(ClosedTabsStorage.removeUris(1, ['/workspace/deleted.ts'])).resolves.toBeUndefined()
+})

@@ -6,6 +6,7 @@ import * as EditorSplitDirection from '../EditorSplitDirection/EditorSplitDirect
 import { handleDragLeave } from '../HandleDragLeave/HandleDragLeave.ts'
 import { resetPointerDown } from '../ResetPointerDown/ResetPointerDown.ts'
 import { parseTerminalDrag, receiveTerminal } from '../TerminalTransfer/TerminalTransfer.ts'
+import { updateStateAndResizeEditors } from '../UpdateStateAndResizeEditors/UpdateStateAndResizeEditors.ts'
 import { applyDropAction } from './ApplyDropAction/ApplyDropAction.ts'
 import { applyTabDrop } from './ApplyTabDrop/ApplyTabDrop.ts'
 import { getDropAction } from './GetDropAction/GetDropAction.ts'
@@ -31,7 +32,7 @@ export const handleDrop = async (context: AsyncCommandContext<MainAreaState>, dr
       const source = initialState.layout.groups.find((group) => group.tabs.some((tab) => tab.terminal && tab.editorUid === terminal.terminalUid))
       const tab = source?.tabs.find((item) => item.terminal && item.editorUid === terminal.terminalUid)
       if (source && tab) {
-        await context.updateState((state) =>
+        await updateStateAndResizeEditors(context, (state) =>
           resetPointerDown(
             applyTabDrop(state, source.id, tab.id, splitDirection, tabDropIndicator?.groupId ?? targetGroupId, tabDropIndicator?.index),
           ),
@@ -45,7 +46,7 @@ export const handleDrop = async (context: AsyncCommandContext<MainAreaState>, dr
   if (draggedTab?.uri && uris.length === 1 && normalizeUri(uris[0]) === normalizeUri(draggedTab.uri)) {
     const tabTargetGroupId = tabDropIndicator?.groupId ?? targetGroupId
     const tabTargetIndex = tabDropIndicator?.index
-    await context.updateState((state) =>
+    await updateStateAndResizeEditors(context, (state) =>
       resetPointerDown(applyTabDrop(state, sourceGroup.id, draggedTab.id, splitDirection, tabTargetGroupId, tabTargetIndex)),
     )
     return

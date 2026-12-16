@@ -980,3 +980,77 @@ test('opens a dropped file in the target group when the requested split cannot b
   ])
   expect(getState().layout.activeGroupId).toBe(20)
 })
+
+const withEditorUid = (group: EditorGroup, editorUid: number): EditorGroup => {
+  return {
+    ...group,
+    tabs: group.tabs.map((tab) => ({ ...tab, editorUid })),
+  }
+}
+
+// One column on the left, two stacked groups on the right.
+const createLeftAndTwoRightRowsState = (): MainAreaState => {
+  return {
+    ...createDefaultState(),
+    height: 600,
+    layout: {
+      activeGroupId: 30,
+      direction: 1,
+      groups: [
+        withEditorUid(createStackedGroup(10, 'left.txt', 1, undefined, 50), 101),
+        withEditorUid(createStackedGroup(20, 'top-right.txt', 2, 5, 25), 201),
+        { ...withEditorUid(createStackedGroup(30, 'bottom-right.txt', 2, 5, 25), 301), isFocused: true },
+      ],
+    },
+    tabHeight: 35,
+    width: 800,
+  }
+}
+
+test('resizes the remaining editors when the bottom right tab is dropped into the top right group', async () => {
+  using _dragRpc = registerDroppedUris(['file:///workspace/bottom-right.txt'])
+  using mockRpc = RendererWorker.registerMockRpc({
+    'Viewlet.resize': async (uid: number) => [['Viewlet.commitPending', uid]],
+  })
+  const initialState: MainAreaState = {
+    ...createLeftAndTwoRightRowsState(),
+    pointerDownGroupIndex: 2,
+    pointerDownTabIndex: 0,
+    tabDropIndicator: { groupId: 20, index: 1 },
+  }
+  const { context, getState } = createContext(initialState)
+
+  await handleDrop(context, 1)
+
+  const state = getState()
+  expect(getGroupUris(state)).toEqual([['file:///workspace/left.txt'], ['file:///workspace/top-right.txt', 'file:///workspace/bottom-right.txt']])
+  expect(getRenderedBounds(state)[1]).toMatchObject({ height: 600, width: 400, x: 400, y: 0 })
+  expect(mockRpc.invocations).toEqual([
+    ['Viewlet.resize', 201, { height: 565, width: 400, x: 400, y: 35 }],
+    ['Viewlet.resize', 301, { height: 565, width: 400, x: 400, y: 35 }],
+  ])
+  expect(state.pendingEditorRenderCommands).toEqual([
+    ['Viewlet.commitPending', 201],
+    ['Viewlet.commitPending', 301],
+  ])
+})
+
+test('resizes the existing editor when a dropped file splits its group', async () => {
+  using _dragRpc = registerDroppedUris(['file:///workspace/dropped.txt'])
+  using mockRpc = RendererWorker.registerMockRpc({
+    'Viewlet.resize': async () => [],
+  })
+  const base = createStateWithOpenFile('file:///workspace/original.txt')
+  const initialState = {
+    ...base,
+    layout: {
+      ...base.layout,
+      groups: [withEditorUid(base.layout.groups[0], 7)],
+    },
+  }
+  const { context } = createContext(handleDragOver(initialState, 790, 300))
+
+  await handleDrop(context, 1)
+
+  expect(mockRpc.invocations).toContainEqual(['Viewlet.resize', 7, { height: 565, width: 400, x: 0, y: 35 }])
+})

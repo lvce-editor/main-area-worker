@@ -113,3 +113,16 @@ test('resizeChangedEditorGroups ignores editors whose resize failed', async () =
   ])
   expect(commands).toEqual([['Viewlet.commitPending', 20, 1]])
 })
+
+test('resizeChangedEditorGroups resizes an editor that moved into a group whose bounds did not change', async () => {
+  const oldState = createState([createGroup(1, 50, [10, 11]), createGroup(2, 50, [20])])
+  const newState = createState([createGroup(1, 50, [10]), createGroup(2, 50, [20, 11])])
+
+  using mockRpc = RendererWorker.registerMockRpc({
+    'Viewlet.resize': async () => [],
+  })
+
+  await resizeChangedEditorGroups(oldState, newState)
+
+  expect(mockRpc.invocations).toEqual([['Viewlet.resize', 11, { height: 560, width: 500, x: 500, y: 40 }]])
+})

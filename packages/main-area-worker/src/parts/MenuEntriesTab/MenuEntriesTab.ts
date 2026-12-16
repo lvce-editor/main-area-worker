@@ -139,12 +139,14 @@ export const getMenuEntries = (state: MainAreaState, groupId?: number, tabId?: n
       label: ViewletMainStrings.splitAndMove(),
     },
     {
+      args: [group.id, tab.id],
       command: 'MainArea.moveIntoNewWindow',
       flags: MenuItemFlags.None,
       id: 'moveIntoNewWindow',
       label: ViewletMainStrings.moveIntoNewWindow(),
     },
     {
+      args: [group.id, tab.id],
       command: 'MainArea.copyIntoNewWindow',
       flags: MenuItemFlags.None,
       id: 'copyIntoNewWindow',

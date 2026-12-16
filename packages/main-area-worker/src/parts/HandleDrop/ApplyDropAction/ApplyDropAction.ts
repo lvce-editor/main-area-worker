@@ -5,6 +5,7 @@ import * as ApplicationRpc from '../../ApplicationRpc/ApplicationRpc.ts'
 import * as EditorSplitDirection from '../../EditorSplitDirection/EditorSplitDirection.ts'
 import { focusEditorGroup } from '../../FocusEditorGroup/FocusEditorGroup.ts'
 import { openUrisWithContext } from '../../OpenUris/OpenUris.ts'
+import { updateStateAndResizeEditors } from '../../UpdateStateAndResizeEditors/UpdateStateAndResizeEditors.ts'
 import { splitForDrop } from '../SplitForDrop/SplitForDrop.ts'
 
 export const applyDropAction = async (
@@ -17,7 +18,8 @@ export const applyDropAction = async (
     case 'openFiles': {
       let didSplit = false
       if (action.uris.length > 0 && splitDirection !== EditorSplitDirection.None) {
-        await context.updateState((state) => {
+        // Splitting shrinks the target group, so its editors are resized as well.
+        await updateStateAndResizeEditors(context, (state) => {
           const splitState = splitForDrop(state, splitDirection, targetGroupId)
           didSplit = splitState !== state
           if (!didSplit && targetGroupId !== undefined) {

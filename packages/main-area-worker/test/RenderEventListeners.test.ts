@@ -132,7 +132,7 @@ test('renderEventListeners should register drag event listeners', () => {
   })
   expect(dragLeave).toEqual({
     name: DomEventListenerFunctions.HandleDragLeave,
-    params: ['handleDragLeave'],
+    params: ['handleDragLeave', EventExpression.ClientX, EventExpression.ClientY],
   })
   expect(drop).toEqual({
     name: DomEventListenerFunctions.HandleDrop,

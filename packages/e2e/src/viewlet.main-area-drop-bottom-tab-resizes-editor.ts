@@ -17,8 +17,9 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
   await Main.openUri(topFile)
   await Main.splitDown()
   await Main.openUri(bottomFile)
+  const upperRow = Locator('.EditorRow', { hasText: 'line 8' })
   const lowerRow = Locator('.EditorRow', { hasText: 'line 22' })
-  await expect(Locator('.EditorRow', { hasText: 'line 1' }).first()).toBeVisible()
+  await expect(upperRow).toBeVisible()
   await expect(lowerRow).toHaveCount(0)
   const dropId = await DragAndDrop.createDropSession([{ kind: 'string', type: 'text/uri-list', value: bottomFile }])
   const bottomTab = Locator('.MainTab[title$="drop-resize-bottom.txt"]')
@@ -32,7 +33,9 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
   await Command.execute('Main.handleDrop', dropId)
 
   // assert
-  await expect(Locator('.EditorGroup')).toHaveCount(1)
-  await expect(Locator('.MainTabSelected[title$="drop-resize-bottom.txt"]')).toBeVisible()
+  const groups = Locator('.EditorGroup')
+  const selectedBottomTab = Locator('.MainTabSelected[title$="drop-resize-bottom.txt"]')
+  await expect(groups).toHaveCount(1)
+  await expect(selectedBottomTab).toBeVisible()
   await expect(lowerRow).toBeVisible()
 }

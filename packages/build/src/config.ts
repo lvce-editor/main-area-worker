@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import { root } from './root.js'
 
-export const threshold = 751_500
+export const threshold = 751_700
 
 export const instantiations = 23_000
 

@@ -465,3 +465,152 @@ test('removes deleted files from the closed tab history so they cannot be restor
   expect(restored?.tab.uri).toBe('/workspace/closed.ts')
   await expect(ClosedTabsStorage.takeLast(uid)).resolves.toBeUndefined()
 })
+
+test('reloads source control diffs when their working tree file changed', async () => {
+  using mockRpc = RendererWorker.registerMockRpc({
+    'Viewlet.reload'() {},
+  })
+  const state: MainAreaState = {
+    ...createDefaultState(),
+    layout: {
+      activeGroupId: 1,
+      direction: 1,
+      groups: [
+        {
+          activeTabId: 1,
+          direction: 1,
+          id: 1,
+          isEmpty: false,
+          isFocused: true,
+          size: 100,
+          tabs: [
+            createTab(1, { type: 'editor', uri: 'inline-diff://data://before<->/workspace/a.txt' }, 'inline-diff://data://before<->/workspace/a.txt'),
+            createTab(2, { type: 'editor', uri: 'diff://data://before<->/workspace/b.txt' }, 'diff://data://before<->/workspace/b.txt'),
+            createTab(3, { type: 'editor', uri: 'diff://data://before<->/workspace/c.txt' }, 'diff://data://before<->/workspace/c.txt'),
+          ],
+        },
+      ],
+    },
+  }
+
+  await handleWorkspaceRefresh(state, {
+    changed: ['/workspace/a.txt', 'file:///workspace/b.txt'],
+  })
+
+  expect(mockRpc.invocations).toEqual([
+    ['Viewlet.reload', 1],
+    ['Viewlet.reload', 2],
+  ])
+})
+
+test('shows a normal editor when a source control diff has no changes left', async () => {
+  using mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.readFile': async (uri: string) => (uri === '/workspace/discarded.txt' ? 'before' : 'changed'),
+    'Layout.createViewlet': async () => {},
+    'Layout.getModuleId': async () => 'EditorText',
+    'Viewlet.dispose': async () => {},
+    'Viewlet.getTitle': async () => undefined,
+    'Viewlet.reload'() {},
+  })
+  let currentState: MainAreaState = {
+    ...createDefaultState(),
+    height: 600,
+    layout: {
+      activeGroupId: 1,
+      direction: 1,
+      groups: [
+        {
+          activeTabId: 1,
+          direction: 1,
+          id: 1,
+          isEmpty: false,
+          isFocused: true,
+          size: 100,
+          tabs: [
+            createTab(
+              1,
+              { type: 'editor', uri: 'inline-diff://data://before<->/workspace/discarded.txt' },
+              'inline-diff://data://before<->/workspace/discarded.txt',
+              41,
+            ),
+            createTab(
+              2,
+              { type: 'editor', uri: 'diff://data://before<->/workspace/changed.txt' },
+              'diff://data://before<->/workspace/changed.txt',
+              42,
+            ),
+          ],
+        },
+      ],
+    },
+    width: 800,
+  }
+  const context = {
+    getState() {
+      return currentState
+    },
+    async updateState(updater: (state: MainAreaState) => MainAreaState) {
+      currentState = updater(currentState)
+      return currentState
+    },
+  }
+
+  await handleWorkspaceRefreshWithContext(context, {
+    changed: ['/workspace/discarded.txt', '/workspace/changed.txt'],
+  })
+
+  const [discardedTab, changedTab] = currentState.layout.groups[0].tabs
+  expect(discardedTab).toMatchObject({
+    editorInput: { type: 'editor', uri: '/workspace/discarded.txt' },
+    title: 'discarded.txt',
+    uri: '/workspace/discarded.txt',
+  })
+  expect(discardedTab.editorUid).not.toBe(41)
+  expect(changedTab.editorInput).toEqual({ type: 'editor', uri: 'diff://data://before<->/workspace/changed.txt' })
+  expect(mockRpc.invocations).toEqual([
+    ['FileSystem.readFile', '/workspace/discarded.txt'],
+    ['FileSystem.readFile', '/workspace/changed.txt'],
+    ['Viewlet.reload', 42],
+    ['Layout.getModuleId', '/workspace/discarded.txt'],
+    ['Layout.createViewlet', 'EditorText', discardedTab.editorUid, 1, { height: 565, width: 800, x: 0, y: 35 }, '/workspace/discarded.txt'],
+    ['Viewlet.getTitle', discardedTab.editorUid],
+    ['Viewlet.dispose', 41],
+  ])
+})
+
+test('matches encoded file uris of changed files with plain diff paths', async () => {
+  using mockRpc = RendererWorker.registerMockRpc({
+    'Viewlet.reload'() {},
+  })
+  const state: MainAreaState = {
+    ...createDefaultState(),
+    layout: {
+      activeGroupId: 1,
+      direction: 1,
+      groups: [
+        {
+          activeTabId: 1,
+          direction: 1,
+          id: 1,
+          isEmpty: false,
+          isFocused: true,
+          size: 100,
+          tabs: [
+            createTab(1, { type: 'editor', uri: 'diff://data://before<->/workspace/my file.txt' }, 'diff://data://before<->/workspace/my file.txt'),
+            createTab(
+              2,
+              { type: 'editor', uri: 'diff://data://before<->file:///workspace/other.txt' },
+              'diff://data://before<->file:///workspace/other.txt',
+            ),
+          ],
+        },
+      ],
+    },
+  }
+
+  await handleWorkspaceRefresh(state, {
+    changed: ['file:///workspace/my%20file.txt', 'file:///workspace/%E0%A4%A'],
+  })
+
+  expect(mockRpc.invocations).toEqual([['Viewlet.reload', 1]])
+})

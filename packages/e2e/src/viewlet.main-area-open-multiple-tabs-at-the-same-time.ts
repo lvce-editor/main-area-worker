@@ -4,7 +4,6 @@ export const name = 'viewlet.main-area-open-multiple-tabs-at-the-same-time'
 
 export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setUri(tmpDir)
   const file1 = `${tmpDir}/file1.txt`
   const file2 = `${tmpDir}/file2.txt`
   const file3 = `${tmpDir}/file3.txt`
@@ -13,6 +12,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace 
     { content: 'content2', uri: file2 },
     { content: 'content3', uri: file3 },
   ])
+  await Workspace.setUri(tmpDir)
 
   await Promise.all([Main.openUri(file1), Main.openUri(file2), Main.openUri(file3)])
 

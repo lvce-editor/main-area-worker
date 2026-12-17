@@ -16,6 +16,7 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
   const tabs = Locator('.MainTab')
   const firstTab = tabs.nth(0)
   const secondTab = tabs.nth(1)
+  await expect(tabs).toHaveCount(2)
   const tabDropIndicator = Locator('.MainTab[style*="box-shadow"]')
 
   await Command.execute('TestFrameWork.performAction', secondTab, 'dispatchEvent', { init: { bubbles: true, button: 0 }, type: 'mousedown' })

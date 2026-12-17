@@ -4,7 +4,6 @@ export const name = 'viewlet.main-area-close-all-editors-at-the-same-time'
 
 export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setUri(tmpDir)
   const file1 = `${tmpDir}/close-all-1.txt`
   const file2 = `${tmpDir}/close-all-2.txt`
 
@@ -12,6 +11,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace 
     { content: 'file1', uri: file1 },
     { content: 'file2', uri: file2 },
   ])
+  await Workspace.setUri(tmpDir)
 
   await Main.openUri(file1)
   await Main.openUri(file2)

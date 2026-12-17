@@ -4,7 +4,6 @@ export const name = 'viewlet.main-area-restore-closed-tab-existing-uri'
 
 export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setUri(tmpDir)
   const file1 = `${tmpDir}/restore-existing-1.ts`
   const file2 = `${tmpDir}/restore-existing-2.ts`
 
@@ -12,6 +11,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
     { content: 'one', uri: file1 },
     { content: 'two', uri: file2 },
   ])
+  await Workspace.setUri(tmpDir)
 
   await Main.openUri(file1)
   await Main.openUri(file2)

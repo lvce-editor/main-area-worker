@@ -4,7 +4,6 @@ export const name = 'viewlet.main-area-split-right-copies-active-tab'
 
 export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setUri(tmpDir)
   const file1 = `${tmpDir}/split-right-copy-1.ts`
   const file2 = `${tmpDir}/split-right-copy-2.ts`
 
@@ -12,6 +11,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace 
     { content: 'one', uri: file1 },
     { content: 'two', uri: file2 },
   ])
+  await Workspace.setUri(tmpDir)
   await Main.openUri(file1)
   await Main.openUri(file2)
 

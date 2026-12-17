@@ -5,6 +5,7 @@ import type { RenderCommand } from '../RenderCommand/RenderCommand.ts'
 
 export const renderPendingViewletUpdate = (oldState: MainAreaState, newState: MainAreaState): RenderCommand | readonly [] => {
   const update = newState.pendingViewletUpdate
+  // eslint-disable-next-line virtual-dom/no-state-mutation -- Take-once update: it must be consumed so the focus/disposal is not repeated on the next render.
   newState.pendingViewletUpdate = undefined
   if (!update) {
     return []

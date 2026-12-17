@@ -4,7 +4,6 @@ export const name = 'viewlet.main-area-open-editor-split-vertical'
 
 export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setUri(tmpDir)
   const file1 = `${tmpDir}/file1.ts`
   const file2 = `${tmpDir}/file2.ts`
   const file3 = `${tmpDir}/file3.ts`
@@ -14,6 +13,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace 
     { content: 'content2', uri: file2 },
     { content: 'content3', uri: file3 },
   ])
+  await Workspace.setUri(tmpDir)
 
   await Main.openUri(file1)
 

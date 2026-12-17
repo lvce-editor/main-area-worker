@@ -7,11 +7,11 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
   const readme = `${tmpDir}/README.md`
   const openedInFocusedGroup = `${tmpDir}/opened-in-focused-group.ts`
 
-  await Workspace.setUri(tmpDir)
   await FileSystem.setFiles([
     { content: '# README', uri: readme },
     { content: 'export const value = true', uri: openedInFocusedGroup },
   ])
+  await Workspace.setUri(tmpDir)
 
   await Main.closeAllEditors()
   await Main.openUri(readme)

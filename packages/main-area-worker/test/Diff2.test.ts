@@ -1,9 +1,13 @@
-import { expect, test } from '@jest/globals'
+import { beforeEach, expect, test } from '@jest/globals'
 import type { MainAreaState } from '../src/parts/MainAreaState/MainAreaState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import * as Diff2 from '../src/parts/Diff2/Diff2.ts'
 import * as DiffType from '../src/parts/DiffType/DiffType.ts'
 import * as MainAreaStates from '../src/parts/MainAreaStates/MainAreaStates.ts'
+
+beforeEach(() => {
+  MainAreaStates.clear()
+})
 
 test('diff2 - should return empty array when states are equal', () => {
   const uid = 1

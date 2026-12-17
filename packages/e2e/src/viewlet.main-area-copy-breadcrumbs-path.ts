@@ -9,10 +9,10 @@ export const test: Test = async ({ ClipBoard, ContextMenu, expect, FileSystem, L
   // arrange
   await ClipBoard.enableMemoryClipBoard()
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setUri(tmpDir)
   const testFile = `${tmpDir}/test-copy-breadcrumbs-path.ts`
   const testContent = 'export const test = () => "hello"'
   await FileSystem.writeFile(testFile, testContent)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(testFile)
   const tab = Locator('.MainTab[title$="test-copy-breadcrumbs-path.ts"]')
   await expect(tab).toBeVisible()

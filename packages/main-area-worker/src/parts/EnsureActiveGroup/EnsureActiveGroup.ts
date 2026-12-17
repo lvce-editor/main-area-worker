@@ -13,14 +13,13 @@ export const ensureActiveGroup = (
   state: MainAreaState,
   uri: string,
   {
-    editorInput,
+    editorInput: resolvedEditorInput = { type: 'editor', uri },
     preview = false,
     title = PathDisplay.getLabel(uri),
   }: { readonly preview?: boolean; readonly title?: string; readonly editorInput?: EditorInput } = {},
 ): MainAreaState => {
-  const resolvedEditorInput: EditorInput = editorInput ?? { type: 'editor', uri }
   // Find the active group (by activeGroupId or isFocused flag)
-  const { homeDirUri, layout } = state
+  const { homeDirUri = '', layout } = state
   const { activeGroupId, groups } = layout
   const matchesActiveGroup = (group: Readonly<EditorGroup>): boolean => (activeGroupId === -1 ? group.isFocused : group.id === activeGroupId)
   const activeGroup = groups.find(matchesActiveGroup)
@@ -55,7 +54,7 @@ export const ensureActiveGroup = (
             loadingState: LoadingState.Loading,
             title,
             uri,
-            uriTitle: getUriTitle(uri, homeDirUri || ''),
+            uriTitle: getUriTitle(uri, homeDirUri),
           }
         })
         return {
@@ -89,7 +88,7 @@ export const ensureActiveGroup = (
       loadingState: LoadingState.Loading,
       title,
       uri: uri,
-      uriTitle: getUriTitle(uri, homeDirUri || ''),
+      uriTitle: getUriTitle(uri, homeDirUri),
     }
     newState = openTab(state, activeGroup.id, newTab)
   } else {

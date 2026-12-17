@@ -4,7 +4,6 @@ export const name = 'viewlet.main-area-restore-closed-tab-three-groups'
 
 export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setUri(tmpDir)
   const file1 = `${tmpDir}/restore-groups-1.ts`
   const file2 = `${tmpDir}/restore-groups-2.ts`
   const file3 = `${tmpDir}/restore-groups-3.ts`
@@ -14,6 +13,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
     { content: 'two', uri: file2 },
     { content: 'three', uri: file3 },
   ])
+  await Workspace.setUri(tmpDir)
 
   await Main.openUri(file1)
   await Command.execute('Main.newGroupRight')

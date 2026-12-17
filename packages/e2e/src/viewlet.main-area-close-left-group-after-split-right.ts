@@ -36,7 +36,6 @@ export const skip = 1
 
 export const test: Test = async ({ Command, FileSystem, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setUri(tmpDir)
   const fileLeft = `${tmpDir}/file-left.ts`
   const fileRight = `${tmpDir}/file-right.ts`
 
@@ -44,6 +43,7 @@ export const test: Test = async ({ Command, FileSystem, Main, Workspace }) => {
     { content: 'content-left', uri: fileLeft },
     { content: 'content-right', uri: fileRight },
   ])
+  await Workspace.setUri(tmpDir)
 
   await Main.openUri(fileLeft)
   await Main.splitRight()

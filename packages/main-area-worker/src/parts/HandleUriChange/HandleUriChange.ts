@@ -45,6 +45,7 @@ export const handleUriChange = async (state: MainAreaState, oldUri: string, newU
   })
   await Promise.all(editorUriUpdates)
   const stateWithUpdatedUri: MainAreaState = {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- Pure transform; handleUriChangeWithContext applies the result through context.updateState.
     ...state,
     layout: {
       ...layout,

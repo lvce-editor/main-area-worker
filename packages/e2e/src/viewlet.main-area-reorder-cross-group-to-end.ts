@@ -18,6 +18,7 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
   const leftTabTitles = names.slice(0, 3).map((_name, index) => Locator(`.MainTab[data-group-index="0"][data-index="${index}"] .TabTitle`))
   const rightTabTitles = names.slice(0, 1).map((_name, index) => Locator(`.MainTab[data-group-index="1"][data-index="${index}"] .TabTitle`))
 
+  await expect(rightTabs).toHaveCount(2)
   await Command.execute('TestFrameWork.performAction', rightTabs.nth(0), 'dispatchEvent', {
     init: { bubbles: true, button: 0 },
     type: 'mousedown',

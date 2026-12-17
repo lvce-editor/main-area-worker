@@ -4,7 +4,6 @@ export const name = 'viewlet.main-area-close-active-editor-twice-from-three-tabs
 
 export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setUri(tmpDir)
   const file1 = `${tmpDir}/close-twice-1.ts`
   const file2 = `${tmpDir}/close-twice-2.ts`
   const file3 = `${tmpDir}/close-twice-3.ts`
@@ -14,6 +13,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace 
     { content: 'two', uri: file2 },
     { content: 'three', uri: file3 },
   ])
+  await Workspace.setUri(tmpDir)
 
   await Main.openUri(file1)
   await Main.openUri(file2)

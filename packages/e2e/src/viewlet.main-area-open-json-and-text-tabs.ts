@@ -4,7 +4,6 @@ export const name = 'viewlet.main-area-open-json-and-text-tabs'
 
 export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setUri(tmpDir)
   const jsonFile = `${tmpDir}/data.json`
   const textFile = `${tmpDir}/notes.txt`
 
@@ -12,6 +11,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace 
     { content: '{"ok": true}', uri: jsonFile },
     { content: 'hello', uri: textFile },
   ])
+  await Workspace.setUri(tmpDir)
 
   await Main.openUri(jsonFile)
   await Main.openUri(textFile)

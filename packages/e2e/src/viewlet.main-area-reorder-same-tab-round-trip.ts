@@ -14,6 +14,7 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
   const tabBar = Locator('.MainTabs')
   const firstDropId = await DragAndDrop.createDropSession([{ kind: 'string', type: 'text/uri-list', value: files[0] }])
 
+  await expect(tabs).toHaveCount(files.length)
   await Command.execute('TestFrameWork.performAction', tabs.nth(0), 'dispatchEvent', { init: { bubbles: true, button: 0 }, type: 'mousedown' })
   await Command.execute('TestFrameWork.performAction', tabBar, 'dispatchEvent', {
     init: { bubbles: true, clientX: 10_000, clientY: 10 },
@@ -28,6 +29,7 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
   await expect(tabTitles[3]).toHaveText('round-trip-a.txt')
 
   const secondDropId = await DragAndDrop.createDropSession([{ kind: 'string', type: 'text/uri-list', value: files[0] }])
+  await expect(tabs).toHaveCount(files.length)
   await Command.execute('TestFrameWork.performAction', tabs.nth(3), 'dispatchEvent', { init: { bubbles: true, button: 0 }, type: 'mousedown' })
   await Main.handleClickAction('', '')
   await Command.execute('Main.handleDragOver', 0, 10, '0', '0', 0, 100, 0)

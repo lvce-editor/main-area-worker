@@ -4,10 +4,10 @@ export const name = 'viewlet.main-area-split-four-side-by-side'
 
 export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setUri(tmpDir)
   const file1 = `${tmpDir}/file1.ts`
 
   await FileSystem.writeFile(file1, 'content1')
+  await Workspace.setUri(tmpDir)
 
   await Main.openUri(file1)
   await Main.splitRight()

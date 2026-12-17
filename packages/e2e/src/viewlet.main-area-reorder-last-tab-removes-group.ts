@@ -24,7 +24,7 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
   await Main.handleClickAction('', '')
   await Command.execute('Main.handleDragOver', 0, 10, '1', '0', 0, 100, 0)
   await Main.handleClickAction('', '')
-  await Command.execute('Main.handleDrop', dropId)
+  await Main.handleDrop(dropId)
 
   const groups = Locator('.EditorGroup')
   await expect(groups).toHaveCount(1)

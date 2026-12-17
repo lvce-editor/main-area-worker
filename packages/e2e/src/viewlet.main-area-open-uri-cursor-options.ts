@@ -2,13 +2,13 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-open-uri-cursor-options'
 
-export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Panel }) => {
+export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Panel }) => {
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/position.txt`
   const editorInput = Locator('[name="editor"]')
   const tabs = Locator('.MainTab')
   await FileSystem.writeFile(uri, 'first line\nsecond line\nthird line')
-  await Command.execute('Main.openUri', {
+  await Main.openUri({
     initialCursorPosition: { columnIndex: 0, rowIndex: 1 },
     shouldFocus: true,
     uri,
@@ -20,7 +20,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   const otherUri = `${tmpDir}/other.txt`
   await FileSystem.writeFile(otherUri, 'other')
   await Main.openUri(otherUri)
-  await Command.execute('Main.openUri', {
+  await Main.openUri({
     initialCursorPosition: { columnIndex: 0, rowIndex: 2 },
     shouldFocus: true,
     uri,
@@ -31,7 +31,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await expect(tabs).toHaveCount(2)
 
   await Panel.openProblems()
-  await Command.execute('Main.openUri', {
+  await Main.openUri({
     initialCursorPosition: { columnIndex: 0, rowIndex: 0 },
     shouldFocus: false,
     uri,

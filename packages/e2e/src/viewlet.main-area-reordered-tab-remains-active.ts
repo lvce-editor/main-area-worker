@@ -21,7 +21,7 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
     type: 'dragover',
   })
   await Main.handleClickAction('', '')
-  await Command.execute('Main.handleDrop', dropId)
+  await Main.handleDrop(dropId)
 
   const movedTab = tabs.nth(1)
   const movedTabTitle = movedTab.locator('.TabTitle')

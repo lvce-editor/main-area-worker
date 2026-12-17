@@ -19,7 +19,7 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
     type: 'dragover',
   })
   await Main.handleClickAction('', '')
-  await Command.execute('Main.handleDrop', dropId)
+  await Main.handleDrop(dropId)
 
   await expect(tabTitles[0]).toHaveText('second-end-a.txt')
   await expect(tabTitles[1]).toHaveText('second-end-c.txt')

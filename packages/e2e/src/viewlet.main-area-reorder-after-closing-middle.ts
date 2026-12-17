@@ -19,7 +19,7 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
   await Main.handleClickAction('', '')
   await Command.execute('Main.handleDragOver', 0, 10, '0', '0', 0, 100, 0)
   await Main.handleClickAction('', '')
-  await Command.execute('Main.handleDrop', dropId)
+  await Main.handleDrop(dropId)
 
   await expect(tabs).toHaveCount(3)
   await expect(tabTitles[0]).toHaveText('after-close-d.txt')

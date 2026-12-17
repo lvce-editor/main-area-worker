@@ -24,7 +24,7 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
   await Main.handleClickAction('', '')
 
   await expect(firstTab).toHaveAttribute('style', 'box-shadow: white 2px 0px 0px inset;')
-  await Command.execute('Main.handleDrop', dropId)
+  await Main.handleDrop(dropId)
   const firstTabTitle = firstTab.locator('.TabTitle')
   await expect(firstTabTitle).toHaveText('b.txt')
   const secondTabTitle = secondTab.locator('.TabTitle')

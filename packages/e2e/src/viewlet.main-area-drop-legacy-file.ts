@@ -5,13 +5,13 @@ export const name = 'viewlet.main-area-drop-legacy-file'
 // The WebKit run skips this editor group and tab interaction.
 export const skip = ['webkit'] as const
 
-export const test: Test = async ({ Command, DragAndDrop, Editor, expect, Locator, Main }) => {
+export const test: Test = async ({ DragAndDrop, Editor, expect, Locator, Main }) => {
   const content = 'legacy file dropped from Firefox'
   const file = new File([content], 'firefox-legacy.txt', { type: 'text/plain' })
   const dropId = await DragAndDrop.createDropSession([{ file, kind: 'file', type: file.type }])
   await Main.closeAllEditors()
 
-  await Command.execute('Main.handleDrop', dropId)
+  await Main.handleDrop(dropId)
 
   const tab = Locator('.MainTab[title$="firefox-legacy.txt"]')
   await expect(tab).toBeVisible()

@@ -21,9 +21,9 @@ const updateTabUriTitle = (tab: Tab, homeDirUri: string): Tab => {
 }
 
 export const updateTabUriTitles = (state: MainAreaState): MainAreaState => {
-  const { homeDirUri: rawHomeDirUri, layout } = state
+  const { homeDirUri: rawHomeDirUri = '', layout } = state
   const { groups } = layout
-  const homeDirUri = rawHomeDirUri || ''
+  const homeDirUri = rawHomeDirUri
   return {
     ...state,
     layout: {

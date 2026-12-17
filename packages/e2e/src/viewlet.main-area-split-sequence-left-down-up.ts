@@ -2,9 +2,9 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-split-sequence-left-down-up'
 
-export const test: Test = async ({ Command, expect, Locator }) => {
+export const test: Test = async ({ Command, expect, Locator, Main }) => {
   await Command.execute('Main.splitLeft')
-  await Command.execute('Main.splitDown')
+  await Main.splitDown()
   await Command.execute('Main.splitUp')
 
   const editorGroups = Locator('.EditorGroup')

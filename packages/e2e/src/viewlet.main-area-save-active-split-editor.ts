@@ -75,7 +75,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await TitleBarMenuBar.toggleIndex(0)
   const saveMenuItem = Locator('#Menu-0 .MenuItem', { hasText: 'Save' })
   await expect(saveMenuItem).toBeVisible()
-  await Command.execute('TitleBar.handleMenuClick', 0, 7)
+  await TitleBarMenuBar.handleMenuClick(0, 7)
 
   await FileSystem.shouldHaveFile(leftUri, 'changed left')
   await FileSystem.shouldHaveFile(rightUri, 'changed right')

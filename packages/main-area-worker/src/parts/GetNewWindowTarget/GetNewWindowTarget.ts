@@ -11,8 +11,12 @@ export interface NewWindowTarget {
 
 // Resolves the tab that "Move/Copy into New Window" applies to: the right-clicked tab
 // when the context menu passes its ids, otherwise the active tab of the active group.
-export const getNewWindowTarget = (state: MainAreaState, groupId?: number, tabId?: number): NewWindowTarget | undefined => {
-  const group = findGroupById(state, groupId ?? state.layout.activeGroupId)
+export const getNewWindowTarget = (
+  state: MainAreaState,
+  groupId: number = state.layout.activeGroupId,
+  tabId?: number,
+): NewWindowTarget | undefined => {
+  const group = findGroupById(state, groupId)
   if (!group) {
     return undefined
   }

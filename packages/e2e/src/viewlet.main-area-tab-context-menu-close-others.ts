@@ -5,7 +5,7 @@ export const name = 'viewlet.main-area-tab-context-menu-close-others'
 // The scenario requires the integrated editor and workspace fixture.
 export const skip = true
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Main }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   const file1 = `${tmpDir}/file1.ts`
@@ -32,7 +32,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   await Main.handleTabContextMenu(0, 0, 0)
   const closeOthersMenuItem = Locator('.MenuItem', { hasText: 'Close Others' })
   await expect(closeOthersMenuItem).toBeVisible()
-  await Command.execute('Main.closeOthers')
+  await Main.closeOthers()
 
   // assert
   await expect(tab1).toBeHidden()

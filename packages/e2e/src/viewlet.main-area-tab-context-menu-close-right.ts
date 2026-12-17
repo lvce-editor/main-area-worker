@@ -4,7 +4,7 @@ export const name = 'viewlet.main-area-tab-context-menu-close-right'
 // The WebKit run skips this editor group and tab interaction.
 export const skip = ['webkit'] as const
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Main }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   const file1 = `${tmpDir}/file1.ts`
@@ -31,7 +31,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   await Main.handleTabContextMenu(0, 0, 0)
   const closeRightMenuItem = Locator('.MenuItem', { hasText: 'Close To The Right' })
   await expect(closeRightMenuItem).toBeVisible()
-  await Command.execute('Main.closeTabsRight')
+  await Main.closeTabsRight()
 
   // assert
   await expect(tab1).toBeVisible()

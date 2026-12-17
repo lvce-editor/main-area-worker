@@ -27,7 +27,7 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
     type: 'dragover',
   })
   await Main.handleClickAction('', '')
-  await Command.execute('Main.handleDrop', dropId)
+  await Main.handleDrop(dropId)
 
   await expect(leftTabs).toHaveCount(3)
   await expect(leftTabTitles[0]).toHaveText('cross-end-a.txt')

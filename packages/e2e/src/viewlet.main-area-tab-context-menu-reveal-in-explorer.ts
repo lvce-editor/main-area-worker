@@ -4,7 +4,7 @@ export const name = 'viewlet.main-area-tab-context-menu-reveal-in-explorer'
 
 export const skip = false
 
-export const test: Test = async ({ Command, ContextMenu, expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ ContextMenu, expect, FileSystem, Layout, Locator, Main, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   const folder = `${tmpDir}/nested/folder`
@@ -18,7 +18,7 @@ export const test: Test = async ({ Command, ContextMenu, expect, FileSystem, Loc
   await expect(tab).toBeVisible()
 
   // act - use the tab context menu while the sidebar is hidden
-  await Command.execute('Layout.hideSideBar')
+  await Layout.hideSideBar()
   await Main.handleTabContextMenu(0, 0, 0)
   const revealInExplorerMenuItem = Locator('.MenuItem', { hasText: 'Reveal in Explorer View' })
   await expect(revealInExplorerMenuItem).toBeVisible()

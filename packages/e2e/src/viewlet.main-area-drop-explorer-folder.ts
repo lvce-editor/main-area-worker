@@ -10,7 +10,7 @@ const assert = (condition: boolean, message: string): void => {
   }
 }
 
-export const test: Test = async ({ Command, DragAndDrop, FileSystem, Workspace }) => {
+export const test: Test = async ({ Command, DragAndDrop, FileSystem, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir({ scheme: 'file' })
   const folderPath = `${tmpDir}/explorer-folder`
   const expectedWorkspacePath = decodeURIComponent(new URL(folderPath).pathname).replace(windowsDrivePrefix, '')
@@ -19,7 +19,7 @@ export const test: Test = async ({ Command, DragAndDrop, FileSystem, Workspace }
   await Workspace.setUri(tmpDir)
   const dropId = await DragAndDrop.createDropSession([{ kind: 'string', type: 'text/uri-list', value: folderPath }])
 
-  await Command.execute('Main.handleDrop', dropId)
+  await Main.handleDrop(dropId)
 
   let workspacePath = await Command.execute('Workspace.getPath')
   for (let attempt = 0; workspacePath !== expectedWorkspacePath && attempt < 60; attempt++) {

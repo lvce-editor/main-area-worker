@@ -2,8 +2,8 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-split-sequence-down-left-up'
 
-export const test: Test = async ({ Command, expect, Locator }) => {
-  await Command.execute('Main.splitDown')
+export const test: Test = async ({ Command, expect, Locator, Main }) => {
+  await Main.splitDown()
   await Command.execute('Main.splitLeft')
   await Command.execute('Main.splitUp')
 

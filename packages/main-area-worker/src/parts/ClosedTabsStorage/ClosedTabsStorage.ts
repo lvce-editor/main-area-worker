@@ -25,7 +25,7 @@ const run = async <T>(uid: number, operation: () => Promise<T>): Promise<T> => {
     }
   })()
   pendingOperations.set(uid, { id, promise: current })
-  return await current
+  return current
 }
 
 const isClosedTabEntry = (value: unknown): value is ClosedTabEntry => {

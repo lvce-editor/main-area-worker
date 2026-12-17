@@ -17,7 +17,8 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
   await Main.handleClickAction('', '')
   await Command.execute('Main.handleDragOver', 0, 10, '0', '3', 300, 100, 0)
   await Main.handleClickAction('', '')
-  await Main.handleDrop(dropId)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Main.handleDrop', dropId)
 
   await expect(tabTitles[0]).toHaveText('before-last-b.txt')
   await expect(tabTitles[1]).toHaveText('before-last-c.txt')

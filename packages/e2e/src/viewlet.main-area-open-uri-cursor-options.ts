@@ -2,13 +2,14 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-open-uri-cursor-options'
 
-export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Panel }) => {
+export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Panel }) => {
   const tmpDir = await FileSystem.getTmpDir()
   const uri = `${tmpDir}/position.txt`
   const editorInput = Locator('[name="editor"]')
   const tabs = Locator('.MainTab')
   await FileSystem.writeFile(uri, 'first line\nsecond line\nthird line')
-  await Main.openUri({
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Main.openUri', {
     initialCursorPosition: { columnIndex: 0, rowIndex: 1 },
     shouldFocus: true,
     uri,
@@ -20,7 +21,8 @@ export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Pa
   const otherUri = `${tmpDir}/other.txt`
   await FileSystem.writeFile(otherUri, 'other')
   await Main.openUri(otherUri)
-  await Main.openUri({
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Main.openUri', {
     initialCursorPosition: { columnIndex: 0, rowIndex: 2 },
     shouldFocus: true,
     uri,
@@ -31,7 +33,8 @@ export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Pa
   await expect(tabs).toHaveCount(2)
 
   await Panel.openProblems()
-  await Main.openUri({
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Main.openUri', {
     initialCursorPosition: { columnIndex: 0, rowIndex: 0 },
     shouldFocus: false,
     uri,

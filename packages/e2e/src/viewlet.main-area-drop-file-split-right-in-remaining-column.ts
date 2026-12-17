@@ -19,7 +19,8 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
   await Main.openUri(top)
   const rightDropId = await DragAndDrop.createDropSession([{ kind: 'string', type: 'text/uri-list', value: right }])
   await Command.execute('Main.handleDragOver', 10_000, 300)
-  await Main.handleDrop(rightDropId)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Main.handleDrop', rightDropId)
   await Main.selectTab(0, 0)
   await Main.splitDown()
   await Main.openUri(bottom)
@@ -32,7 +33,8 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
 
   const droppedDropId = await DragAndDrop.createDropSession([{ kind: 'string', type: 'text/uri-list', value: dropped }])
   await Command.execute('Main.handleDragOver', 10_000, 0)
-  await Main.handleDrop(droppedDropId)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Main.handleDrop', droppedDropId)
 
   await expect(groups).toHaveCount(3)
   const topGroup = groups.nth(0)

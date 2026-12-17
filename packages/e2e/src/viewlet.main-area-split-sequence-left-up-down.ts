@@ -2,10 +2,11 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.main-area-split-sequence-left-up-down'
 
-export const test: Test = async ({ Command, expect, Locator, Main }) => {
+export const test: Test = async ({ Command, expect, Locator }) => {
   await Command.execute('Main.splitLeft')
   await Command.execute('Main.splitUp')
-  await Main.splitDown()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Main.splitDown')
 
   const editorGroups = Locator('.EditorGroup')
   const horizontalSashes = Locator('.Main .SashHorizontal')

@@ -24,7 +24,8 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
   await Main.handleClickAction('', '')
   await Command.execute('Main.handleDragOver', 0, 10, '1', '0', 0, 100, 0)
   await Main.handleClickAction('', '')
-  await Main.handleDrop(dropId)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Main.handleDrop', dropId)
 
   await expect(leftTabs).toHaveCount(1)
   await expect(leftTabTitles[0]).toHaveText('cross-start-a.txt')

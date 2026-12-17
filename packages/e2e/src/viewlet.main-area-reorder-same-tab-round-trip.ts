@@ -20,7 +20,8 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
     type: 'dragover',
   })
   await Main.handleClickAction('', '')
-  await Main.handleDrop(firstDropId)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Main.handleDrop', firstDropId)
   await expect(tabTitles[0]).toHaveText('round-trip-b.txt')
   await expect(tabTitles[1]).toHaveText('round-trip-c.txt')
   await expect(tabTitles[2]).toHaveText('round-trip-d.txt')
@@ -31,7 +32,8 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
   await Main.handleClickAction('', '')
   await Command.execute('Main.handleDragOver', 0, 10, '0', '0', 0, 100, 0)
   await Main.handleClickAction('', '')
-  await Main.handleDrop(secondDropId)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Main.handleDrop', secondDropId)
 
   await expect(tabTitles[0]).toHaveText('round-trip-a.txt')
   await expect(tabTitles[1]).toHaveText('round-trip-b.txt')

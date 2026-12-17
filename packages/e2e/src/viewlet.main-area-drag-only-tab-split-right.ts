@@ -14,7 +14,8 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
   const tab = Locator('.MainTab[title$="drag-only-tab-split-right.txt"]')
   await Command.execute('TestFrameWork.performAction', tab, 'dispatchEvent', { init: { bubbles: true, button: 0 }, type: 'mousedown' })
   await Command.execute('Main.handleDragOver', 10_000, 300)
-  await Main.handleDrop(dropId)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Main.handleDrop', dropId)
 
   const groups = Locator('.EditorGroup')
   const group = groups.nth(0)

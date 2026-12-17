@@ -10,13 +10,14 @@ const assert = (condition: boolean, message: string): void => {
   }
 }
 
-export const test: Test = async ({ Command, DragAndDrop, Main, Workspace }) => {
+export const test: Test = async ({ Command, DragAndDrop, Workspace }) => {
   const directoryHandle = { kind: 'directory', name: 'native-folder' } as FileSystemDirectoryHandle
 
   await Workspace.close()
   const dropId = await DragAndDrop.createDropSession([{ fileSystemHandle: directoryHandle, kind: 'file', type: '' }])
 
-  await Main.handleDrop(dropId)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Main.handleDrop', dropId)
 
   let workspacePath = await Command.execute('Workspace.getPath')
   for (let attempt = 0; !nativeFolderWorkspaceRegex.test(workspacePath) && attempt < 60; attempt++) {

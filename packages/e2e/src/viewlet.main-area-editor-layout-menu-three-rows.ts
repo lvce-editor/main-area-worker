@@ -4,7 +4,7 @@ export const name = 'viewlet.main-area-editor-layout-menu-three-rows'
 // The WebKit run skips this editor group and tab interaction.
 export const skip = ['webkit'] as const
 
-export const test: Test = async ({ expect, FileSystem, Locator, Main, TitleBarMenuBar }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, TitleBarMenuBar }) => {
   await Main.closeAllEditors()
   const tmpDir = await FileSystem.getTmpDir()
   const file = `${tmpDir}/three-rows.txt`
@@ -20,10 +20,12 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, TitleBarMe
   await TitleBarMenuBar.handleKeyArrowDown()
   const editorLayoutMenuItem = Locator('#Menu-0 .MenuItem', { hasText: 'Editor Layout' })
   await expect(editorLayoutMenuItem).toBeVisible()
-  await TitleBarMenuBar.handleMenuClick(0, 4)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('TitleBar.handleMenuClick', 0, 4)
   const menuItem = Locator('#Menu-1 .MenuItem', { hasText: 'Three Rows' })
   await expect(menuItem).toBeVisible()
-  await TitleBarMenuBar.handleMenuClick(1, 12)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('TitleBar.handleMenuClick', 1, 12)
 
   const groups = Locator('.EditorGroup')
   const firstGroup = groups.nth(0)

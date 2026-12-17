@@ -21,7 +21,8 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
     type: 'dragover',
   })
   await Main.handleClickAction('', '')
-  await Main.handleDrop(dropId)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Main.handleDrop', dropId)
 
   const movedTab = tabs.nth(1)
   const movedTabTitle = movedTab.locator('.TabTitle')

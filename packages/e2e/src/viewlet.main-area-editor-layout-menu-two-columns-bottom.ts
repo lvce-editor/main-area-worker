@@ -4,7 +4,7 @@ export const name = 'viewlet.main-area-editor-layout-menu-two-columns-bottom'
 // The WebKit run skips this editor group and tab interaction.
 export const skip = ['webkit'] as const
 
-export const test: Test = async ({ expect, FileSystem, Locator, Main, TitleBarMenuBar }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, TitleBarMenuBar }) => {
   await Main.closeAllEditors()
   const tmpDir = await FileSystem.getTmpDir()
   const file = `${tmpDir}/two-columns-bottom.txt`
@@ -20,10 +20,12 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, TitleBarMe
   await TitleBarMenuBar.handleKeyArrowDown()
   const editorLayoutMenuItem = Locator('#Menu-0 .MenuItem', { hasText: 'Editor Layout' })
   await expect(editorLayoutMenuItem).toBeVisible()
-  await TitleBarMenuBar.handleMenuClick(0, 4)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('TitleBar.handleMenuClick', 0, 4)
   const menuItem = Locator('#Menu-1 .MenuItem', { hasText: 'Two Columns Bottom' })
   await expect(menuItem).toBeVisible()
-  await TitleBarMenuBar.handleMenuClick(1, 15)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('TitleBar.handleMenuClick', 1, 15)
 
   const groups = Locator('.EditorGroup')
   const firstGroup = groups.nth(0)

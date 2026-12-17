@@ -5,9 +5,10 @@ export const name = 'viewlet.main-area-process-explorer-tab-switching'
 // The scenario requires the integrated editor and workspace fixture.
 export const skip = 1
 
-export const test: Test = async ({ Command, Developer, expect, FileSystem, Locator, Main }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
   // arrange
-  await Developer.openProcessExplorer()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  await Command.execute('Developer.openProcessExplorer')
 
   const tmpDir = await FileSystem.getTmpDir()
   const testFile = `${tmpDir}/process-explorer-tab-switching.txt`

@@ -79,7 +79,8 @@ try {
   }
   await execute('SaveState.handleVisibilityChange', 'hidden')
   await page.reload()
-  await expect(page.locator('.MainTab')).toHaveCount(3)
+  // Restored tabs are rendered only after the saved state is loaded; Windows runners can exceed the default 5s.
+  await expect(page.locator('.MainTab')).toHaveCount(3, { timeout: 30_000 })
   await verify(2)
   const restored = await getMainState()
   if (restored.layout.groups[0].tabs[0].editorUid !== -1) throw new Error('Expected inactive restored tab to be unloaded')
@@ -146,8 +147,10 @@ try {
     sample()
   })
   await execute('ComponentState.setState', baseline.uid, pending)
-  // Chromium can retain activeElement briefly after inert is set. Check actual
+  // The hold is only the worker's paint-hold timer, so wait for the inert attribute (the hold's rendered signal)
+  // before sending the probe key. Chromium can retain activeElement briefly after inert is set. Check actual
   // keyboard delivery instead of treating that transient focus report as input.
+  await expect(page.locator('.Main .EditorContainer')).toHaveAttribute('inert', '', { timeout: 5_000 })
   await page.keyboard.press('x')
   const input = await page.evaluate(() => {
     document.removeEventListener('keydown', globalThis.paintKeyProbe, true)

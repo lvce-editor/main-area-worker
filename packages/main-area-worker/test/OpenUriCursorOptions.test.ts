@@ -155,10 +155,31 @@ test.each([true, false])('applies a definition range to an existing tab, active=
   expect(result.layout.groups[0].tabs).toHaveLength(active ? 1 : 2)
 })
 
+test.each([true, false])('applies a selections array to an existing tab, active=%s', async (active) => {
+  using rpc = RendererWorker.registerMockRpc({
+    'Layout.createViewlet': async () => {},
+    'Layout.getModuleId': async () => 'editor.text',
+    'Viewlet.executeViewletCommand': async () => {},
+    'Viewlet.focusSelector': async () => {},
+  })
+  const uri = 'file:///workspace/search-match.txt'
+  let state = await openUri(createDefaultState(), { focus: false, uri })
+  const { editorUid } = state.layout.groups[0].tabs[0]
+  if (!active) {
+    state = await openUri(state, { focus: false, uri: 'file:///workspace/other.txt' })
+  }
+  // Search results send the match as [row, startColumn, row, endColumn] in `selections`.
+  // Clicking a second match in the same already-open file must move the selection to it.
+  const result = await openUri(state, { focus: false, selections: new Uint32Array([9, 311, 9, 313]), uri })
+  expect(rpc.invocations).toContainEqual(['Viewlet.executeViewletCommand', editorUid, 'setSelections', new Uint32Array([9, 311, 9, 313])])
+  expect(result.layout.groups[0].tabs).toHaveLength(active ? 1 : 2)
+})
+
 test.each([
   undefined,
   'unrelated context',
   {},
+  { selections: [1, 2] },
   { startRowIndex: 1 },
   { startColumnIndex: 2, startRowIndex: 1 },
   { endRowIndex: 1, startColumnIndex: 2, startRowIndex: 1 },

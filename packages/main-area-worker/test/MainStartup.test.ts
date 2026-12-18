@@ -393,3 +393,59 @@ test('disposal during readiness notification prevents rendering the disposed mai
   expect(get(91)).toBeUndefined()
   expect(rpc.invocations).toContainEqual(['Layout.getModuleId', 'file:///slow.txt'])
 })
+
+test('a focus command that finishes during deferred restoration still creates the editor of a non-active restored group', async () => {
+  const focusDone = Promise.withResolvers<void>()
+  const moduleId = Promise.withResolvers<string>()
+  using rpc = RendererWorker.registerMockRpc({
+    ...rpcCommands,
+    'Layout.createViewlet': async () => {},
+    'Layout.getModuleId': (uri: string) => (uri === 'file:///new.txt' ? 'EditorText' : moduleId.promise),
+    'Viewlet.focusSelector': () => focusDone.promise,
+  })
+  const state = { ...createDefaultState(), uid: 91 }
+  set(91, state, state)
+  const firstGroup = savedState.layout.groups[0]
+  commandMap['MainArea.loadContentShell'](91, {
+    layout: {
+      ...savedState.layout,
+      groups: [
+        { ...firstGroup, size: 50 },
+        {
+          ...firstGroup,
+          activeTabId: 202,
+          id: 201,
+          isFocused: false,
+          size: 50,
+          tabs: [{ ...firstGroup.tabs[0], id: 202, title: 'second.txt', uri: 'file:///second.txt' }],
+        },
+      ],
+    },
+  })
+  // Like opening a file from the explorer into the focused group before deferred restoration starts.
+  await commandMap['MainArea.openUri'](91, 'file:///new.txt', false)
+  const rendered = get(91).newState
+  set(91, rendered, rendered)
+  // The focus command starts from the rendered state and finishes after restoration updated the state.
+  const focusing = commandMap['MainArea.focus'](91)
+  for (let i = 0; i < 100 && rpc.invocations.every(([method]) => method !== 'Viewlet.focusSelector'); i++) {
+    await Promise.resolve()
+  }
+  expect(rpc.invocations).toContainEqual(['Viewlet.focusSelector', expect.any(Number), '[name="editor"]'])
+  const restoration = commandMap['MainArea.loadContentLater'](91)
+  for (let i = 0; i < 100 && get(91).newState.pendingRestoreTabIds?.length !== 0; i++) {
+    await Promise.resolve()
+  }
+  expect(get(91).newState.pendingRestoreTabIds).toEqual([])
+  focusDone.resolve()
+  await focusing
+  expect(get(91).newState).not.toBe(rendered)
+  moduleId.resolve('EditorText')
+  await restoration
+  const [restoredGroup, nonActiveGroup] = get(91).newState.layout.groups
+  expect(restoredGroup.tabs[0].loadingState).toBe(3)
+  expect(nonActiveGroup.tabs[0].loadingState).toBe(3)
+  const { editorUid } = nonActiveGroup.tabs[0]
+  expect(rpc.invocations.filter((invocation) => invocation[0] === 'Layout.createViewlet' && invocation[5] === 'file:///second.txt')).toHaveLength(1)
+  expect(rpc.invocations).not.toContainEqual(['Viewlet.dispose', editorUid])
+})

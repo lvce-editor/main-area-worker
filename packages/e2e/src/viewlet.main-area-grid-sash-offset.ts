@@ -6,26 +6,10 @@ const waitForNextFrame = async (): Promise<void> => {
   await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
 }
 
-const isClose = (actual: number, expected: number): boolean => {
-  return Math.abs(actual - expected) <= 2
-}
-
 const assertClose = (actual: number, expected: number, message: string): void => {
-  if (!isClose(actual, expected)) {
+  if (Math.abs(actual - expected) > 2) {
     throw new Error(`${message}: expected ${expected}, got ${actual}`)
   }
-}
-
-// A drag is applied after a worker round trip and a render, which can take more than one frame.
-// Poll the layout until it settles instead of reading it once, then assert on the last values.
-const pollLayout = async (read: () => Promise<readonly number[]>, isSettled: (values: readonly number[]) => boolean): Promise<readonly number[]> => {
-  const deadline = Date.now() + 3000
-  let values = await read()
-  while (!isSettled(values) && Date.now() < deadline) {
-    await waitForNextFrame()
-    values = await read()
-  }
-  return values
 }
 
 export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
@@ -75,18 +59,13 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   // Dragging the column sash resizes the columns, keeping them aligned with the sash.
   const initialRootSashLeft = await getProperty(rootSash, 'offsetLeft')
   await drag(rootSash, { clientX: initialRootSashLeft, clientY: 100 }, { clientX: initialRootSashLeft - 80, clientY: 100 })
-  const [rootSashLeft, leftColumnWidth, rightColumnLeft] = await pollLayout(
-    async () => [
-      await getProperty(rootSash, 'offsetLeft'),
-      await getProperty(leftColumn, 'offsetWidth'),
-      await getProperty(rightColumn, 'offsetLeft'),
-    ],
-    ([sashLeft, columnWidth, columnLeft]) =>
-      isClose(sashLeft, initialRootSashLeft - 80) && isClose(columnWidth, sashLeft) && isClose(columnLeft, sashLeft),
-  )
+  // The drag is rendered after a worker round trip, which can take more than one frame.
+  // Wait until the sash follows the pointer; the groups are updated in the same render.
+  await expect(rootSash).toHaveJSProperty('offsetLeft', initialRootSashLeft - 80)
+  const rootSashLeft = await getProperty(rootSash, 'offsetLeft')
   assertClose(rootSashLeft, initialRootSashLeft - 80, 'root sash offset after drag')
-  assertClose(leftColumnWidth, rootSashLeft, 'left column width')
-  assertClose(rightColumnLeft, rootSashLeft, 'right column offset')
+  assertClose(await getProperty(leftColumn, 'offsetWidth'), rootSashLeft, 'left column width')
+  assertClose(await getProperty(rightColumn, 'offsetLeft'), rootSashLeft, 'right column offset')
 
   // Dragging the left row sash down grows the top left group and shrinks the bottom left group.
   const initialTopLeftHeight = await getProperty(topLeftGroup, 'offsetHeight')
@@ -94,23 +73,13 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   const initialTopRightHeight = await getProperty(topRightGroup, 'offsetHeight')
   const initialNestedSashTop = await getProperty(leftNestedSash, 'offsetTop')
   await drag(leftNestedSash, { clientX: 100, clientY: initialNestedSashTop }, { clientX: 100, clientY: initialNestedSashTop + 100 })
-  const [topLeftHeight, bottomLeftHeight, topRightHeight, nestedSashTop] = await pollLayout(
-    async () => [
-      await getProperty(topLeftGroup, 'offsetHeight'),
-      await getProperty(bottomLeftGroup, 'offsetHeight'),
-      await getProperty(topRightGroup, 'offsetHeight'),
-      await getProperty(leftNestedSash, 'offsetTop'),
-    ],
-    ([topLeft, bottomLeft, topRight, sashTop]) =>
-      isClose(topLeft, initialTopLeftHeight + 100) &&
-      isClose(bottomLeft, initialBottomLeftHeight - 100) &&
-      isClose(topRight, initialTopRightHeight) &&
-      isClose(sashTop, initialNestedSashTop + 100),
-  )
-  assertClose(topLeftHeight, initialTopLeftHeight + 100, 'top left group height')
-  assertClose(bottomLeftHeight, initialBottomLeftHeight - 100, 'bottom left group height')
-  assertClose(topRightHeight, initialTopRightHeight, 'top right group height')
-  assertClose(nestedSashTop, initialNestedSashTop + 100, 'left row sash offset')
+  // Group sizes are rounded percentages: the shrinking group lands exactly on the drag distance,
+  // while the growing group and the sash can be one pixel off, which assertClose tolerates.
+  await expect(bottomLeftGroup).toHaveJSProperty('offsetHeight', initialBottomLeftHeight - 100)
+  assertClose(await getProperty(topLeftGroup, 'offsetHeight'), initialTopLeftHeight + 100, 'top left group height')
+  assertClose(await getProperty(bottomLeftGroup, 'offsetHeight'), initialBottomLeftHeight - 100, 'bottom left group height')
+  assertClose(await getProperty(topRightGroup, 'offsetHeight'), initialTopRightHeight, 'top right group height')
+  assertClose(await getProperty(leftNestedSash, 'offsetTop'), initialNestedSashTop + 100, 'left row sash offset')
 
   await Command.execute('PointerCapture.unmock')
 }

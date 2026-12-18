@@ -31,6 +31,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   const rightEditorContent = rightGroup.locator('.Editor')
   const leftEditor = leftGroup.locator('[name="editor"]')
   const rightEditor = rightGroup.locator('[name="editor"]')
+  await expect(editorGroups).toHaveCount(2)
   // eslint-disable-next-line @typescript-eslint/no-deprecated, e2e/no-direct-click -- Exercise the pane mouse event before focusing its DOM input.
   await rightEditor.click()
   // eslint-disable-next-line @typescript-eslint/no-deprecated -- Focus the actual DOM input.
@@ -75,6 +76,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await TitleBarMenuBar.toggleIndex(0)
   const saveMenuItem = Locator('#Menu-0 .MenuItem', { hasText: 'Save' })
   await expect(saveMenuItem).toBeVisible()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('TitleBar.handleMenuClick', 0, 7)
 
   await FileSystem.shouldHaveFile(leftUri, 'changed left')

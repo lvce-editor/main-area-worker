@@ -11,6 +11,7 @@ export const test: Test = async ({ Command, DragAndDrop, Editor, expect, Locator
   const dropId = await DragAndDrop.createDropSession([{ file, kind: 'file', type: file.type }])
   await Main.closeAllEditors()
 
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Main.handleDrop', dropId)
 
   const tab = Locator('.MainTab[title$="firefox-legacy.txt"]')

@@ -31,6 +31,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   await Main.handleTabContextMenu(0, 0, 0)
   const closeRightMenuItem = Locator('.MenuItem', { hasText: 'Close To The Right' })
   await expect(closeRightMenuItem).toBeVisible()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Main.closeTabsRight')
 
   // assert

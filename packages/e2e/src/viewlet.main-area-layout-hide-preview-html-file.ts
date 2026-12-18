@@ -10,6 +10,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator }) => {
   await FileSystem.writeFile(htmlFile, htmlContent)
 
   const preview = Locator('.Preview')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Layout.showPreview', htmlFile)
   await expect(preview).toBeVisible()
 

@@ -13,11 +13,13 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
   const firstTab = tabs.nth(0)
   const secondTab = tabs.nth(1)
   const thirdTab = tabs.nth(2)
+  await expect(tabs).toHaveCount(3)
 
   await Command.execute('TestFrameWork.performAction', thirdTab, 'dispatchEvent', { init: { bubbles: true, button: 0 }, type: 'mousedown' })
   await Main.handleClickAction('', '')
   await Command.execute('Main.handleDragOver', 0, 10, '0', '1', 100, 100, 0)
   await Main.handleClickAction('', '')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Main.handleDrop', dropId)
 
   const firstTabTitle = firstTab.locator('.TabTitle')

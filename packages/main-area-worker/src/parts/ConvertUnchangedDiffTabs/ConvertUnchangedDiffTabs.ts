@@ -94,7 +94,7 @@ export const convertDiffTabToEditor = async (context: AsyncCommandContext<MainAr
   if ((hasViewlet && !viewletModuleId) || !isSameTab(latestState, item)) {
     return
   }
-  const { applicationId, fileIconCache, homeDirUri } = latestState
+  const { applicationId, fileIconCache, homeDirUri = '' } = latestState
   const found = findTabById(latestState, item.tabId)
   if (!found) {
     return
@@ -109,7 +109,7 @@ export const convertDiffTabToEditor = async (context: AsyncCommandContext<MainAr
     largeFileLimit: undefined,
     title: PathDisplay.getLabel(item.uri),
     uri: item.uri,
-    uriTitle: getUriTitle(item.uri, homeDirUri || ''),
+    uriTitle: getUriTitle(item.uri, homeDirUri),
     ...(hasViewlet && { loadingState: undefined }),
   })
   if (!viewletModuleId || !hasViewlet) {

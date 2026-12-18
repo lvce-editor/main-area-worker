@@ -4,7 +4,6 @@ export const name = 'viewlet.main-area-open-uris-two-items'
 
 export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setUri(tmpDir)
   const file1 = `${tmpDir}/open-uris-two-items-1.ts`
   const file2 = `${tmpDir}/open-uris-two-items-2.ts`
 
@@ -12,6 +11,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace 
     { content: 'export const first = 1', uri: file1 },
     { content: 'export const second = 2', uri: file2 },
   ])
+  await Workspace.setUri(tmpDir)
 
   await Main.openUri(file1)
   await Main.openUri(file2)

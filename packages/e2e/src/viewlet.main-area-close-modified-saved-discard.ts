@@ -26,8 +26,5 @@ export const test: Test = async ({ Dialog, Editor, expect, FileSystem, Locator, 
   await Main.closeActiveEditor()
 
   await expect(tab).toBeHidden()
-  const diskContent = await FileSystem.readFile(testFile)
-  if (diskContent !== 'baseline') {
-    throw new Error(`Expected disk content to remain "baseline", got ${JSON.stringify(diskContent)}`)
-  }
+  await FileSystem.shouldHaveFile(testFile, 'baseline')
 }

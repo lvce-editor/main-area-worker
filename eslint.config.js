@@ -12,6 +12,9 @@ export default defineConfig([
       '@cspell/spellchecker': 'off',
       '@typescript-eslint/prefer-readonly-parameter-types': 'off',
       '@typescript-eslint/explicit-function-return-type': 'off',
+      // The flagged guards are real runtime checks: viewlet-registry get() can miss a uid but is typed as
+      // always defined, and array index lookups are unchecked (no noUncheckedIndexedAccess).
+      '@typescript-eslint/no-unnecessary-condition': 'off',
     },
   },
   {

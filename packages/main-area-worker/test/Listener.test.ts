@@ -55,7 +55,7 @@ test('execute should return undefined when listener is not found', () => {
 test('execute should throw when id is not a number', () => {
   expect(() => {
     Listener.execute('not a number' as unknown as Parameters<typeof Listener.execute>[0])
-  }).toThrow()
+  }).toThrow('expected value to be of type number')
 })
 
 test('unregister should remove the listener from state', () => {

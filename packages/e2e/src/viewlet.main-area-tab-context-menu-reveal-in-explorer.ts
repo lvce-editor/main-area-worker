@@ -18,6 +18,7 @@ export const test: Test = async ({ Command, ContextMenu, expect, FileSystem, Loc
   await expect(tab).toBeVisible()
 
   // act - use the tab context menu while the sidebar is hidden
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Layout.hideSideBar')
   await Main.handleTabContextMenu(0, 0, 0)
   const revealInExplorerMenuItem = Locator('.MenuItem', { hasText: 'Reveal in Explorer View' })

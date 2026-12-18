@@ -6,7 +6,7 @@ import * as PathDisplay from '../PathDisplay/PathDisplay.ts'
 import { getUriTitle } from '../UpdateTabUriTitles/UpdateTabUriTitles.ts'
 
 export const handleUriChange = async (state: MainAreaState, oldUri: string, newUri: string): Promise<MainAreaState> => {
-  const { homeDirUri, layout } = state
+  const { homeDirUri = '', layout } = state
   const { groups } = layout
   const editorUriUpdates: Promise<unknown>[] = []
   const updatedGroups = groups.map((group) => {
@@ -36,7 +36,7 @@ export const handleUriChange = async (state: MainAreaState, oldUri: string, newU
             editorInput,
             title: PathDisplay.getLabel(renamedUri),
             uri: renamedUri,
-            uriTitle: getUriTitle(renamedUri, homeDirUri || ''),
+            uriTitle: getUriTitle(renamedUri, homeDirUri),
           }
         }
         return tab
@@ -45,6 +45,7 @@ export const handleUriChange = async (state: MainAreaState, oldUri: string, newU
   })
   await Promise.all(editorUriUpdates)
   const stateWithUpdatedUri: MainAreaState = {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- Pure transform; handleUriChangeWithContext applies the result through context.updateState.
     ...state,
     layout: {
       ...layout,

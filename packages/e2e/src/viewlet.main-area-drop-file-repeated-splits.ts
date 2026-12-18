@@ -20,9 +20,11 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
 
   await Command.execute('Main.handleDragOver', 10_000, 300)
   await Main.handleClickAction('', '')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Main.handleDrop', firstDropId)
   await Command.execute('Main.handleDragOver', 0, 300)
   await Main.handleClickAction('', '')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Main.handleDrop', secondDropId)
 
   const groups = Locator('.EditorGroup')

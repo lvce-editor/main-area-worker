@@ -20,10 +20,12 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, T
   await TitleBarMenuBar.handleKeyArrowDown()
   const editorLayoutMenuItem = Locator('#Menu-0 .MenuItem', { hasText: 'Editor Layout' })
   await expect(editorLayoutMenuItem).toBeVisible()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('TitleBar.handleMenuClick', 0, 4)
   const matchingMenuItems = Locator('#Menu-1 .MenuItem', { hasText: 'Two Columns' })
   const menuItem = matchingMenuItems.nth(0)
   await expect(menuItem).toBeVisible()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('TitleBar.handleMenuClick', 1, 9)
 
   const { actual: width } = await Command.execute('TestFrameWork.checkConditionError', 'toHaveJSProperty', Locator('.Main'), { key: 'clientWidth' })

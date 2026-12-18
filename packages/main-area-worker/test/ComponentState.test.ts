@@ -1,9 +1,13 @@
-import { afterEach, expect, jest, test } from '@jest/globals'
+import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { getComponentDom } from '../src/parts/GetComponentDom/GetComponentDom.ts'
 import { getComponentState } from '../src/parts/GetComponentState/GetComponentState.ts'
 import * as MainAreaStates from '../src/parts/MainAreaStates/MainAreaStates.ts'
 import { setComponentState } from '../src/parts/SetComponentState/SetComponentState.ts'
+
+beforeEach(() => {
+  MainAreaStates.clear()
+})
 
 afterEach(() => {
   jest.useRealTimers()

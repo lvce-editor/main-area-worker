@@ -4,6 +4,7 @@ export const name = 'viewlet.main-area-restore-closed-process-explorer'
 
 export const test: Test = async ({ Command, expect, Locator, Main }) => {
   await Main.closeAllEditors()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Developer.openProcessExplorer')
 
   const processExplorer = Locator('.ProcessExplorer')

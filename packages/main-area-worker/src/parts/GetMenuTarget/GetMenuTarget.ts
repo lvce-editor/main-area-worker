@@ -7,8 +7,8 @@ export interface MenuTarget {
 }
 
 // Resolves the tab a tab context menu was opened for, falling back to the active tab of the active group.
-export const getMenuTarget = (state: MainAreaState, groupId?: number, tabId?: number): MenuTarget | undefined => {
-  const group = findGroupById(state, groupId ?? state.layout.activeGroupId)
+export const getMenuTarget = (state: MainAreaState, groupId: number = state.layout.activeGroupId, tabId?: number): MenuTarget | undefined => {
+  const group = findGroupById(state, groupId)
   if (!group) {
     return undefined
   }

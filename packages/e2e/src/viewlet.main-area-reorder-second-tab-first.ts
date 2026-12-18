@@ -16,6 +16,7 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
   const tabs = Locator('.MainTab')
   const firstTab = tabs.nth(0)
   const secondTab = tabs.nth(1)
+  await expect(tabs).toHaveCount(2)
   const tabDropIndicator = Locator('.MainTab[style*="box-shadow"]')
 
   await Command.execute('TestFrameWork.performAction', secondTab, 'dispatchEvent', { init: { bubbles: true, button: 0 }, type: 'mousedown' })
@@ -24,6 +25,7 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
   await Main.handleClickAction('', '')
 
   await expect(firstTab).toHaveAttribute('style', 'box-shadow: white 2px 0px 0px inset;')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Main.handleDrop', dropId)
   const firstTabTitle = firstTab.locator('.TabTitle')
   await expect(firstTabTitle).toHaveText('b.txt')

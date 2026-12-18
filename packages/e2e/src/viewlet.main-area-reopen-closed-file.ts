@@ -4,10 +4,10 @@ export const name = 'viewlet.main-area-reopen-closed-file'
 
 export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setUri(tmpDir)
   const file = `${tmpDir}/reopen-closed.ts`
 
   await FileSystem.writeFile(file, 'export const reopened = true')
+  await Workspace.setUri(tmpDir)
   await Main.openUri(file)
   await Main.closeActiveEditor()
   await Main.openUri(file)

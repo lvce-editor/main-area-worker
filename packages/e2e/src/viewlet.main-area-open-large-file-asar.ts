@@ -6,8 +6,11 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, S
   const tmpDir = await FileSystem.getTmpDir({ scheme: 'file' })
   // This valid ASAR fixture contains only ASCII bytes, including its binary header,
   // so the string file-system API preserves the archive exactly.
-  const header =
-    '\u{4}\u{0}\u{0}\u{0}<\u{0}\u{0}\u{0}8\u{0}\u{0}\u{0}1\u{0}\u{0}\u{0}{"files":{"file.txt":{"size":2816,"offset":"0"}}}\u{0}\u{0}\u{0}'
+  // eslint-disable-next-line unicorn/prefer-code-point -- Conflicts with e18e/prefer-string-fromcharcode; these are single-byte ASAR header values.
+  const endOfTransmission = String.fromCharCode(4)
+  // eslint-disable-next-line unicorn/prefer-code-point -- Conflicts with e18e/prefer-string-fromcharcode; these are single-byte ASAR header values.
+  const threeNullBytes = String.fromCharCode(0).repeat(3)
+  const header = `${endOfTransmission}${threeNullBytes}<${threeNullBytes}8${threeNullBytes}1${threeNullBytes}{"files":{"file.txt":{"size":2816,"offset":"0"}}}${threeNullBytes}`
   const archive = header + 'large archive content '.repeat(128)
   await Settings.update({ 'files.maxFileSizeMB': 0.001 })
 

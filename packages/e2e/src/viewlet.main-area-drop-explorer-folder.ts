@@ -19,6 +19,7 @@ export const test: Test = async ({ Command, DragAndDrop, FileSystem, Workspace }
   await Workspace.setUri(tmpDir)
   const dropId = await DragAndDrop.createDropSession([{ kind: 'string', type: 'text/uri-list', value: folderPath }])
 
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Main.handleDrop', dropId)
 
   let workspacePath = await Command.execute('Workspace.getPath')

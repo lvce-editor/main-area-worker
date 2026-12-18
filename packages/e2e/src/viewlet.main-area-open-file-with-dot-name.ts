@@ -4,10 +4,10 @@ export const name = 'viewlet.main-area-open-file-with-dot-name'
 
 export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setUri(tmpDir)
   const file = `${tmpDir}/config.test.env`
 
   await FileSystem.writeFile(file, 'VALUE=1')
+  await Workspace.setUri(tmpDir)
   await Main.openUri(file)
 
   const locator1 = Locator('.MainTab[title$="config.test.env"]')

@@ -8,6 +8,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   const editorInput = Locator('[name="editor"]')
   const tabs = Locator('.MainTab')
   await FileSystem.writeFile(uri, 'first line\nsecond line\nthird line')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Main.openUri', {
     initialCursorPosition: { columnIndex: 0, rowIndex: 1 },
     shouldFocus: true,
@@ -20,6 +21,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   const otherUri = `${tmpDir}/other.txt`
   await FileSystem.writeFile(otherUri, 'other')
   await Main.openUri(otherUri)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Main.openUri', {
     initialCursorPosition: { columnIndex: 0, rowIndex: 2 },
     shouldFocus: true,
@@ -31,6 +33,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await expect(tabs).toHaveCount(2)
 
   await Panel.openProblems()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Main.openUri', {
     initialCursorPosition: { columnIndex: 0, rowIndex: 0 },
     shouldFocus: false,

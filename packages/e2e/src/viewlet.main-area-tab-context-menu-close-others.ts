@@ -32,6 +32,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   await Main.handleTabContextMenu(0, 0, 0)
   const closeOthersMenuItem = Locator('.MenuItem', { hasText: 'Close Others' })
   await expect(closeOthersMenuItem).toBeVisible()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Main.closeOthers')
 
   // assert

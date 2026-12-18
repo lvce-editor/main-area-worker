@@ -16,7 +16,7 @@ export const createEmptyGroup = (
   }: { readonly preview?: boolean; readonly title?: string; readonly editorInput?: EditorInput } = {},
 ): MainAreaState => {
   const resolvedEditorInput: EditorInput = editorInput ?? { type: 'editor', uri }
-  const { homeDirUri, layout } = state
+  const { homeDirUri = '', layout } = state
   const { direction, groups } = layout
 
   const groupId = Id.create()
@@ -34,7 +34,7 @@ export const createEmptyGroup = (
     loadingState: LoadingState.Loading,
     title,
     uri,
-    uriTitle: getUriTitle(uri, homeDirUri || ''),
+    uriTitle: getUriTitle(uri, homeDirUri),
   }
   const newGroup: EditorGroup = {
     activeTabId: newTab.id,

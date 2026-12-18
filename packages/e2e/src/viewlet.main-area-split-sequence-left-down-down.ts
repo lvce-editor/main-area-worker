@@ -4,7 +4,9 @@ export const name = 'viewlet.main-area-split-sequence-left-down-down'
 
 export const test: Test = async ({ Command, expect, Locator }) => {
   await Command.execute('Main.splitLeft')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Main.splitDown')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Main.splitDown')
 
   const editorGroups = Locator('.EditorGroup')

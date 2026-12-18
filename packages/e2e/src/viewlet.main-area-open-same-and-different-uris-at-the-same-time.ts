@@ -4,7 +4,6 @@ export const name = 'viewlet.main-area-open-same-and-different-uris-at-the-same-
 
 export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setUri(tmpDir)
   const sharedFile = `${tmpDir}/shared.txt`
   const otherFile = `${tmpDir}/other.txt`
 
@@ -12,6 +11,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace 
     { content: 'shared', uri: sharedFile },
     { content: 'other', uri: otherFile },
   ])
+  await Workspace.setUri(tmpDir)
 
   await Promise.all([Main.openUri(sharedFile), Main.openUri(sharedFile), Main.openUri(otherFile)])
 

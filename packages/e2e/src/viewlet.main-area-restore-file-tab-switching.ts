@@ -7,13 +7,13 @@ export const skip = 1
 
 export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setUri(tmpDir)
   const firstFile = `${tmpDir}/restore-switch-first.ts`
   const secondFile = `${tmpDir}/restore-switch-second.ts`
   await FileSystem.setFiles([
     { content: 'first file', uri: firstFile },
     { content: 'second file', uri: secondFile },
   ])
+  await Workspace.setUri(tmpDir)
 
   await Main.openUri(firstFile)
   await Main.openUri(secondFile)

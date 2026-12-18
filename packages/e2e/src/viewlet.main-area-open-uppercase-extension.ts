@@ -4,10 +4,10 @@ export const name = 'viewlet.main-area-open-uppercase-extension'
 
 export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setUri(tmpDir)
   const file = `${tmpDir}/README.MD`
 
   await FileSystem.writeFile(file, '# title')
+  await Workspace.setUri(tmpDir)
   await Main.openUri(file)
 
   const locator1 = Locator('.MainTab[title$="README.MD"]')

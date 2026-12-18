@@ -15,12 +15,14 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
   const dropId = await DragAndDrop.createDropSession([{ kind: 'string', type: 'text/uri-list', value: first }])
   const tabs = Locator('.MainTab')
 
+  await expect(tabs).toHaveCount(2)
   await Command.execute('TestFrameWork.performAction', tabs.nth(0), 'dispatchEvent', { init: { bubbles: true, button: 0 }, type: 'mousedown' })
   await Command.execute('TestFrameWork.performAction', Locator('.MainTabs'), 'dispatchEvent', {
     init: { bubbles: true, clientX: 10_000, clientY: 10 },
     type: 'dragover',
   })
   await Main.handleClickAction('', '')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Main.handleDrop', dropId)
 
   const movedTab = tabs.nth(1)

@@ -5,9 +5,9 @@ export const name = 'viewlet.main-area-editor-type-character'
 export const test: Test = async ({ Editor, FileSystem, Main, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setUri(tmpDir)
   const testFile = `${tmpDir}/new-file.ts`
   await FileSystem.writeFile(testFile, '\n')
+  await Workspace.setUri(tmpDir)
   await Main.openUri(testFile)
   await Editor.setCursor(0, 0)
 

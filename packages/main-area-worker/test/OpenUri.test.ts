@@ -569,13 +569,13 @@ test('openUri should validate state parameter', async () => {
     uri: 'file:///path/to/file.ts',
   }
 
-  await expect(openUri(null as unknown as Parameters<typeof openUri>[0], options)).rejects.toThrow()
+  await expect(openUri(null as unknown as Parameters<typeof openUri>[0], options)).rejects.toThrow("Cannot destructure property 'uid'")
 })
 
 test('openUri should validate options parameter', async () => {
   const state: MainAreaState = createDefaultState()
 
-  await expect(openUri(state, null as unknown as Parameters<typeof openUri>[1])).rejects.toThrow()
+  await expect(openUri(state, null as unknown as Parameters<typeof openUri>[1])).rejects.toThrow("Cannot read properties of null (reading 'uri')")
 })
 
 // Tests for lines 45-85: viewlet creation, bounds calculation, and lifecycle management

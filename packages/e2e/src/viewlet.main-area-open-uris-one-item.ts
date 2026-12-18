@@ -4,10 +4,10 @@ export const name = 'viewlet.main-area-open-uris-one-item'
 
 export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setUri(tmpDir)
   const file1 = `${tmpDir}/open-uris-one-item.ts`
 
   await FileSystem.writeFile(file1, 'export const one = 1')
+  await Workspace.setUri(tmpDir)
   await Main.openUri(file1)
 
   const tabs = Locator('.MainTab')

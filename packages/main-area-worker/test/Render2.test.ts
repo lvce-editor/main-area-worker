@@ -1,4 +1,4 @@
-import { afterEach, expect, jest, test } from '@jest/globals'
+import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
 import { createMockRpc } from '@lvce-editor/rpc'
 import { RendererWorker, RendererProcess } from '@lvce-editor/rpc-registry'
 import * as ApplyRender from '../src/parts/ApplyRender/ApplyRender.ts'
@@ -9,6 +9,10 @@ import * as DiffType from '../src/parts/DiffType/DiffType.ts'
 import { ensureActiveGroup } from '../src/parts/EnsureActiveGroup/EnsureActiveGroup.ts'
 import * as MainAreaStates from '../src/parts/MainAreaStates/MainAreaStates.ts'
 import * as Render2 from '../src/parts/Render2/Render2.ts'
+
+beforeEach(() => {
+  MainAreaStates.clear()
+})
 
 afterEach(() => {
   jest.useRealTimers()

@@ -59,6 +59,9 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   // Dragging the column sash resizes the columns, keeping them aligned with the sash.
   const initialRootSashLeft = await getProperty(rootSash, 'offsetLeft')
   await drag(rootSash, { clientX: initialRootSashLeft, clientY: 100 }, { clientX: initialRootSashLeft - 80, clientY: 100 })
+  // The drag is rendered after a worker round trip, which can take more than one frame.
+  // Wait until the sash follows the pointer; the groups are updated in the same render.
+  await expect(rootSash).toHaveJSProperty('offsetLeft', initialRootSashLeft - 80)
   const rootSashLeft = await getProperty(rootSash, 'offsetLeft')
   assertClose(rootSashLeft, initialRootSashLeft - 80, 'root sash offset after drag')
   assertClose(await getProperty(leftColumn, 'offsetWidth'), rootSashLeft, 'left column width')
@@ -70,6 +73,9 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   const initialTopRightHeight = await getProperty(topRightGroup, 'offsetHeight')
   const initialNestedSashTop = await getProperty(leftNestedSash, 'offsetTop')
   await drag(leftNestedSash, { clientX: 100, clientY: initialNestedSashTop }, { clientX: 100, clientY: initialNestedSashTop + 100 })
+  // Group sizes are rounded percentages: the shrinking group lands exactly on the drag distance,
+  // while the growing group and the sash can be one pixel off, which assertClose tolerates.
+  await expect(bottomLeftGroup).toHaveJSProperty('offsetHeight', initialBottomLeftHeight - 100)
   assertClose(await getProperty(topLeftGroup, 'offsetHeight'), initialTopLeftHeight + 100, 'top left group height')
   assertClose(await getProperty(bottomLeftGroup, 'offsetHeight'), initialBottomLeftHeight - 100, 'bottom left group height')
   assertClose(await getProperty(topRightGroup, 'offsetHeight'), initialTopRightHeight, 'top right group height')

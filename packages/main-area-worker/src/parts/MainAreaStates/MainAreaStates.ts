@@ -32,6 +32,10 @@ const presentCommand =
   async (state, ...args) => {
     const lifetime = lifetimes.get(state.uid)
     const newState = await fn(state, ...args)
+    // An unchanged result must not be published: async commands such as deferred restoration
+    // may have updated the state meanwhile. Republishing the older input would roll back their
+    // changes, and when it equals the rendered state the registry also treats it as a new lifetime.
+    if (newState === state) return newState
     const instance = registry.get(state.uid)
     if (!instance || lifetime !== lifetimes.get(state.uid)) return newState
     const presentedState = updatePresentation(instance.newState, newState)

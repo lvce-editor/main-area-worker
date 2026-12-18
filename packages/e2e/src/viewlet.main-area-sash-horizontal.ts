@@ -6,6 +6,9 @@ const waitForNextFrame = async (): Promise<void> => {
   await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
 }
 
+// The main area worker keeps every group at least this large, so the drags below end at this size.
+const minGroupWidthPx = 250
+
 export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
   const file1 = `${tmpDir}/file1.ts`
@@ -49,6 +52,9 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   })
   await Command.execute('TestFrameWork.performAction', border, 'dispatchEvent', { init: {}, type: 'lostpointercapture' })
   await waitForNextFrame()
+  // The drag is rendered after a worker round trip, which can take more than one frame.
+  // Wait until the shrinking group reached its minimum width; both groups change in the same render.
+  await expect(secondGroup).toHaveJSProperty('clientWidth', minGroupWidthPx)
 
   const { actual: resizedFirstGroupWidth } = await Command.execute('TestFrameWork.checkConditionError', 'toHaveJSProperty', firstGroup, {
     key: 'clientWidth',
@@ -75,6 +81,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   })
   await Command.execute('TestFrameWork.performAction', border, 'dispatchEvent', { init: {}, type: 'lostpointercapture' })
   await waitForNextFrame()
+  await expect(firstGroup).toHaveJSProperty('clientWidth', minGroupWidthPx)
 
   const { actual: restoredFirstGroupWidth } = await Command.execute('TestFrameWork.checkConditionError', 'toHaveJSProperty', firstGroup, {
     key: 'clientWidth',

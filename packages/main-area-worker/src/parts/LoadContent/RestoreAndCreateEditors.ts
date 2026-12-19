@@ -20,7 +20,7 @@ export const restoreAndCreateEditors = async (state: MainAreaState, restoredLayo
   const viewletModuleIds = await getViewletModuleIds(newState.layout, state.applicationId, restoreAll)
 
   // Create viewlets and get editor UIDs
-  const { editorUids, titles } = await createViewlets(newState, viewletModuleIds, restoreAll)
+  const { actionsUids, editorUids, titles } = await createViewlets(newState, viewletModuleIds, restoreAll)
 
   // Update tabs with editor UIDs
   newState = updateTabs(newState, editorUids)
@@ -32,7 +32,7 @@ export const restoreAndCreateEditors = async (state: MainAreaState, restoredLayo
       const editorUid = editorUids[activeTab.id]
       const bounds = getSelectedTabBounds(newState, group.id)
       newState = ViewletLifecycle.createViewletForTab(newState, activeTab.id, viewletModuleIds[activeTab.id], bounds)
-      newState = ViewletLifecycle.handleViewletReady(newState, editorUid, titles[activeTab.id])
+      newState = ViewletLifecycle.handleViewletReady(newState, editorUid, titles[activeTab.id], actionsUids[activeTab.id])
     }
   }
 

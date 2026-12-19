@@ -8,7 +8,7 @@ Called when renderer reports viewlet finished creating.
 With reference nodes, attachment is handled automatically by virtual DOM rendering.
 No commands needed - state update is sufficient.
 */
-export const handleViewletReady = (state: MainAreaState, editorUid: number, title?: string): MainAreaState => {
+export const handleViewletReady = (state: MainAreaState, editorUid: number, title?: string, actionsUid = 0): MainAreaState => {
   if (editorUid === -1) {
     throw new Error('Invalid editorUid -1')
   }
@@ -26,6 +26,8 @@ export const handleViewletReady = (state: MainAreaState, editorUid: number, titl
     editorUid,
     loadingState: LoadingState.Loaded,
     ...(title && { title }),
+    // Stale actions of a previous editor are ignored because they name another editorUid.
+    ...(actionsUid > 0 && { editorActions: { editorUid, uid: actionsUid } }),
   })
 
   // No attach commands needed - virtual DOM reference nodes handle positioning

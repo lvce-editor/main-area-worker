@@ -105,6 +105,7 @@ test('restoreClosedTab recreates an active process explorer viewlet', async () =
   expect(mockRpc.invocations).toEqual([
     ['Layout.createViewlet', 'ProcessExplorer', restoredTab.editorUid, 1, { height: -35, width: 0, x: 0, y: 35 }, 'process-explorer://'],
     ['Viewlet.getTitle', restoredTab.editorUid],
+    ['Viewlet.getActionsUid', restoredTab.editorUid],
   ])
 })
 

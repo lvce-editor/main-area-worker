@@ -75,6 +75,7 @@ test('executeViewletCommands creates a viewlet and marks its tab ready', async (
   expect(mockRpc.invocations).toEqual([
     ['Layout.createViewlet', 'Editor', 7, 1, bounds, ''],
     ['Viewlet.getTitle', 7],
+    ['Viewlet.getActionsUid', 7],
   ])
   expect(MainAreaStates.get(0).newState.layout.groups[0].tabs[0]).toMatchObject({
     loadingState: 3,

@@ -7,9 +7,14 @@ import * as MainAreaStates from '../src/parts/MainAreaStates/MainAreaStates.ts'
 import { openUri } from '../src/parts/OpenUri/OpenUri.ts'
 
 const isSetupInvocation = ([command]: readonly unknown[]): boolean =>
-  ['FileSystem.getFileSize', 'Preferences.get', 'Viewlet.getTitle', 'Layout.renderMainAreaPending', 'Viewlet.runLoadContentLater'].every(
-    (method) => method !== command,
-  )
+  [
+    'FileSystem.getFileSize',
+    'Preferences.get',
+    'Viewlet.getTitle',
+    'Viewlet.getActionsUid',
+    'Layout.renderMainAreaPending',
+    'Viewlet.runLoadContentLater',
+  ].every((method) => method !== command)
 
 // Clear the global state store between tests to prevent interference
 afterEach(() => {

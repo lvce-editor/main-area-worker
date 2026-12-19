@@ -142,7 +142,7 @@ export const reopenEditorWith = async (context: AsyncCommandContext<MainAreaStat
     return
   }
 
-  const renderedTitle = await createViewlet(
+  const created = await createViewlet(
     viewletModuleId,
     tabWithViewlet.tab.editorUid,
     initialTab.id,
@@ -151,7 +151,7 @@ export const reopenEditorWith = async (context: AsyncCommandContext<MainAreaStat
     undefined,
     latestState.applicationId,
   )
-  const readyState = ViewletLifecycle.handleViewletReady(context.getState(), tabWithViewlet.tab.editorUid, renderedTitle)
+  const readyState = ViewletLifecycle.handleViewletReady(context.getState(), tabWithViewlet.tab.editorUid, created.title, created.actionsUid)
   await context.updateState(() => readyState)
   if (oldEditorUid !== -1) {
     try {

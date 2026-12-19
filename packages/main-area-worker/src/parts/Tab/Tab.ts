@@ -1,7 +1,9 @@
+import type { EditorActions } from '../EditorActions/EditorActions.ts'
 import type { EditorInput } from '../EditorInput/EditorInput.ts'
 import type { LoadingState } from '../LoadingState/LoadingState.ts'
 
 export interface Tab {
+  readonly editorActions?: EditorActions
   readonly editorInput?: EditorInput
   readonly editorUid: number
   readonly errorMessage?: string

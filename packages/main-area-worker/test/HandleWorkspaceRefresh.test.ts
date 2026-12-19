@@ -574,6 +574,7 @@ test('shows a normal editor when a source control diff has no changes left', asy
     ['Layout.getModuleId', '/workspace/discarded.txt'],
     ['Layout.createViewlet', 'EditorText', discardedTab.editorUid, 1, { height: 565, width: 800, x: 0, y: 35 }, '/workspace/discarded.txt'],
     ['Viewlet.getTitle', discardedTab.editorUid],
+    ['Viewlet.getActionsUid', discardedTab.editorUid],
     ['Viewlet.dispose', 41],
   ])
 })

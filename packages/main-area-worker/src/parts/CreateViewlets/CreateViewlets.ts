@@ -5,6 +5,7 @@ import * as Id from '../Id/Id.ts'
 import { getSelectedTabBounds } from '../SelectTab/GetSelectedTabBounds/GetSelectedTabBounds.ts'
 
 interface CreatedViewlets {
+  readonly actionsUids: Record<string, number>
   readonly editorUids: Record<string, number>
   readonly titles: Record<string, string>
 }
@@ -16,6 +17,7 @@ export const createViewlets = async (
 ): Promise<CreatedViewlets> => {
   const { layout } = state
   const { groups } = layout
+  const actionsUids: Record<string, number> = {}
   const editorUids: Record<string, number> = {}
   const titles: Record<string, string> = {}
 
@@ -26,7 +28,7 @@ export const createViewlets = async (
       editorUids[activeTab.id] = editorUid
 
       const bounds = getSelectedTabBounds(state, group.id)
-      const title = await createViewlet(
+      const { actionsUid, title } = await createViewlet(
         viewletModuleIds[activeTab.id],
         editorUid,
         activeTab.id,
@@ -38,8 +40,11 @@ export const createViewlets = async (
       if (title) {
         titles[activeTab.id] = title
       }
+      if (actionsUid > 0) {
+        actionsUids[activeTab.id] = actionsUid
+      }
     }
   }
 
-  return { editorUids, titles }
+  return { actionsUids, editorUids, titles }
 }

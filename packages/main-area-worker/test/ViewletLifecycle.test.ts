@@ -432,3 +432,51 @@ test('switchViewlet waits for blur before switching between existing tabs', asyn
   }
   expect(completed).toBe(true)
 })
+
+const createStateWithEditor = (): MainAreaState => {
+  return {
+    ...createDefaultState(),
+    layout: {
+      activeGroupId: 1,
+      direction: 1,
+      groups: [
+        {
+          activeTabId: 1,
+          direction: 1,
+          id: 1,
+          isEmpty: false,
+          isFocused: true,
+          size: 100,
+          tabs: [
+            {
+              editorUid: 100,
+              icon: '',
+              id: 1,
+              isDirty: false,
+              isPreview: false,
+              title: 'a.txt ↔ b.txt',
+              uri: 'diff://memfs:///a.txt<->memfs:///b.txt',
+            },
+          ],
+        },
+      ],
+    },
+    uid: 1,
+  }
+}
+
+test('handleViewletReady stores the actions root of the editor', () => {
+  const state = createStateWithEditor()
+
+  const result = ViewletLifecycle.handleViewletReady(state, 100, undefined, 77)
+
+  expect(result.layout.groups[0].tabs[0].editorActions).toEqual({ editorUid: 100, uid: 77 })
+})
+
+test('handleViewletReady does not store actions when the editor has none', () => {
+  const state = createStateWithEditor()
+
+  const result = ViewletLifecycle.handleViewletReady(state, 100, undefined, 0)
+
+  expect(result.layout.groups[0].tabs[0].editorActions).toBeUndefined()
+})

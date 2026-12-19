@@ -2,7 +2,7 @@ import type { AsyncCommandContext } from '@lvce-editor/viewlet-registry'
 import type { MainAreaState } from '../MainAreaState/MainAreaState.ts'
 import type { Tab } from '../Tab/Tab.ts'
 import * as ApplicationRpc from '../ApplicationRpc/ApplicationRpc.ts'
-import { createViewletContent, getViewletTitle } from '../CreateViewlet/CreateViewlet.ts'
+import { createViewletContent, getViewletActionsUid, getViewletTitle } from '../CreateViewlet/CreateViewlet.ts'
 import { disposeEditors } from '../DisposeEditors/DisposeEditors.ts'
 import { findTabById } from '../FindTabById/FindTabById.ts'
 import { getViewletModuleIdForEditorInput } from '../GetViewletModuleIdForEditorInput/GetViewletModuleIdForEditorInput.ts'
@@ -48,12 +48,13 @@ const loadRestoredTab = async (context: AsyncCommandContext<MainAreaState>, tab:
     const location = findTabById(latestState, tab.id)!
     const bounds = getSelectedTabBounds(latestState, location.groupId)
     await createViewletContent(moduleId, tab.editorUid, tab.id, bounds, tab.uri!, [{ focus: false }], state.applicationId)
+    const actionsUid = await getViewletActionsUid(tab.editorUid)
     if (!isPending()) {
       await disposeEditors([tab.editorUid])
       return
     }
     const beforeReady = context.getState()
-    const readyState = await context.updateState((current) => handleViewletReady(current, tab.editorUid))
+    const readyState = await context.updateState((current) => handleViewletReady(current, tab.editorUid, undefined, actionsUid))
     await notifyActiveEditorChange(beforeReady, readyState)
     await notifyMountedViewlets(beforeReady, readyState)
     await renderPending(context)

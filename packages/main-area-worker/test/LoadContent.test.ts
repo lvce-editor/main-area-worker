@@ -152,7 +152,9 @@ test('loadContent should preserve built-in metadata for a restored cookie import
 
   expect(restoredTab.title).toBe('Import Firefox Cookies')
   expect(restoredTab.icon).toBe('MaskIconRecordKey')
-  expect(rendererRpc.invocations.filter(([command]) => command !== 'Viewlet.getTitle' && command !== 'Layout.renderMainAreaPending')).toEqual([
+  expect(
+    rendererRpc.invocations.filter(([command]) => !['Viewlet.getTitle', 'Viewlet.getActionsUid', 'Layout.renderMainAreaPending'].includes(command)),
+  ).toEqual([
     ['Workspace.getHomeDir'],
     ['Layout.getModuleId', 'cookie-import-view:///'],
     [
@@ -838,7 +840,9 @@ test('loadContent should restore extension detail tabs with the correct editor i
     extensionId: 'chat',
     type: 'extension-detail-view',
   })
-  expect(rendererRpc.invocations.filter(([command]) => command !== 'Viewlet.getTitle' && command !== 'Layout.renderMainAreaPending')).toEqual([
+  expect(
+    rendererRpc.invocations.filter(([command]) => !['Viewlet.getTitle', 'Viewlet.getActionsUid', 'Layout.renderMainAreaPending'].includes(command)),
+  ).toEqual([
     ['Workspace.getHomeDir'],
     [
       'Layout.createViewlet',
@@ -905,7 +909,9 @@ test('loadContent should normalize stale extension detail editor inputs from sav
     extensionId: 'chat',
     type: 'extension-detail-view',
   })
-  expect(rendererRpc.invocations.filter(([command]) => command !== 'Viewlet.getTitle' && command !== 'Layout.renderMainAreaPending')).toEqual([
+  expect(
+    rendererRpc.invocations.filter(([command]) => !['Viewlet.getTitle', 'Viewlet.getActionsUid', 'Layout.renderMainAreaPending'].includes(command)),
+  ).toEqual([
     ['Workspace.getHomeDir'],
     [
       'Layout.createViewlet',

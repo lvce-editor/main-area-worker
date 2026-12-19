@@ -352,6 +352,7 @@ test('restoreAndCreateEditors should maintain group structure', async () => {
       'file:///file1.ts',
     ],
     ['Viewlet.getTitle', expect.any(Number)],
+    ['Viewlet.getActionsUid', expect.any(Number)],
     [
       'Layout.createViewlet',
       'editor.text',
@@ -361,6 +362,7 @@ test('restoreAndCreateEditors should maintain group structure', async () => {
       'file:///file2.ts',
     ],
     ['Viewlet.getTitle', expect.any(Number)],
+    ['Viewlet.getActionsUid', expect.any(Number)],
   ])
   expect(result.layout.groups).toHaveLength(2)
   expect(result.layout.groups[0].id).toBe(1)
@@ -417,6 +419,7 @@ test('restoreAndCreateEditors should restore diff editor inputs without Layout.g
       'diff://?left=file%3A%2F%2F%2Fleft.ts&right=file%3A%2F%2F%2Fright.ts',
     ],
     ['Viewlet.getTitle', expect.any(Number)],
+    ['Viewlet.getActionsUid', expect.any(Number)],
   ])
   expect(result.layout.groups[0].tabs[0].editorUid).not.toBe(-1)
 })

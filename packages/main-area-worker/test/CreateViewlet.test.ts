@@ -84,7 +84,7 @@ test('createViewlet should be awaitable', async () => {
 
   const result = await CreateViewlet.createViewlet('test.viewlet', 1, 2, { height: 100, width: 100, x: 0, y: 0 }, 'file:///test.ts')
 
-  expect(result).toBeUndefined()
+  expect(result).toEqual({ actionsUid: 0, title: undefined })
   expect(mockRpc.invocations[0]).toEqual(['Layout.createViewlet', 'test.viewlet', 1, 2, { height: 100, width: 100, x: 0, y: 0 }, 'file:///test.ts'])
 })
 
@@ -116,8 +116,8 @@ test('createViewlet should return a title rendered by the provider', async () =>
 
   const result = await CreateViewlet.createViewlet('ExtensionDetail', 1, 2, null, 'extension-detail:///builtin.theme-atom-one-dark')
 
-  expect(result).toBe('Atom One Dark Theme')
-  expect(mockRpc.invocations).toEqual([
+  expect(result.title).toBe('Atom One Dark Theme')
+  expect(mockRpc.invocations.slice(0, 2)).toEqual([
     ['Layout.createViewlet', 'ExtensionDetail', 1, 2, null, 'extension-detail:///builtin.theme-atom-one-dark'],
     ['Viewlet.getTitle', 1],
   ])
@@ -131,5 +131,44 @@ test('createViewlet should preserve the fallback title when the provider has no 
 
   const result = await CreateViewlet.createViewlet('EditorText', 1, 2, null, 'file:///test.ts')
 
-  expect(result).toBeUndefined()
+  expect(result.title).toBeUndefined()
+})
+
+test('createViewlet should return the actions root of the editor', async () => {
+  using mockRpc = RendererWorker.registerMockRpc({
+    'Layout.createViewlet': async () => {},
+    'Viewlet.getActionsUid': async () => 77,
+    'Viewlet.getTitle': async () => '',
+  })
+
+  const result = await CreateViewlet.createViewlet('DiffEditor2', 1, 2, null, 'diff://a<->b')
+
+  expect(result).toEqual({ actionsUid: 77, title: undefined })
+  expect(mockRpc.invocations).toContainEqual(['Viewlet.getActionsUid', 1])
+})
+
+test('createViewlet should return no actions root when the editor has none', async () => {
+  using _mockRpc = RendererWorker.registerMockRpc({
+    'Layout.createViewlet': async () => {},
+    'Viewlet.getActionsUid': async () => 0,
+    'Viewlet.getTitle': async () => '',
+  })
+
+  const result = await CreateViewlet.createViewlet('EditorText', 1, 2, null, 'file:///test.ts')
+
+  expect(result.actionsUid).toBe(0)
+})
+
+test('createViewlet should return no actions root when the renderer worker does not support editor actions', async () => {
+  using _mockRpc = RendererWorker.registerMockRpc({
+    'Layout.createViewlet': async () => {},
+    'Viewlet.getActionsUid': async () => {
+      throw new Error('command Viewlet.getActionsUid not found')
+    },
+    'Viewlet.getTitle': async () => '',
+  })
+
+  const result = await CreateViewlet.createViewlet('EditorText', 1, 2, null, 'file:///test.ts')
+
+  expect(result.actionsUid).toBe(0)
 })

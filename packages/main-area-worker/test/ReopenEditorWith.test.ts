@@ -176,6 +176,7 @@ test('reopenEditorWith reopens an image preview as a text editor in the same tab
     ['Preferences.get', 'files.maxFileSizeMB'],
     ['Layout.createViewlet', 'Editor', tab.editorUid, 7, { height: 565, width: 800, x: 0, y: 35 }, 'file:///workspace/image.png'],
     ['Viewlet.getTitle', tab.editorUid],
+    ['Viewlet.getActionsUid', tab.editorUid],
     ['Viewlet.dispose', 42],
   ])
 })
@@ -202,6 +203,7 @@ test('reopenEditorWith directly reopens an image preview as text when requested'
     ['Preferences.get', 'files.maxFileSizeMB'],
     ['Layout.createViewlet', 'Editor', tab.editorUid, 7, { height: 565, width: 800, x: 0, y: 35 }, 'file:///workspace/image.png'],
     ['Viewlet.getTitle', tab.editorUid],
+    ['Viewlet.getActionsUid', tab.editorUid],
     ['Viewlet.dispose', 42],
   ])
 })

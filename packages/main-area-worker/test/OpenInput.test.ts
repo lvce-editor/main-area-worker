@@ -11,9 +11,14 @@ import { openLargeFile } from '../src/parts/OpenLargeFile/OpenLargeFile.ts'
 import { updateTab } from '../src/parts/UpdateTab/UpdateTab.ts'
 
 const isSetupInvocation = ([command]: readonly unknown[]): boolean =>
-  ['FileSystem.getFileSize', 'Preferences.get', 'Viewlet.getTitle', 'Layout.renderMainAreaPending', 'Viewlet.runLoadContentLater'].every(
-    (method) => method !== command,
-  )
+  [
+    'FileSystem.getFileSize',
+    'Preferences.get',
+    'Viewlet.getTitle',
+    'Viewlet.getActionsUid',
+    'Layout.renderMainAreaPending',
+    'Viewlet.runLoadContentLater',
+  ].every((method) => method !== command)
 
 afterEach(() => {
   MainAreaStates.clear()
@@ -59,6 +64,29 @@ test('openInput should open editor input via Layout.getModuleId', async () => {
       [{ deferLoadContentLater: true, focus: false }],
     ],
   ])
+})
+
+test('openInput stores the editor actions root of the created editor', async () => {
+  using mockRpc = RendererWorker.registerMockRpc({
+    'Layout.createViewlet': async () => {},
+    'Layout.getModuleId': async () => 'DiffView',
+    'Viewlet.getActionsUid': async () => 77,
+  })
+
+  const state = createDefaultState()
+
+  const result = await openInput(state, {
+    editorInput: {
+      type: 'editor',
+      uri: 'file:///path/to/file.ts',
+    },
+    focus: false,
+    preview: false,
+  })
+
+  const tab = result.layout.groups[0].tabs[0]
+  expect(tab.editorActions).toEqual({ editorUid: tab.editorUid, uid: 77 })
+  expect(mockRpc.invocations).toContainEqual(['Viewlet.getActionsUid', tab.editorUid])
 })
 
 test('openInput resolves the file size and viewlet module ID in parallel', async () => {
@@ -226,6 +254,7 @@ test('openInput renders loaded editor content before the title request finishes'
       'file:///path/to/file.ts',
       [{ deferLoadContentLater: true, focus: false }],
     ],
+    ['Viewlet.getActionsUid', expect.any(Number)],
     ['Layout.renderMainAreaPending', state.uid],
     ['Viewlet.getTitle', expect.any(Number)],
   ])

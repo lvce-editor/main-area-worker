@@ -14,15 +14,36 @@ const previewIconNode: VirtualDomNode = {
   type: VirtualDomElements.Div,
 }
 
+const getEditorActionsUid = (tab: Tab | undefined): number => {
+  const editorActions = tab?.editorActions
+  // The actions root is disposed together with its editor, so only reference the root of the current editor.
+  if (!tab || !editorActions || editorActions.editorUid !== tab.editorUid || tab.editorUid === -1) {
+    return 0
+  }
+  return editorActions.uid
+}
+
 export const renderEditorGroupActions = (group: EditorGroup, groupIndex: number, splitButtonEnabled: boolean): readonly VirtualDomNode[] => {
   const activeTab = group.tabs.find((tab: Tab) => tab.id === group.activeTabId)
   const showTogglePreview = isHtmlFile(activeTab)
+  const editorActionsUid = getEditorActionsUid(activeTab)
 
-  if (!splitButtonEnabled && !showTogglePreview) {
+  if (!splitButtonEnabled && !showTogglePreview && !editorActionsUid) {
     return []
   }
 
   const buttons: VirtualDomNode[] = []
+  let childCount = 0
+
+  if (editorActionsUid) {
+    // The active editor renders its own actions, like the diff editor's toggles.
+    buttons.push({
+      childCount: 0,
+      type: VirtualDomElements.Reference,
+      uid: editorActionsUid,
+    })
+    childCount++
+  }
 
   if (showTogglePreview) {
     buttons.push(
@@ -39,6 +60,7 @@ export const renderEditorGroupActions = (group: EditorGroup, groupIndex: number,
       },
       previewIconNode,
     )
+    childCount++
   }
 
   if (splitButtonEnabled) {
@@ -55,11 +77,12 @@ export const renderEditorGroupActions = (group: EditorGroup, groupIndex: number,
       },
       text(i18nString(SplitActionText)),
     )
+    childCount++
   }
 
   return [
     {
-      childCount: buttons.length / 2, // Each button has 2 nodes (button + text)
+      childCount,
       className: ClassNames.EditorGroupActions,
       role: AriaRoles.ToolBar,
       type: VirtualDomElements.Div,

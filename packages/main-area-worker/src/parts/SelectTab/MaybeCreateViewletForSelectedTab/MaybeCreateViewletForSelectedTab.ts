@@ -44,8 +44,8 @@ export const maybeCreateViewletForSelectedTab = async (
   if (tabWithViewlet) {
     const { editorUid } = tabWithViewlet.tab
     if (editorUid !== -1 && selectedTab.uri) {
-      const title = await createViewlet(viewletModuleId, editorUid, tabId, bounds, selectedTab.uri, undefined, state.applicationId)
-      stateWithViewlet = ViewletLifecycle.handleViewletReady(stateWithViewlet, editorUid, title)
+      const { actionsUid, title } = await createViewlet(viewletModuleId, editorUid, tabId, bounds, selectedTab.uri, undefined, state.applicationId)
+      stateWithViewlet = ViewletLifecycle.handleViewletReady(stateWithViewlet, editorUid, title, actionsUid)
       MainAreaStates.set(uid, state, stateWithViewlet)
     }
   }

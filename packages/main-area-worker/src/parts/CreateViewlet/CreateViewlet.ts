@@ -11,6 +11,22 @@ export const getViewletTitle = async (editorUid: number): Promise<string | undef
   }
 }
 
+export const getViewletActionsUid = async (editorUid: number): Promise<number> => {
+  try {
+    const actionsUid = await RendererWorker.invoke('Viewlet.getActionsUid', editorUid)
+    return typeof actionsUid === 'number' && actionsUid > 0 ? actionsUid : 0
+  } catch {
+    // Older renderer workers have no editor actions roots.
+    return 0
+  }
+}
+
+export interface CreatedViewlet {
+  // Uid of the root the editor renders its header actions into, 0 when it has none.
+  readonly actionsUid: number
+  readonly title?: string
+}
+
 export const createViewletContent = async (
   viewletModuleId: string,
   editorUid: number,
@@ -35,7 +51,8 @@ export const createViewlet = async (
   uri: string,
   args?: readonly unknown[],
   applicationId?: string,
-): Promise<string | undefined> => {
+): Promise<CreatedViewlet> => {
   await createViewletContent(viewletModuleId, editorUid, tabId, bounds, uri, args, applicationId)
-  return getViewletTitle(editorUid)
+  const [title, actionsUid] = await Promise.all([getViewletTitle(editorUid), getViewletActionsUid(editorUid)])
+  return { actionsUid, title }
 }

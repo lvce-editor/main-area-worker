@@ -289,3 +289,81 @@ test('renderEditorGroupActions should handle empty tabs array', () => {
 
   expect(result).toEqual([])
 })
+
+const createDiffGroup = (editorActions?: { readonly editorUid: number; readonly uid: number }, editorUid = 5): EditorGroup => {
+  return {
+    activeTabId: 1,
+    direction: 1,
+    id: 1,
+    isEmpty: false,
+    isFocused: true,
+    size: 100,
+    tabs: [
+      {
+        editorUid,
+        icon: '',
+        id: 1,
+        isDirty: false,
+        isPreview: false,
+        title: 'a.txt ↔ b.txt',
+        uri: 'diff://memfs:///a.txt<->memfs:///b.txt',
+        ...(editorActions && { editorActions }),
+      },
+    ],
+  }
+}
+
+test('renderEditorGroupActions should reference the actions root of the active editor', () => {
+  const group = createDiffGroup({ editorUid: 5, uid: 77 })
+
+  const result = renderEditorGroupActions(group, 0, false)
+
+  expect(result).toEqual([
+    {
+      childCount: 1,
+      className: 'EditorGroupActions',
+      role: 'toolbar',
+      type: VirtualDomElements.Div,
+    },
+    {
+      childCount: 0,
+      type: VirtualDomElements.Reference,
+      uid: 77,
+    },
+  ])
+})
+
+test('renderEditorGroupActions should render editor actions before the split button', () => {
+  const group = createDiffGroup({ editorUid: 5, uid: 77 })
+
+  const result = renderEditorGroupActions(group, 0, true)
+
+  expect(result[0]).toEqual({
+    childCount: 2,
+    className: 'EditorGroupActions',
+    role: 'toolbar',
+    type: VirtualDomElements.Div,
+  })
+  expect(result[1]).toEqual({
+    childCount: 0,
+    type: VirtualDomElements.Reference,
+    uid: 77,
+  })
+  expect(result[2]).toEqual(expect.objectContaining({ name: 'split-right', type: VirtualDomElements.Button }))
+})
+
+test('renderEditorGroupActions should ignore actions of a previous editor of the tab', () => {
+  const group = createDiffGroup({ editorUid: 4, uid: 77 }, 5)
+
+  const result = renderEditorGroupActions(group, 0, false)
+
+  expect(result).toEqual([])
+})
+
+test('renderEditorGroupActions should ignore actions while the tab has no editor', () => {
+  const group = createDiffGroup({ editorUid: -1, uid: 77 }, -1)
+
+  const result = renderEditorGroupActions(group, 0, false)
+
+  expect(result).toEqual([])
+})

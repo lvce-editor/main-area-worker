@@ -8,7 +8,7 @@ export const handleCreate = async (command: Extract<ViewletCommand, { type: 'cre
   // Safe to call - no visible side effects
 
   const { applicationId } = MainAreaStates.get(command.uid).newState
-  const title = await createViewlet(
+  const { actionsUid, title } = await createViewlet(
     command.viewletModuleId,
     command.editorUid,
     command.tabId,
@@ -22,7 +22,7 @@ export const handleCreate = async (command: Extract<ViewletCommand, { type: 'cre
   // Attachment is handled automatically by virtual DOM reference nodes
   const { newState: state, oldState } = MainAreaStates.get(command.uid)
 
-  const readyState = ViewletLifecycle.handleViewletReady(state, command.editorUid, title)
+  const readyState = ViewletLifecycle.handleViewletReady(state, command.editorUid, title, actionsUid)
   MainAreaStates.set(command.uid, oldState, readyState)
   return readyState
 }

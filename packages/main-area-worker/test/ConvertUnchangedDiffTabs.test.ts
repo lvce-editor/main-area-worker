@@ -148,6 +148,7 @@ test('convertDiffTabToEditor replaces the diff view with a text editor in the sa
     ['Layout.getModuleId', '/workspace/file.txt'],
     ['Layout.createViewlet', 'EditorText', tab.editorUid, 7, { height: 565, width: 800, x: 0, y: 35 }, '/workspace/file.txt'],
     ['Viewlet.getTitle', tab.editorUid],
+    ['Viewlet.getActionsUid', tab.editorUid],
     ['Viewlet.dispose', 42],
   ])
 })

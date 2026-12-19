@@ -122,8 +122,8 @@ export const convertDiffTabToEditor = async (context: AsyncCommandContext<MainAr
   await context.updateState(() => stateWithViewlet)
   const editorUid = findTabById(stateWithViewlet, item.tabId)?.tab.editorUid ?? -1
   if (editorUid !== -1) {
-    const renderedTitle = await createViewlet(viewletModuleId, editorUid, item.tabId, bounds, item.uri, undefined, applicationId)
-    await context.updateState((state) => ViewletLifecycle.handleViewletReady(state, editorUid, renderedTitle))
+    const created = await createViewlet(viewletModuleId, editorUid, item.tabId, bounds, item.uri, undefined, applicationId)
+    await context.updateState((state) => ViewletLifecycle.handleViewletReady(state, editorUid, created.title, created.actionsUid))
   }
   await disposeEditors([item.editorUid])
 }

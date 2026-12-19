@@ -6,7 +6,7 @@ import type { OpenInputOptions } from '../OpenInputOptions/OpenInputOptions.ts'
 import * as ApplicationRpc from '../ApplicationRpc/ApplicationRpc.ts'
 import { applyInitialCursorPosition } from '../ApplyInitialCursorPosition/ApplyInitialCursorPosition.ts'
 import * as Assert from '../Assert/Assert.ts'
-import { createViewletContent, getViewletTitle } from '../CreateViewlet/CreateViewlet.ts'
+import { createViewletContent, getViewletActionsUid, getViewletTitle } from '../CreateViewlet/CreateViewlet.ts'
 import { disposeEditors, flushDeferredDisposals } from '../DisposeEditors/DisposeEditors.ts'
 import { findTabById } from '../FindTabById/FindTabById.ts'
 import { findTabByUri } from '../FindTabByUri/FindTabByUri.ts'
@@ -322,9 +322,11 @@ export const openInputWithContext = async (context: AsyncCommandContext<MainArea
 
     const args = getViewletArgs(options)
     await createViewletContent(viewletModuleId, editorUid, tabId, bounds, uri, args, state.applicationId)
+    // The header actions are shown together with the editor, unlike the optional title.
+    const actionsUid = await getViewletActionsUid(editorUid)
 
     const latestState = context.getState()
-    let readyState = ViewletLifecycle.handleViewletReady(latestState, editorUid)
+    let readyState = ViewletLifecycle.handleViewletReady(latestState, editorUid, undefined, actionsUid)
 
     await context.updateState(() => readyState)
     // Focus commits the selected editor before targeting its DOM. Reuse that

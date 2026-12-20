@@ -31,6 +31,24 @@ test.each([
     name: 'not replace similar sibling paths',
     uri: 'file:///home/user2/documents/file.txt',
   },
+  {
+    expected: '~/repo/small/greeter.ts (Working Tree)',
+    homeDir: 'file:///home/user',
+    name: 'show the path and version of a source control working tree diff',
+    uri: 'diff://scm://?provider=git&group=working-tree&ref=HEAD&root=file%3A%2F%2F%2Fhome%2Fuser%2Frepo&file=small%2Fgreeter.ts<->file:///home/user/repo/small/greeter.ts',
+  },
+  {
+    expected: '~/repo/staged.ts (Index)',
+    homeDir: 'file:///home/user',
+    name: 'show the path and version of a staged source control diff',
+    uri: 'diff://scm://?provider=git&group=index&ref=HEAD&root=file%3A%2F%2F%2Fhome%2Fuser%2Frepo&file=staged.ts<->file:///home/user/repo/staged.ts',
+  },
+  {
+    expected: '/workspace/deleted-file.ts (Deleted)',
+    homeDir: 'file:///home/user',
+    name: 'show the path of a deleted file from the source control uri',
+    uri: 'diff://scm://?provider=git&group=working-tree&ref=HEAD&root=%2Fworkspace&file=deleted-file.ts<->untitled://',
+  },
 ] as const)('getTitle should $name', ({ expected, homeDir, uri }) => {
   expect(PathDisplay.getTitle(uri, homeDir)).toBe(expected)
 })
@@ -59,6 +77,32 @@ test.each([
     uri: 'inline-diff://data://before<->/path/to/file.txt',
   },
   { expected: 'file.ts (Working Tree)', name: 'format inline diffs without an explicit base uri', uri: 'inline-diff://file:///workspace/file.ts' },
+  {
+    expected: 'greeter.ts (Working Tree)',
+    name: 'return working tree label for source control diff uri',
+    uri: 'diff://scm://?provider=git&group=working-tree&ref=HEAD&root=%2Fworkspace&file=src%2Fgreeter.ts<->/workspace/src/greeter.ts',
+  },
+  {
+    expected: 'untracked.ts (Working Tree)',
+    name: 'return working tree label for untracked files',
+    uri: 'diff://scm://?provider=git&group=untracked&ref=HEAD&root=%2Fworkspace&file=untracked.ts<->/workspace/untracked.ts',
+  },
+  {
+    expected: 'staged.ts (Index)',
+    name: 'return index label for staged source control diff uri',
+    uri: 'diff://scm://?provider=git&group=index&ref=HEAD&root=%2Fworkspace&file=staged.ts<->/workspace/staged.ts',
+  },
+  {
+    expected: 'deleted-file.ts (Deleted)',
+    name: 'return deleted label for a deleted working tree file',
+    uri: 'diff://scm://?provider=git&group=working-tree&ref=HEAD&root=%2Fworkspace&file=deleted-file.ts<->untitled://',
+  },
+  {
+    expected: 'deleted-file.ts (Deleted)',
+    name: 'return deleted label for a staged deletion',
+    uri: 'diff://scm://?provider=git&group=index&ref=HEAD&root=%2Fworkspace&file=deleted-file.ts<->untitled://',
+  },
+  { expected: 'file.txt', name: 'keep basename labels of data diff uris', uri: 'diff://data://before<->/workspace/file.txt' },
 ] as const)('getLabel should $name', ({ expected, uri }) => {
   expect(PathDisplay.getLabel(uri)).toBe(expected)
 })

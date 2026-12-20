@@ -1,7 +1,6 @@
-export const getTitle = (uri: string, homeDir: string): string => {
-  if (!uri) {
-    return ''
-  }
+import { getSourceControlDiffDescription, getSourceControlDiffPath, parseSourceControlDiffUri } from '../SourceControlDiffUri/SourceControlDiffUri.ts'
+
+const getPathTitle = (uri: string, homeDir: string): string => {
   const normalizedHomeDir = homeDir.endsWith('/') ? homeDir.slice(0, -1) : homeDir
   if (
     uri.startsWith('file://') &&
@@ -11,6 +10,17 @@ export const getTitle = (uri: string, homeDir: string): string => {
     return `~${uri.slice(normalizedHomeDir.length)}`
   }
   return uri
+}
+
+export const getTitle = (uri: string, homeDir: string): string => {
+  if (!uri) {
+    return ''
+  }
+  const sourceControlDiff = parseSourceControlDiffUri(uri)
+  if (sourceControlDiff) {
+    return `${getPathTitle(getSourceControlDiffPath(sourceControlDiff), homeDir)} (${getSourceControlDiffDescription(sourceControlDiff)})`
+  }
+  return getPathTitle(uri, homeDir)
 }
 
 const getBasename = (uri: string): string => {
@@ -58,6 +68,10 @@ export const getLabel = (uri: string): string => {
   }
   if (uri.startsWith(inlineDiffPrefix)) {
     return getInlineDiffLabel(uri)
+  }
+  const sourceControlDiff = parseSourceControlDiffUri(uri)
+  if (sourceControlDiff) {
+    return `${getBasename(sourceControlDiff.left.file)} (${getSourceControlDiffDescription(sourceControlDiff)})`
   }
   return getBasename(uri)
 }

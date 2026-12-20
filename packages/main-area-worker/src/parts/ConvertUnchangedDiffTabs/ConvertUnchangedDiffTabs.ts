@@ -9,11 +9,13 @@ import { getDiffEditorUris } from '../GetDiffEditorUris/GetDiffEditorUris.ts'
 import { getViewletModuleIdForEditorInput } from '../GetViewletModuleIdForEditorInput/GetViewletModuleIdForEditorInput.ts'
 import * as PathDisplay from '../PathDisplay/PathDisplay.ts'
 import { getSelectedTabBounds } from '../SelectTab/GetSelectedTabBounds/GetSelectedTabBounds.ts'
+import { isSourceControlUri, parseSourceControlUri } from '../SourceControlDiffUri/SourceControlDiffUri.ts'
 import { updateTab } from '../UpdateTab/UpdateTab.ts'
 import { getUriTitle } from '../UpdateTabUriTitles/UpdateTabUriTitles.ts'
 import * as ViewletLifecycle from '../ViewletLifecycle/ViewletLifecycle.ts'
 
 const dataPrefix = 'data://'
+const headRef = 'HEAD'
 
 export interface UnchangedDiffTab {
   readonly editorInput: EditorInput
@@ -23,7 +25,7 @@ export interface UnchangedDiffTab {
 }
 
 interface DiffTabCandidate extends UnchangedDiffTab {
-  readonly contentBefore: string
+  readonly uriBefore: string
 }
 
 const readFile = async (applicationId: string | undefined, uri: string): Promise<string | undefined> => {
@@ -35,6 +37,31 @@ const readFile = async (applicationId: string | undefined, uri: string): Promise
   }
 }
 
+const readSourceControlFileBefore = async (applicationId: string | undefined, uri: string): Promise<string | undefined> => {
+  const { file, providerId, ref } = parseSourceControlUri(uri)
+  if (!providerId || !file || ref !== headRef) {
+    return undefined
+  }
+  try {
+    const content = await ApplicationRpc.invoke(applicationId, 'ExtensionHostSourceControl.getFileBefore', providerId, file)
+    return typeof content === 'string' ? content : undefined
+  } catch {
+    return undefined
+  }
+}
+
+// The original content is either embedded in a data uri or the HEAD version named by a source control uri.
+const readContentBefore = (applicationId: string | undefined, uriBefore: string): Promise<string | undefined> => {
+  if (uriBefore.startsWith(dataPrefix)) {
+    return Promise.resolve(uriBefore.slice(dataPrefix.length))
+  }
+  return readSourceControlFileBefore(applicationId, uriBefore)
+}
+
+const isSourceControlSnapshot = (uri: string): boolean => {
+  return uri.startsWith(dataPrefix) || isSourceControlUri(uri)
+}
+
 const getCandidates = (state: MainAreaState, isChanged: (uri: string) => boolean): readonly DiffTabCandidate[] => {
   const candidates: DiffTabCandidate[] = []
   for (const group of state.layout.groups) {
@@ -44,17 +71,17 @@ const getCandidates = (state: MainAreaState, isChanged: (uri: string) => boolean
         continue
       }
       const [uriLeft, uriRight] = uris
-      // Only source control diffs compare a data snapshot with a file. Comparisons of
+      // Only source control diffs compare an original version with a file. Comparisons of
       // two files keep showing the diff even when both files have the same content.
-      if (!uriRight || !uriLeft.startsWith(dataPrefix) || uriRight.startsWith(dataPrefix) || !isChanged(uriRight)) {
+      if (!uriRight || !isSourceControlSnapshot(uriLeft) || isSourceControlSnapshot(uriRight) || !isChanged(uriRight)) {
         continue
       }
       candidates.push({
-        contentBefore: uriLeft.slice(dataPrefix.length),
         editorInput: tab.editorInput,
         editorUid: tab.editorUid,
         tabId: tab.id,
         uri: uriRight,
+        uriBefore: uriLeft,
       })
     }
   }
@@ -68,9 +95,13 @@ export const getUnchangedDiffTabs = async (state: MainAreaState, isChanged: (uri
   if (candidates.length === 0) {
     return []
   }
-  const contents = await Promise.all(candidates.map((candidate) => readFile(state.applicationId, candidate.uri)))
+  const { applicationId } = state
+  const [contents, contentsBefore] = await Promise.all([
+    Promise.all(candidates.map((candidate) => readFile(applicationId, candidate.uri))),
+    Promise.all(candidates.map((candidate) => readContentBefore(applicationId, candidate.uriBefore))),
+  ])
   return candidates
-    .filter((candidate, index) => contents[index] === candidate.contentBefore)
+    .filter((candidate, index) => contents[index] !== undefined && contents[index] === contentsBefore[index])
     .map(({ editorInput, editorUid, tabId, uri }) => ({ editorInput, editorUid, tabId, uri }))
 }
 

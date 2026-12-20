@@ -180,3 +180,62 @@ test('convertDiffTabToEditor does nothing when the tab changed in the meantime',
   expect(getState()).toBe(state)
   expect(mockRpc.invocations).toEqual([])
 })
+
+const sourceControlDiffUri = 'diff://scm://?provider=git&group=working-tree&ref=HEAD&root=%2Fworkspace&file=src%2Ffile.txt<->/workspace/src/file.txt'
+
+test('getUnchangedDiffTabs compares source control diffs with the HEAD version from the provider', async () => {
+  using mockRpc = RendererWorker.registerMockRpc({
+    'ExtensionHostSourceControl.getFileBefore': async (providerId: string, file: string) =>
+      providerId === 'git' && file === 'src/file.txt' ? 'head' : 'other',
+    'FileSystem.readFile': async () => 'head',
+  })
+  const editorInput: EditorInput = { type: 'editor', uri: sourceControlDiffUri }
+  const state = createState([createTab(1, editorInput)])
+
+  const result = await getUnchangedDiffTabs(state, (uri) => uri === '/workspace/src/file.txt')
+
+  expect(result).toEqual([{ editorInput, editorUid: 42, tabId: 1, uri: '/workspace/src/file.txt' }])
+  expect(mockRpc.invocations).toEqual([
+    ['FileSystem.readFile', '/workspace/src/file.txt'],
+    ['ExtensionHostSourceControl.getFileBefore', 'git', 'src/file.txt'],
+  ])
+})
+
+test('getUnchangedDiffTabs keeps source control diffs whose file still differs from HEAD', async () => {
+  using _mockRpc = RendererWorker.registerMockRpc({
+    'ExtensionHostSourceControl.getFileBefore': async () => 'head',
+    'FileSystem.readFile': async () => 'changed',
+  })
+  const state = createState([createTab(1, { type: 'editor', uri: sourceControlDiffUri })])
+
+  const result = await getUnchangedDiffTabs(state, () => true)
+
+  expect(result).toEqual([])
+})
+
+test('getUnchangedDiffTabs keeps source control diffs when the HEAD version cannot be read', async () => {
+  using _mockRpc = RendererWorker.registerMockRpc({
+    'ExtensionHostSourceControl.getFileBefore': async () => {
+      throw new Error('no provider')
+    },
+    'FileSystem.readFile': async () => 'head',
+  })
+  const state = createState([createTab(1, { type: 'editor', uri: sourceControlDiffUri })])
+
+  const result = await getUnchangedDiffTabs(state, () => true)
+
+  expect(result).toEqual([])
+})
+
+test('getUnchangedDiffTabs does not ask providers for versions other than HEAD', async () => {
+  using mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.readFile': async () => '',
+  })
+  const uri = 'diff://scm://?provider=git&ref=index&file=a.txt<->/workspace/a.txt'
+  const state = createState([createTab(1, { type: 'editor', uri })])
+
+  const result = await getUnchangedDiffTabs(state, () => true)
+
+  expect(result).toEqual([])
+  expect(mockRpc.invocations).toEqual([['FileSystem.readFile', '/workspace/a.txt']])
+})

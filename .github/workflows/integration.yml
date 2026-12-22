@@ -10,6 +10,10 @@ name: Integration
     branches: [main]
   push:
     branches: [main]
+
+permissions:
+  contents: read
+
 jobs:
   integration:
     strategy:

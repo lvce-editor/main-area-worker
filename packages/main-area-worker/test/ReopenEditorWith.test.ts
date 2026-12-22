@@ -71,7 +71,7 @@ test('getViewProviderEntries returns text editor and matching registered provide
     ],
   })
 
-  await expect(getViewProviderEntries('file:///workspace/data.csv')).resolves.toEqual([
+  await expect(getViewProviderEntries('file:///workspace/data.csv')).resolves.toStrictEqual([
     {
       id: 'editor',
       label: 'Text Editor',
@@ -92,7 +92,7 @@ test('getViewProviderEntries falls back to text editor when provider lookup fail
     },
   })
 
-  await expect(getViewProviderEntries('file:///workspace/image.png')).resolves.toEqual([
+  await expect(getViewProviderEntries('file:///workspace/image.png')).resolves.toStrictEqual([
     {
       id: 'editor',
       label: 'Text Editor',
@@ -123,7 +123,7 @@ test('getViewProviderEntries falls back through provider title metadata', async 
 
   const entries = await getViewProviderEntries('file:///workspace/image.png')
 
-  expect(entries.map((entry) => entry.label)).toEqual(['Text Editor', 'Provider Title', 'Element Title', 'id-provider'])
+  expect(entries.map((entry) => entry.label)).toStrictEqual(['Text Editor', 'Provider Title', 'Element Title', 'id-provider'])
 })
 
 test('reopenEditorWith reopens an image preview as a text editor in the same tab', async () => {
@@ -153,7 +153,7 @@ test('reopenEditorWith reopens an image preview as a text editor in the same tab
     uri: 'file:///workspace/image.png',
   })
   expect(tab.editorUid).not.toBe(42)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['WebView.getEditorProviders'],
     [
       'ExtensionHostQuickPick.showQuickPick',
@@ -192,13 +192,13 @@ test('reopenEditorWith directly reopens an image preview as text when requested'
   await reopenEditorWith(context, 'editor')
 
   const tab = getState().layout.groups[0].tabs[0]
-  expect(tab.editorInput).toEqual({
+  expect(tab.editorInput).toStrictEqual({
     forceText: true,
     type: 'editor',
     uri: 'file:///workspace/image.png',
   })
   expect(tab).not.toHaveProperty('editorType')
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.getFileSize', 'file:///workspace/image.png'],
     ['Preferences.get', 'files.maxFileSizeMB'],
     ['Layout.createViewlet', 'Editor', tab.editorUid, 7, { height: 565, width: 800, x: 0, y: 35 }, 'file:///workspace/image.png'],
@@ -228,7 +228,7 @@ test('reopenEditorWith opens a selected registered provider', async () => {
   await reopenEditorWith(context)
 
   const tab = getState().layout.groups[0].tabs[0]
-  expect(tab.editorInput).toEqual({
+  expect(tab.editorInput).toStrictEqual({
     providerId: 'builtin.image-viewer',
     type: 'webview',
     uri: 'file:///workspace/image.png',
@@ -256,7 +256,7 @@ test('reopenEditorWith keeps the current editor when the quick pick is cancelled
   await reopenEditorWith(context)
 
   expect(getState()).toBe(initialState)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['WebView.getEditorProviders'],
     [
       'ExtensionHostQuickPick.showQuickPick',
@@ -275,7 +275,7 @@ test('reopenEditorWith does nothing when there is no active tab', async () => {
   await reopenEditorWith(context)
 
   expect(getState()).toBe(initialState)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('reopenEditorWith keeps the current editor when a provider has no module', async () => {

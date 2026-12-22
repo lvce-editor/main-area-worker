@@ -154,7 +154,7 @@ test('loadContent should preserve built-in metadata for a restored cookie import
   expect(restoredTab.icon).toBe('MaskIconRecordKey')
   expect(
     rendererRpc.invocations.filter(([command]) => !['Viewlet.getTitle', 'Viewlet.getActionsUid', 'Layout.renderMainAreaPending'].includes(command)),
-  ).toEqual([
+  ).toStrictEqual([
     ['Workspace.getHomeDir'],
     ['Layout.getModuleId', 'cookie-import-view:///'],
     [
@@ -166,7 +166,7 @@ test('loadContent should preserve built-in metadata for a restored cookie import
       'cookie-import-view:///',
     ],
   ])
-  expect(iconRpc.invocations).toEqual([])
+  expect(iconRpc.invocations).toStrictEqual([])
 })
 
 test('loadContent should add pretty uri titles for restored file tabs under the home dir', async () => {
@@ -215,7 +215,7 @@ test('loadContent should add pretty uri titles for restored file tabs under the 
   expect(result.layout.groups[0].tabs[0].title).toBe('file.md')
   expect(result.layout.groups[0].tabs[0].uriTitle).toBe('~/Documents/file.md')
   expect(rendererRpc.invocations).toContainEqual(['Workspace.getHomeDir'])
-  expect(iconRpc.invocations).toEqual([['IconTheme.getIcons', [{ name: 'file.md', type: 1 }]]])
+  expect(iconRpc.invocations).toStrictEqual([['IconTheme.getIcons', [{ name: 'file.md', type: 1 }]]])
 })
 
 test('loadContent should normalize legacy string directions', async () => {
@@ -560,7 +560,7 @@ test('loadContent should load icon theme for tabs with uri', async () => {
 
   const result = await LoadContent.loadContent(state, savedState)
 
-  expect(mockRpc.invocations).toEqual([['IconTheme.getIcons', [{ name: 'script.ts', type: 1 }]]])
+  expect(mockRpc.invocations).toStrictEqual([['IconTheme.getIcons', [{ name: 'script.ts', type: 1 }]]])
   expect(result.layout.groups[0].tabs[0].icon).toBe('file-icon-typescript')
 })
 
@@ -609,7 +609,7 @@ test('loadContent should load icons for multiple tabs', async () => {
 
   const result = await LoadContent.loadContent(state, savedState)
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'IconTheme.getIcons',
       [
@@ -661,7 +661,7 @@ test('loadContent should update fileIconCache with loaded icons', async () => {
 
   const result = await LoadContent.loadContent(state, savedState)
 
-  expect(mockRpc.invocations).toEqual([['IconTheme.getIcons', [{ name: 'script.ts', type: 1 }]]])
+  expect(mockRpc.invocations).toStrictEqual([['IconTheme.getIcons', [{ name: 'script.ts', type: 1 }]]])
   expect(result.fileIconCache['/path/to/script.ts']).toBe('file-icon-typescript')
 })
 
@@ -704,7 +704,7 @@ test('loadContent should handle icon loading failure gracefully', async () => {
   const result = await LoadContent.loadContent(state, savedState)
 
   // Should still return valid layout even if icon loading fails
-  expect(mockRpc.invocations).toEqual([['IconTheme.getIcons', [{ name: 'script.ts', type: 1 }]]])
+  expect(mockRpc.invocations).toStrictEqual([['IconTheme.getIcons', [{ name: 'script.ts', type: 1 }]]])
   expect(result.layout.groups).toHaveLength(1)
   expect(result.layout.groups[0].tabs).toHaveLength(1)
   expect(result.layout.groups[0].tabs[0].title).toBe('script.ts')
@@ -765,7 +765,7 @@ test('loadContent should load icons for tabs in multiple groups', async () => {
 
   const result = await LoadContent.loadContent(state, savedState)
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'IconTheme.getIcons',
       [
@@ -832,17 +832,17 @@ test('loadContent should restore extension detail tabs with the correct editor i
 
   expect(result.layout.groups[0].tabs[0]).not.toHaveProperty('editorType')
   expect(result.layout.groups[0].tabs[1]).not.toHaveProperty('editorType')
-  expect(result.layout.groups[0].tabs[0].editorInput).toEqual({
+  expect(result.layout.groups[0].tabs[0].editorInput).toStrictEqual({
     extensionId: 'theme-ayu',
     type: 'extension-detail-view',
   })
-  expect(result.layout.groups[0].tabs[1].editorInput).toEqual({
+  expect(result.layout.groups[0].tabs[1].editorInput).toStrictEqual({
     extensionId: 'chat',
     type: 'extension-detail-view',
   })
   expect(
     rendererRpc.invocations.filter(([command]) => !['Viewlet.getTitle', 'Viewlet.getActionsUid', 'Layout.renderMainAreaPending'].includes(command)),
-  ).toEqual([
+  ).toStrictEqual([
     ['Workspace.getHomeDir'],
     [
       'Layout.createViewlet',
@@ -853,7 +853,7 @@ test('loadContent should restore extension detail tabs with the correct editor i
       'extension-detail:///chat',
     ],
   ])
-  expect(iconRpc.invocations).toEqual([])
+  expect(iconRpc.invocations).toStrictEqual([])
 })
 
 test('loadContent should normalize stale extension detail editor inputs from saved state', async () => {
@@ -905,13 +905,13 @@ test('loadContent should normalize stale extension detail editor inputs from sav
 
   expect(restoredTab.uri).toBe('extension-detail:///chat')
   expect(restoredTab).not.toHaveProperty('editorType')
-  expect(restoredTab.editorInput).toEqual({
+  expect(restoredTab.editorInput).toStrictEqual({
     extensionId: 'chat',
     type: 'extension-detail-view',
   })
   expect(
     rendererRpc.invocations.filter(([command]) => !['Viewlet.getTitle', 'Viewlet.getActionsUid', 'Layout.renderMainAreaPending'].includes(command)),
-  ).toEqual([
+  ).toStrictEqual([
     ['Workspace.getHomeDir'],
     [
       'Layout.createViewlet',
@@ -922,5 +922,5 @@ test('loadContent should normalize stale extension detail editor inputs from sav
       'extension-detail:///chat',
     ],
   ])
-  expect(iconRpc.invocations).toEqual([])
+  expect(iconRpc.invocations).toStrictEqual([])
 })

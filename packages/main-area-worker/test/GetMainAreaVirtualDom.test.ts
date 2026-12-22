@@ -34,7 +34,7 @@ test('getMainAreaVirtualDom should return correct structure for single group', (
   }
   const result = getMainAreaVirtualDom(layout, { splitButtonEnabled: true })
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'Main',
@@ -168,7 +168,7 @@ test('getMainAreaVirtualDom should hide the close button for a single empty grou
 
   const result = getMainAreaVirtualDom(layout, { splitButtonEnabled: true })
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'Main',
@@ -401,7 +401,7 @@ test('getMainAreaVirtualDom should preserve direct child counts for a restored n
 
   expect(result[1].childCount).toBe(3)
   expect(nestedSegment?.childCount).toBe(3)
-  expect(restoredLayout.groups.map((group) => group.size)).toEqual([50, 25, 25])
+  expect(restoredLayout.groups.map((group) => group.size)).toStrictEqual([50, 25, 25])
   expect(result.some((node) => node.text === 'undefined')).toBe(false)
 })
 
@@ -457,7 +457,7 @@ test('getMainAreaVirtualDom should render a sash corner for an aligned grid', ()
   const sashCorner = result.find((node) => node.className === 'SashCorner')
   const nestedSegments = result.filter((node) => node.className?.endsWith('-Segment'))
 
-  expect(sashCorner).toEqual({
+  expect(sashCorner).toStrictEqual({
     childCount: 0,
     className: 'SashCorner',
     onPointerDown: DomEventListenerFunctions.HandleSashCornerPointerDown,
@@ -465,7 +465,7 @@ test('getMainAreaVirtualDom should render a sash corner for an aligned grid', ()
     type: VirtualDomElements.Button,
   })
   expect(result[1].childCount).toBe(4) // two nested segments, one sash, and the corner
-  expect(nestedSegments.map((node) => node.childCount)).toEqual([3, 3])
+  expect(nestedSegments.map((node) => node.childCount)).toStrictEqual([3, 3])
 })
 
 test('getMainAreaVirtualDom should handle empty groups array', () => {
@@ -477,7 +477,7 @@ test('getMainAreaVirtualDom should handle empty groups array', () => {
   const result = getMainAreaVirtualDom(layout)
 
   expect(result).toHaveLength(2) // 1 (Main) + 1 (EditorGroupsContainer)
-  expect(result[1]).toEqual({
+  expect(result[1]).toStrictEqual({
     childCount: 0,
     className: ClassNames.EDITOR_GROUPS_CONTAINER,
     'data-groupId': '',
@@ -506,7 +506,7 @@ test('getMainAreaVirtualDom should render a drag overlay', () => {
 
   expect(result[0].childCount).toBe(2)
   expect(result[1].childCount).toBe(0)
-  expect(result.at(-1)).toEqual({
+  expect(result.at(-1)).toStrictEqual({
     childCount: 0,
     className: 'DragOverlay',
     type: VirtualDomElements.Div,

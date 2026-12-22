@@ -8,7 +8,7 @@ test('create should return sash id in before:after format', () => {
 
 test('parse should parse valid sash id', () => {
   const result = SashId.parse('1:2')
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     afterGroupId: 2,
     beforeGroupId: 1,
   })

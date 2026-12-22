@@ -44,7 +44,7 @@ test('returns the loaded active tab from every visible editor group', () => {
     },
   }
 
-  expect(getMountedViewletUids(state)).toEqual([102, 103])
+  expect(getMountedViewletUids(state)).toStrictEqual([102, 103])
 })
 
 test('excludes loading, error, missing, and uncreated active tabs', () => {
@@ -62,5 +62,5 @@ test('excludes loading, error, missing, and uncreated active tabs', () => {
     },
   }
 
-  expect(getMountedViewletUids(state)).toEqual([])
+  expect(getMountedViewletUids(state)).toStrictEqual([])
 })

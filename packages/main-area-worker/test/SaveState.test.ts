@@ -8,10 +8,10 @@ import { tryRestoreLayout } from '../src/parts/TryRestoreLayout/TryRestoreLayout
 test('saveState should save layout from default state', () => {
   const state: MainAreaState = createDefaultState()
   const result: SavedState = saveState(state)
-  expect(result.layout).toEqual(state.layout)
+  expect(result.layout).toStrictEqual(state.layout)
   expect(result.layout.activeGroupId).toBe(-1)
   expect(result.layout.direction).toBe(1)
-  expect(result.layout.groups).toEqual([])
+  expect(result.layout.groups).toStrictEqual([])
 })
 
 test('saveState should save layout with custom configuration', () => {
@@ -43,7 +43,7 @@ test('saveState should save layout with custom configuration', () => {
     },
   }
   const result: SavedState = saveState(state)
-  expect(result.layout).toEqual(state.layout)
+  expect(result.layout).toStrictEqual(state.layout)
   expect(result.layout.activeGroupId).toBe(2)
   expect(result.layout.direction).toBe(2)
   expect(result.layout.groups).toHaveLength(1)
@@ -92,8 +92,8 @@ test('saveState should only save layout, not other state properties', () => {
     uid: 999,
   }
   const result: SavedState = saveState(state)
-  expect(result.layout.direction).toEqual(state.layout.direction)
-  expect(result.layout.groups).toEqual(state.layout.groups)
+  expect(result.layout.direction).toStrictEqual(state.layout.direction)
+  expect(result.layout.groups).toStrictEqual(state.layout.groups)
   expect(result).not.toHaveProperty('assetDir')
   expect(result).not.toHaveProperty('disposed')
   expect(result).not.toHaveProperty('platform')
@@ -258,7 +258,7 @@ test('saveState should preserve editorInput for custom tabs', () => {
 
   const result: SavedState = saveState(state)
 
-  expect(result.layout.groups[0].tabs[0].editorInput).toEqual({
+  expect(result.layout.groups[0].tabs[0].editorInput).toStrictEqual({
     type: 'diff-editor',
     uriLeft: 'file:///left.ts',
     uriRight: 'file:///right.ts',
@@ -300,7 +300,7 @@ test('saveState should preserve process explorer editor input', () => {
 
   const result: SavedState = saveState(state)
 
-  expect(result.layout.groups[0].tabs[0].editorInput).toEqual({
+  expect(result.layout.groups[0].tabs[0].editorInput).toStrictEqual({
     type: 'process-explorer',
   })
 })
@@ -342,7 +342,7 @@ test('saveState should normalize extension detail tabs based on URI', () => {
   const result: SavedState = saveState(state)
 
   expect(result.layout.groups[0].tabs[0]).not.toHaveProperty('editorType')
-  expect(result.layout.groups[0].tabs[0].editorInput).toEqual({
+  expect(result.layout.groups[0].tabs[0].editorInput).toStrictEqual({
     extensionId: 'chat',
     type: 'extension-detail-view',
   })
@@ -383,7 +383,7 @@ test('saveState should save layout with empty groups', () => {
   }
   const result: SavedState = saveState(state)
   expect(result.layout.groups).toHaveLength(1)
-  expect(result.layout.groups[0]).toEqual({
+  expect(result.layout.groups[0]).toStrictEqual({
     activeTabId: -1,
     direction: 1,
     id: 1,
@@ -543,7 +543,7 @@ test('saveState should preserve groups that become empty after filtering untitle
   expect(result.layout.groups).toHaveLength(2)
   expect(result.layout.groups[0].id).toBe(1)
   expect(result.layout.groups[0].tabs[0].title).toBe('File 1')
-  expect(result.layout.groups[1]).toEqual({
+  expect(result.layout.groups[1]).toStrictEqual({
     activeTabId: -1,
     direction: 1,
     id: 2,
@@ -585,7 +585,7 @@ test('saveState should preserve activeGroupId when active group becomes empty af
   }
   const result: SavedState = saveState(state)
   expect(result.layout.groups).toHaveLength(1)
-  expect(result.layout.groups[0]).toEqual({
+  expect(result.layout.groups[0]).toStrictEqual({
     activeTabId: -1,
     direction: 1,
     id: 1,
@@ -757,7 +757,7 @@ test('saveState should handle complex scenario with multiple groups and mixed ta
   }
   const result: SavedState = saveState(state)
   expect(result.layout.groups).toHaveLength(3)
-  expect(result.layout.groups[0]).toEqual({
+  expect(result.layout.groups[0]).toStrictEqual({
     activeTabId: -1,
     direction: 2,
     id: 1,
@@ -831,7 +831,7 @@ test('saveState should not persist live editor instance state', () => {
   expect(savedTab.editorUid).toBe(-1)
   expect(savedTab.loadingState).toBeUndefined()
   expect(savedTab.errorMessage).toBeUndefined()
-  expect(savedTab.editorInput).toEqual({
+  expect(savedTab.editorInput).toStrictEqual({
     type: 'editor',
     uri: '/tmp/active.ts',
   })

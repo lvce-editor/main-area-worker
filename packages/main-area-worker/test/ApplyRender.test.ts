@@ -16,7 +16,7 @@ test('applyRender should return empty array when diffResult is empty', () => {
 
   const result = ApplyRender.applyRender(oldState, newState, [])
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('applyRender should return commands when diffResult contains RenderItems', () => {
@@ -85,7 +85,7 @@ test('applyRender reveals the active tab after applying DOM and CSS changes', ()
 
   const result = ApplyRender.applyRender(oldState, newState, [DiffType.RenderIncremental, DiffType.RenderCss, DiffType.RenderActiveTabVisibility])
 
-  expect(result.map((command) => command[0])).toEqual([ViewletCommand.SetPatches, ViewletCommand.SetCss, 'Viewlet.scrollSelectorIntoView'])
+  expect(result.map((command) => command[0])).toStrictEqual([ViewletCommand.SetPatches, ViewletCommand.SetCss, 'Viewlet.scrollSelectorIntoView'])
 })
 
 test('applyRender should throw error when diffResult contains unknown diffType', () => {
@@ -122,7 +122,7 @@ test('applyRender should omit renderers that produce no commands', async () => {
     },
   }
 
-  expect(ApplyRender.applyRender(oldState, newState, [DiffType.RenderPendingViewletUpdate])).toEqual([])
+  expect(ApplyRender.applyRender(oldState, newState, [DiffType.RenderPendingViewletUpdate])).toStrictEqual([])
   await jest.advanceTimersByTimeAsync(75)
-  expect(mockRpc.invocations).toEqual([['Viewlet.dispose', 1]])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.dispose', 1]])
 })

@@ -49,9 +49,9 @@ test('refreshFileIcons should update stored states after icon theme worker is re
   await refreshFileIcons()
 
   const { newState } = MainAreaStates.get(state.uid)
-  expect(mockRpc.invocations).toEqual([['IconTheme.getIcons', [{ name: 'script.ts', type: 1 }]]])
+  expect(mockRpc.invocations).toStrictEqual([['IconTheme.getIcons', [{ name: 'script.ts', type: 1 }]]])
   expect(newState.layout.groups[0].tabs[0].icon).toBe('file-icon-typescript')
-  expect(newState.fileIconCache).toEqual({
+  expect(newState.fileIconCache).toStrictEqual({
     '/path/to/script.ts': 'file-icon-typescript',
   })
 

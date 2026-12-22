@@ -85,7 +85,7 @@ test('updateTab returns unchanged state when tab not found', () => {
   const state = createStateWithTab()
   const result = LoadTabContent.updateTab(state, 999, {})
 
-  expect(result).toEqual(state)
+  expect(result).toStrictEqual(state)
 })
 
 test('loadTabContentAsync loads content successfully', async () => {
@@ -110,7 +110,7 @@ test('loadTabContentAsync loads content successfully', async () => {
   expect(tab?.loadingState).toBe(3)
   expect(tab?.errorMessage).toBeUndefined()
   expect(mockRpc.invocations).toHaveLength(1)
-  expect(mockRpc.invocations[0]).toEqual(['FileSystem.readFile', '/test/file.txt'])
+  expect(mockRpc.invocations[0]).toStrictEqual(['FileSystem.readFile', '/test/file.txt'])
 })
 
 test('loadTabContentAsync handles error', async () => {
@@ -158,7 +158,7 @@ test('loadTabContentAsync renders binary read errors with the binary placeholder
   const tab = LoadTabContent.findTab(result, 1)
 
   expect(tab?.loadingState).toBe(4)
-  expect(tab?.editorInput).toEqual({ type: 'binary', uri: '/test/esbuild' })
+  expect(tab?.editorInput).toStrictEqual({ type: 'binary', uri: '/test/esbuild' })
   expect(tab?.errorMessage).toBeUndefined()
   expect(mockRpc.invocations).toHaveLength(1)
 })

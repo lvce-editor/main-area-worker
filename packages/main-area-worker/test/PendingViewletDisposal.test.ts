@@ -23,13 +23,13 @@ test('pending viewlet update focuses the replacement, schedules disposal, and is
   }
 
   expect(modules[2](oldState, newState)).toBe(false)
-  expect(renderPendingViewletUpdate(oldState, newState)).toEqual(['Viewlet.setFocusContext', 122, 12, 0, 122, 'Editor'])
+  expect(renderPendingViewletUpdate(oldState, newState)).toStrictEqual(['Viewlet.setFocusContext', 122, 12, 0, 122, 'Editor'])
   expect(newState.pendingViewletUpdate).toBeUndefined()
   expect(modules[2](oldState, newState)).toBe(true)
 
   await jest.advanceTimersByTimeAsync(60)
 
-  expect(mockRpc.invocations).toEqual([['Viewlet.dispose', 123]])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.dispose', 123]])
 })
 
 test('pending viewlet update without replacement only schedules disposal', async () => {
@@ -45,12 +45,12 @@ test('pending viewlet update without replacement only schedules disposal', async
     },
   }
 
-  expect(renderPendingViewletUpdate(oldState, newState)).toEqual([])
+  expect(renderPendingViewletUpdate(oldState, newState)).toStrictEqual([])
   expect(newState.pendingViewletUpdate).toBeUndefined()
 
   await jest.advanceTimersByTimeAsync(60)
 
-  expect(mockRpc.invocations).toEqual([['Viewlet.dispose', 123]])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.dispose', 123]])
 })
 
 test('stale pending viewlet updates are ignored after the first render', async () => {
@@ -67,10 +67,10 @@ test('stale pending viewlet updates are ignored after the first render', async (
     },
   }
 
-  expect(renderPendingViewletUpdate(oldState, newState)).toEqual(['Viewlet.setFocusContext', 122, 12, 0, 122, 'Editor'])
-  expect(renderPendingViewletUpdate(oldState, newState)).toEqual([])
+  expect(renderPendingViewletUpdate(oldState, newState)).toStrictEqual(['Viewlet.setFocusContext', 122, 12, 0, 122, 'Editor'])
+  expect(renderPendingViewletUpdate(oldState, newState)).toStrictEqual([])
 
   await jest.advanceTimersByTimeAsync(60)
 
-  expect(mockRpc.invocations).toEqual([['Viewlet.dispose', 123]])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.dispose', 123]])
 })

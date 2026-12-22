@@ -66,7 +66,7 @@ afterEach(async () => {
 
 test('holds the outgoing reference, makes its container inert, and preserves the selected icon', async () => {
   const state = commit(select(initial(), 2))
-  expect(getMountedViewletUids(state)).toEqual([101, 104])
+  expect(getMountedViewletUids(state)).toStrictEqual([101, 104])
   const dom = renderEditorGroup(state.layout.groups[0], 0)
   expect(dom).toContainEqual(expect.objectContaining({ className: 'EditorContainer', inert: true }))
   expect(dom).toContainEqual(expect.objectContaining({ uid: 101 }))
@@ -76,7 +76,7 @@ test('holds the outgoing reference, makes its container inert, and preserves the
   await jest.advanceTimersByTimeAsync(1)
   const expired = MainAreaStates.get(1).newState
   expect(expired.layout.groups[0].paintHold).toBeUndefined()
-  expect(getMountedViewletUids(expired)).toEqual([104])
+  expect(getMountedViewletUids(expired)).toStrictEqual([104])
   expect(renderEditorGroup(expired.layout.groups[0], 0)).not.toContainEqual(expect.objectContaining({ uid: 101 }))
   expect(invoke).toHaveBeenCalledWith('render', 1)
 })
@@ -117,9 +117,9 @@ test('split groups expire independently', async () => {
   await jest.advanceTimersByTimeAsync(50)
   commit(select(left, 5, 2))
   await jest.advanceTimersByTimeAsync(50)
-  expect(getMountedViewletUids(MainAreaStates.get(1).newState)).toEqual([104])
+  expect(getMountedViewletUids(MainAreaStates.get(1).newState)).toStrictEqual([104])
   await jest.advanceTimersByTimeAsync(50)
-  expect(getMountedViewletUids(MainAreaStates.get(1).newState)).toEqual([])
+  expect(getMountedViewletUids(MainAreaStates.get(1).newState)).toStrictEqual([])
 })
 
 test('closing a group or disposing the component cancels its timer', async () => {

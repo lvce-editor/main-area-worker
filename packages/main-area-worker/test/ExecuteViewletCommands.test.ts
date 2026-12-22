@@ -25,7 +25,7 @@ test('executeViewletCommands handles attach, detach, dispose, and bounds command
     { bounds, instanceId: 4, type: 'setBounds' },
   ])
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Layout.attachViewlet', '.EditorGroupsContainer, .EditorGroup', 1],
     ['Viewlet.detach', 2],
     ['Viewlet.dispose', 3],
@@ -72,7 +72,7 @@ test('executeViewletCommands creates a viewlet and marks its tab ready', async (
 
   await executeViewletCommands([{ bounds, editorUid: 7, tabId: 1, type: 'create', uid: 0, uri: undefined, viewletModuleId: 'Editor' }])
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Layout.createViewlet', 'Editor', 7, 1, bounds, ''],
     ['Viewlet.getTitle', 7],
     ['Viewlet.getActionsUid', 7],

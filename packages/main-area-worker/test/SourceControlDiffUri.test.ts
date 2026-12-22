@@ -8,7 +8,7 @@ import {
 } from '../src/parts/SourceControlDiffUri/SourceControlDiffUri.ts'
 
 test('parseSourceControlUri reads all parameters', () => {
-  expect(parseSourceControlUri('scm://?provider=git&group=index&ref=HEAD&root=%2Fws&file=a%26b.ts')).toEqual({
+  expect(parseSourceControlUri('scm://?provider=git&group=index&ref=HEAD&root=%2Fws&file=a%26b.ts')).toStrictEqual({
     file: 'a&b.ts',
     groupId: 'index',
     providerId: 'git',
@@ -18,7 +18,7 @@ test('parseSourceControlUri reads all parameters', () => {
 })
 
 test('parseSourceControlUri returns empty values without a query', () => {
-  expect(parseSourceControlUri('scm://')).toEqual({ file: '', groupId: '', providerId: '', ref: '', root: '' })
+  expect(parseSourceControlUri('scm://')).toStrictEqual({ file: '', groupId: '', providerId: '', ref: '', root: '' })
 })
 
 test('isSourceControlUri detects scm uris only', () => {
@@ -27,7 +27,7 @@ test('isSourceControlUri detects scm uris only', () => {
 })
 
 test('parseSourceControlDiffUri splits the left source control uri and the right uri', () => {
-  expect(parseSourceControlDiffUri('diff://scm://?provider=git&ref=HEAD&root=%2Fws&file=a.ts<->/ws/a.ts')).toEqual({
+  expect(parseSourceControlDiffUri('diff://scm://?provider=git&ref=HEAD&root=%2Fws&file=a.ts<->/ws/a.ts')).toStrictEqual({
     left: { file: 'a.ts', groupId: '', providerId: 'git', ref: 'HEAD', root: '/ws' },
     uriRight: '/ws/a.ts',
   })

@@ -207,7 +207,7 @@ test('resolves an opt-in drop session by id', async () => {
 
   await handleDrop(context, 17)
 
-  expect(dragRpc.invocations).toEqual([['DragAndDrop.getDroppedItemsByDropId', 17, false]])
+  expect(dragRpc.invocations).toStrictEqual([['DragAndDrop.getDroppedItemsByDropId', 17, false]])
 })
 
 test('opens a dropped explorer uri', async () => {
@@ -286,7 +286,7 @@ test.each([
     expect(getState().dragOverlay).toBeUndefined()
     expect(getState().layout.direction).toBe(expectedDirection)
     expect(getState().layout.groups).toHaveLength(2)
-    expect(getState().layout.groups.map((group) => group.tabs.map((tab) => tab.uri))).toEqual(expectedUris)
+    expect(getState().layout.groups.map((group) => group.tabs.map((tab) => tab.uri))).toStrictEqual(expectedUris)
     expect(getState().layout.activeGroupId).toBe(getState().layout.groups[expectedActiveGroupIndex].id)
   },
 )
@@ -300,7 +300,7 @@ test('opens a center-dropped explorer uri in the existing group', async () => {
 
   expect(getState().dragOverlay).toBeUndefined()
   expect(getState().layout.groups).toHaveLength(1)
-  expect(getState().layout.groups.map((group) => group.tabs.map((tab) => tab.uri))).toEqual([
+  expect(getState().layout.groups.map((group) => group.tabs.map((tab) => tab.uri))).toStrictEqual([
     ['file:///workspace/original.txt', 'file:///workspace/dropped.txt'],
   ])
 })
@@ -312,7 +312,7 @@ test('opens a center-dropped explorer uri in the editor group under the pointer'
 
   await handleDrop(context, 1)
 
-  expect(getState().layout.groups.map((group) => group.tabs.map((tab) => tab.uri))).toEqual([
+  expect(getState().layout.groups.map((group) => group.tabs.map((tab) => tab.uri))).toStrictEqual([
     ['file:///workspace/left.txt'],
     ['file:///workspace/right.txt', 'file:///workspace/dropped.txt'],
   ])
@@ -326,7 +326,7 @@ test('splits the editor group under the pointer when dropping on its right edge'
 
   await handleDrop(context, 1)
 
-  expect(getState().layout.groups.map((group) => group.tabs.map((tab) => tab.uri))).toEqual([
+  expect(getState().layout.groups.map((group) => group.tabs.map((tab) => tab.uri))).toStrictEqual([
     ['file:///workspace/left.txt'],
     ['file:///workspace/right.txt'],
     ['file:///workspace/dropped.txt'],
@@ -352,7 +352,7 @@ test('opens a dropped explorer uri without splitting for an unknown overlay dire
 
   expect(getState().dragOverlay).toBeUndefined()
   expect(getState().layout.groups).toHaveLength(1)
-  expect(getState().layout.groups[0].tabs.map((tab) => tab.uri)).toEqual(['file:///workspace/original.txt', 'file:///workspace/dropped.txt'])
+  expect(getState().layout.groups[0].tabs.map((tab) => tab.uri)).toStrictEqual(['file:///workspace/original.txt', 'file:///workspace/dropped.txt'])
 })
 
 test('opens an already-open explorer uri in the new split group', async () => {
@@ -363,7 +363,7 @@ test('opens an already-open explorer uri in the new split group', async () => {
 
   await handleDrop(context, 1)
 
-  expect(getState().layout.groups.map((group) => group.tabs.map((tab) => tab.uri))).toEqual([[uri], [uri]])
+  expect(getState().layout.groups.map((group) => group.tabs.map((tab) => tab.uri))).toStrictEqual([[uri], [uri]])
   expect(getState().layout.activeGroupId).toBe(getState().layout.groups[1].id)
 })
 
@@ -379,7 +379,10 @@ test('moves an internally dragged tab into the new split group', async () => {
   await handleDrop(context, 1)
 
   expect(getState().dragOverlay).toBeUndefined()
-  expect(getState().layout.groups.map((group) => group.tabs.map((tab) => tab.uri))).toEqual([['/workspace/second.txt'], ['/workspace/first.txt']])
+  expect(getState().layout.groups.map((group) => group.tabs.map((tab) => tab.uri))).toStrictEqual([
+    ['/workspace/second.txt'],
+    ['/workspace/first.txt'],
+  ])
   expect(getState().layout.activeGroupId).toBe(getState().layout.groups[1].id)
   expect(getState().pointerDownGroupIndex).toBe(-1)
   expect(getState().pointerDownTabIndex).toBe(-1)
@@ -398,7 +401,7 @@ test('does not split when the only open editor is internally dragged to an edge'
 
   expect(getState().dragOverlay).toBeUndefined()
   expect(getState().layout.groups).toHaveLength(1)
-  expect(getState().layout.groups[0].tabs.map((tab) => tab.uri)).toEqual(['/workspace/original.txt'])
+  expect(getState().layout.groups[0].tabs.map((tab) => tab.uri)).toStrictEqual(['/workspace/original.txt'])
   expect(getState().pointerDownGroupIndex).toBe(-1)
   expect(getState().pointerDownTabIndex).toBe(-1)
 })
@@ -414,7 +417,7 @@ test('does not move an internally dragged tab when it is dropped in its current 
 
   await handleDrop(context, 1)
 
-  expect(getState().layout.groups.map((group) => group.tabs.map((tab) => tab.uri))).toEqual([['/workspace/first.txt', '/workspace/second.txt']])
+  expect(getState().layout.groups.map((group) => group.tabs.map((tab) => tab.uri))).toStrictEqual([['/workspace/first.txt', '/workspace/second.txt']])
   expect(getState().pointerDownGroupIndex).toBe(-1)
   expect(getState().pointerDownTabIndex).toBe(-1)
 })
@@ -431,7 +434,7 @@ test('reorders an internally dragged tab before the first tab', async () => {
 
   await handleDrop(context, 1)
 
-  expect(getState().layout.groups[0].tabs.map((tab) => tab.uri)).toEqual(['/workspace/second.txt', '/workspace/first.txt'])
+  expect(getState().layout.groups[0].tabs.map((tab) => tab.uri)).toStrictEqual(['/workspace/second.txt', '/workspace/first.txt'])
   expect(getState().layout.groups[0].activeTabId).toBe(3)
   expect(getState().tabDropIndicator).toBeUndefined()
   expect(getState().pointerDownGroupIndex).toBe(-1)
@@ -450,7 +453,7 @@ test('reorders an internally dragged tab after the final tab', async () => {
 
   await handleDrop(context, 1)
 
-  expect(getState().layout.groups[0].tabs.map((tab) => tab.uri)).toEqual(['/workspace/second.txt', '/workspace/first.txt'])
+  expect(getState().layout.groups[0].tabs.map((tab) => tab.uri)).toStrictEqual(['/workspace/second.txt', '/workspace/first.txt'])
   expect(getState().tabDropIndicator).toBeUndefined()
 })
 
@@ -467,7 +470,7 @@ test('inserts an internally dragged tab at a specific position in another group'
 
   await handleDrop(context, 1)
 
-  expect(getState().layout.groups.map((group) => group.tabs.map((tab) => tab.uri))).toEqual([
+  expect(getState().layout.groups.map((group) => group.tabs.map((tab) => tab.uri))).toStrictEqual([
     ['file:///workspace/left.txt', 'file:///workspace/right.txt'],
   ])
   expect(getState().layout.activeGroupId).toBe(3)
@@ -484,7 +487,7 @@ test('does not move an internally dragged tab when there is no drop target', asy
 
   await handleDrop(context, 1)
 
-  expect(getState().layout.groups.map((group) => group.tabs.map((tab) => tab.uri))).toEqual([['/workspace/first.txt', '/workspace/second.txt']])
+  expect(getState().layout.groups.map((group) => group.tabs.map((tab) => tab.uri))).toStrictEqual([['/workspace/first.txt', '/workspace/second.txt']])
   expect(getState().pointerDownGroupIndex).toBe(-1)
   expect(getState().pointerDownTabIndex).toBe(-1)
 })
@@ -497,7 +500,7 @@ test('opens multiple dropped explorer uris in the new split group in source orde
 
   await handleDrop(context, 1)
 
-  expect(getState().layout.groups.map((group) => group.tabs.map((tab) => tab.uri))).toEqual([['file:///workspace/original.txt'], uris])
+  expect(getState().layout.groups.map((group) => group.tabs.map((tab) => tab.uri))).toStrictEqual([['file:///workspace/original.txt'], uris])
 })
 
 test('opens a dropped native file using its persisted html uri', async () => {
@@ -513,8 +516,8 @@ test('opens a dropped native file using its persisted html uri', async () => {
 
   expect(getState().dragOverlay).toBeUndefined()
   expect(getState().layout.groups[0].tabs[0].uri).toBe(uri)
-  expect(dragRpc.invocations).toEqual([['DragAndDrop.getDroppedItemsByDropId', 1, false]])
-  expect(mockRpc.invocations).toEqual([
+  expect(dragRpc.invocations).toStrictEqual([['DragAndDrop.getDroppedItemsByDropId', 1, false]])
+  expect(mockRpc.invocations).toStrictEqual([
     ['Layout.getModuleId', uri, null, true],
     ['FileSystem.getFileSize', uri],
     ['Preferences.get', 'files.maxFileSizeMB'],
@@ -534,8 +537,8 @@ test('opens a dropped native electron file using its file uri', async () => {
 
   expect(getState().dragOverlay).toBeUndefined()
   expect(getState().layout.groups[0].tabs[0].uri).toBe('file:///workspace/native%20file.txt')
-  expect(dragRpc.invocations).toEqual([['DragAndDrop.getDroppedItemsByDropId', 1, true]])
-  expect(mockRpc.invocations).toEqual([
+  expect(dragRpc.invocations).toStrictEqual([['DragAndDrop.getDroppedItemsByDropId', 1, true]])
+  expect(mockRpc.invocations).toStrictEqual([
     ['Layout.getModuleId', 'file:///workspace/native%20file.txt', null, true],
     ['FileSystem.getFileSize', 'file:///workspace/native%20file.txt'],
     ['Preferences.get', 'files.maxFileSizeMB'],
@@ -553,9 +556,9 @@ test('sets a dropped native folder as the workspace folder', async () => {
   await handleDrop(context, 1)
 
   expect(getState().dragOverlay).toBeUndefined()
-  expect(getState().layout.groups).toEqual([])
-  expect(dragRpc.invocations).toEqual([['DragAndDrop.getDroppedItemsByDropId', 1, false]])
-  expect(mockRpc.invocations).toEqual([['Workspace.setUri', workspaceUri]])
+  expect(getState().layout.groups).toStrictEqual([])
+  expect(dragRpc.invocations).toStrictEqual([['DragAndDrop.getDroppedItemsByDropId', 1, false]])
+  expect(mockRpc.invocations).toStrictEqual([['Workspace.setUri', workspaceUri]])
 })
 
 test('sets a dropped folder path as the workspace folder', async () => {
@@ -575,9 +578,9 @@ test('sets a dropped folder path as the workspace folder', async () => {
   await handleDrop(context, 1)
 
   expect(getState().dragOverlay).toBeUndefined()
-  expect(getState().layout.groups).toEqual([])
-  expect(dragRpc.invocations).toEqual([['DragAndDrop.getDroppedItemsByDropId', 1, false]])
-  expect(mockRpc.invocations).toEqual([
+  expect(getState().layout.groups).toStrictEqual([])
+  expect(dragRpc.invocations).toStrictEqual([['DragAndDrop.getDroppedItemsByDropId', 1, false]])
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.stat', workspacePath],
     ['Workspace.setPath', workspacePath],
   ])
@@ -632,9 +635,9 @@ test('sets a dropped explorer folder as the workspace folder', async () => {
   await handleDrop(context, 1)
 
   expect(getState().dragOverlay).toBeUndefined()
-  expect(getState().layout.groups).toEqual([])
-  expect(dragRpc.invocations).toEqual([['DragAndDrop.getDroppedItemsByDropId', 1, false]])
-  expect(mockRpc.invocations).toEqual([
+  expect(getState().layout.groups).toStrictEqual([])
+  expect(dragRpc.invocations).toStrictEqual([['DragAndDrop.getDroppedItemsByDropId', 1, false]])
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.stat', folderUri],
     ['Workspace.setUri', folderUri],
   ])
@@ -657,9 +660,9 @@ test('sets a dropped remote explorer folder uri as the workspace folder', async 
   await handleDrop(context, 1)
 
   expect(getState().dragOverlay).toBeUndefined()
-  expect(getState().layout.groups).toEqual([])
-  expect(dragRpc.invocations).toEqual([['DragAndDrop.getDroppedItemsByDropId', 1, false]])
-  expect(mockRpc.invocations).toEqual([
+  expect(getState().layout.groups).toStrictEqual([])
+  expect(dragRpc.invocations).toStrictEqual([['DragAndDrop.getDroppedItemsByDropId', 1, false]])
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.stat', folderUri],
     ['Workspace.setUri', folderUri],
   ])
@@ -679,9 +682,9 @@ test('preserves the uri scheme when a dropped remote explorer folder has a trail
   await handleDrop(context, 1)
 
   expect(getState().dragOverlay).toBeUndefined()
-  expect(getState().layout.groups).toEqual([])
-  expect(dragRpc.invocations).toEqual([['DragAndDrop.getDroppedItemsByDropId', 1, false]])
-  expect(mockRpc.invocations).toEqual([['Workspace.setUri', folderUri]])
+  expect(getState().layout.groups).toStrictEqual([])
+  expect(dragRpc.invocations).toStrictEqual([['DragAndDrop.getDroppedItemsByDropId', 1, false]])
+  expect(mockRpc.invocations).toStrictEqual([['Workspace.setUri', folderUri]])
 })
 
 test('opens multiple dropped explorer uris in their source order', async () => {
@@ -694,7 +697,7 @@ test('opens multiple dropped explorer uris in their source order', async () => {
 
   await handleDrop(context, 1)
 
-  expect(getState().layout.groups[0].tabs.map((tab) => tab.uri)).toEqual([
+  expect(getState().layout.groups[0].tabs.map((tab) => tab.uri)).toStrictEqual([
     'file:///workspace/first.ts',
     'file:///workspace/second.ts',
     'file:///workspace/third.ts',
@@ -714,8 +717,8 @@ test('opens an explorer file recovered from retained Chromium drag data', async 
 
   expect(getState().dragOverlay).toBeUndefined()
   expect(getState().layout.groups[0].tabs[0].uri).toBe('file:///workspace/retained.ts')
-  expect(dragRpc.invocations).toEqual([['DragAndDrop.getDroppedItemsByDropId', 7, false]])
-  expect(mockRpc.invocations).toEqual([
+  expect(dragRpc.invocations).toStrictEqual([['DragAndDrop.getDroppedItemsByDropId', 7, false]])
+  expect(mockRpc.invocations).toStrictEqual([
     ['Layout.getModuleId', 'file:///workspace/retained.ts', null, true],
     ['FileSystem.getFileSize', 'file:///workspace/retained.ts'],
     ['Preferences.get', 'files.maxFileSizeMB'],
@@ -750,9 +753,10 @@ test('keeps the cancelled state when dropped data is unsupported', async () => {
 
   await handleDrop(context, 1)
 
-  expect(getState()).toEqual({
+  expect(getState()).toStrictEqual({
     ...initialState,
     dragOverlay: undefined,
+    tabDropIndicator: undefined,
   })
 })
 
@@ -880,7 +884,7 @@ test.each([
   await handleDrop(context, 1)
 
   const state = getState()
-  expect(getGroupUris(state)).toEqual([
+  expect(getGroupUris(state)).toStrictEqual([
     ['file:///workspace/top.txt'],
     ['file:///workspace/middle.txt'],
     ['file:///workspace/dropped.txt'],
@@ -895,7 +899,7 @@ test.each([
   })
   expect(state.layout.groups[0].tabs[0].isDirty).toBe(true)
   expect(state.layout.activeGroupId).toBe(state.layout.groups[2].id)
-  expect(getRenderedBounds(state)).toEqual([
+  expect(getRenderedBounds(state)).toStrictEqual([
     { height: 200, uris: ['file:///workspace/top.txt'], width: 800, x: 0, y: 0 },
     { height: 200, uris: ['file:///workspace/middle.txt'], width: 400, x: 0, y: 200 },
     { height: 200, uris: ['file:///workspace/dropped.txt'], width: 400, x: 400, y: 200 },
@@ -911,7 +915,7 @@ test('splits only the middle row of three rows inside a nested column when dropp
 
   await handleDrop(context, 1)
 
-  expect(getRenderedBounds(getState())).toEqual([
+  expect(getRenderedBounds(getState())).toStrictEqual([
     { height: 200, uris: ['file:///workspace/top.txt'], width: 800, x: 0, y: 0 },
     { height: 200, uris: ['file:///workspace/dropped.txt'], width: 400, x: 0, y: 200 },
     { height: 200, uris: ['file:///workspace/middle.txt'], width: 400, x: 400, y: 200 },
@@ -933,7 +937,7 @@ test.each([
 
     await handleDrop(context, 1)
 
-    expect(getRenderedBounds(getState())).toEqual([
+    expect(getRenderedBounds(getState())).toStrictEqual([
       { height: 600, uris: ['file:///workspace/left.txt'], width: 300, x: 0, y: 0 },
       { height: 300, uris: firstUris, width: 300, x: 300, y: 0 },
       { height: 300, uris: secondUris, width: 300, x: 300, y: 300 },
@@ -972,7 +976,7 @@ test('opens a dropped file in the target group when the requested split cannot b
 
   await handleDrop(context, 1)
 
-  expect(getGroupUris(getState())).toEqual([
+  expect(getGroupUris(getState())).toStrictEqual([
     ['file:///workspace/top-left.txt'],
     ['file:///workspace/bottom-left.txt', 'file:///workspace/dropped.txt'],
     ['file:///workspace/top-right.txt'],
@@ -1023,13 +1027,16 @@ test('resizes the remaining editors when the bottom right tab is dropped into th
   await handleDrop(context, 1)
 
   const state = getState()
-  expect(getGroupUris(state)).toEqual([['file:///workspace/left.txt'], ['file:///workspace/top-right.txt', 'file:///workspace/bottom-right.txt']])
+  expect(getGroupUris(state)).toStrictEqual([
+    ['file:///workspace/left.txt'],
+    ['file:///workspace/top-right.txt', 'file:///workspace/bottom-right.txt'],
+  ])
   expect(getRenderedBounds(state)[1]).toMatchObject({ height: 600, width: 400, x: 400, y: 0 })
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.resize', 201, { height: 565, width: 400, x: 400, y: 35 }],
     ['Viewlet.resize', 301, { height: 565, width: 400, x: 400, y: 35 }],
   ])
-  expect(state.pendingEditorRenderCommands).toEqual([
+  expect(state.pendingEditorRenderCommands).toStrictEqual([
     ['Viewlet.commitPending', 201],
     ['Viewlet.commitPending', 301],
   ])

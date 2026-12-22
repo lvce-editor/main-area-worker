@@ -12,7 +12,7 @@ test('should convert file icon request to simple format', () => {
 
   const result = toSimpleIconRequest(request)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     name: 'example.ts',
     type: 1,
   })
@@ -27,7 +27,7 @@ test('should convert directory icon request to simple format', () => {
 
   const result = toSimpleIconRequest(request)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     name: 'src',
     type: 2,
   })
@@ -42,7 +42,7 @@ test('should convert expanded directory icon request to simple format', () => {
 
   const result = toSimpleIconRequest(request)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     name: 'src',
     type: 2,
   })
@@ -99,7 +99,7 @@ test('should ignore the path property in the result', () => {
   const result = toSimpleIconRequest(request)
 
   expect(result).not.toHaveProperty('path')
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     name: 'example.ts',
     type: 1,
   })

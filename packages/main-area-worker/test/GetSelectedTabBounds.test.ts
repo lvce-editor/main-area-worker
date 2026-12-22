@@ -13,7 +13,7 @@ test('getSelectedTabBounds should return content bounds below tab bar', () => {
     y: 20,
   }
 
-  expect(getSelectedTabBounds(state)).toEqual({
+  expect(getSelectedTabBounds(state)).toStrictEqual({
     height: 605,
     width: 800,
     x: 10,
@@ -55,7 +55,7 @@ test('getSelectedTabBounds should include the x offset of a right editor group',
     y: 20,
   }
 
-  expect(getSelectedTabBounds(state)).toEqual({
+  expect(getSelectedTabBounds(state)).toStrictEqual({
     height: 605,
     width: 400,
     x: 410,

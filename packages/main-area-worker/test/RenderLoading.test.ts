@@ -5,7 +5,7 @@ import { renderLoading } from '../src/parts/RenderEditor/RenderLoading/RenderLoa
 test('renderLoading returns loading state virtual dom nodes', () => {
   const result = renderLoading('Loading file')
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'TextEditor TextEditor--loading',

@@ -25,7 +25,7 @@ test('render2 returns renderer commands when no direct renderer is connected', (
   const expectedCommands = ApplyRender.applyRender(oldState, newState, Diff.diff(oldState, newState))
   MainAreaStates.set(uid, oldState, newState)
 
-  expect(Render2.render2(uid, [DiffType.RenderItems])).toEqual(expectedCommands)
+  expect(Render2.render2(uid, [DiffType.RenderItems])).toStrictEqual(expectedCommands)
 })
 
 test('render2 includes state changes made after the caller computed its diff', () => {
@@ -37,7 +37,7 @@ test('render2 includes state changes made after the caller computed its diff', (
   MainAreaStates.set(uid, oldState, newState)
   const expected = ApplyRender.applyRender(oldState, newState, Diff.diff(oldState, newState))
 
-  expect(Render2.render2(uid, staleDiff)).toEqual(expected)
+  expect(Render2.render2(uid, staleDiff)).toStrictEqual(expected)
 })
 
 test('render2 does not repeat a pending viewlet update that was already consumed', () => {
@@ -47,7 +47,7 @@ test('render2 does not repeat a pending viewlet update that was already consumed
   const staleDiff = diff2(uid)
   MainAreaStates.set(uid, oldState, oldState)
 
-  expect(Render2.render2(uid, staleDiff)).toEqual([])
+  expect(Render2.render2(uid, staleDiff)).toStrictEqual([])
 })
 
 test('render2 queues renderer commands and returns a lightweight commit marker', async () => {
@@ -62,7 +62,7 @@ test('render2 queues renderer commands and returns a lightweight commit marker',
   const result = await Render2.render2(uid, [DiffType.RenderItems])
 
   expect(queueCommands).toHaveBeenCalledWith(uid, expectedCommands)
-  expect(result).toEqual([['Viewlet.commitPending', uid, 17]])
+  expect(result).toStrictEqual([['Viewlet.commitPending', uid, 17]])
 })
 
 test('render2 returns focus commands to the renderer worker when rendering directly', async () => {
@@ -87,12 +87,12 @@ test('render2 returns focus commands to the renderer worker when rendering direc
   const result = await Render2.render2(uid, [DiffType.RenderPendingViewletUpdate])
 
   expect(queueCommands).toHaveBeenCalledWith(uid, [])
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     ['Viewlet.setFocusContext', 5, 12, 0, 5, 'Editor'],
     ['Viewlet.commitPending', uid, 17],
   ])
   await jest.advanceTimersByTimeAsync(60)
-  expect(mockRpc.invocations).toEqual([['Viewlet.dispose', 4]])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.dispose', 4]])
 })
 
 test('unchanged active group render does not queue an empty renderer transaction', async () => {
@@ -101,7 +101,7 @@ test('unchanged active group render does not queue an empty renderer transaction
   const uid = 1001
   const state = ensureActiveGroup({ ...createDefaultState(), uid }, 'file:///active.txt')
   MainAreaStates.set(uid, state, state)
-  expect(await Render2.render2(uid, [])).toEqual([])
+  expect(await Render2.render2(uid, [])).toStrictEqual([])
   expect(queueCommands).not.toHaveBeenCalled()
 })
 
@@ -118,12 +118,12 @@ test('render2 applies pending editor commands outside of the main area transacti
   const result = await Render2.render2(uid, [DiffType.RenderItems, DiffType.RenderPendingEditorCommands])
 
   expect(queueCommands).toHaveBeenCalledWith(uid, expectedCommands)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     ['Viewlet.commitPending', 11, 3],
     ['Viewlet.commitPending', uid, 21],
   ])
   expect(MainAreaStates.get(uid).newState.pendingEditorRenderCommands).toBeUndefined()
-  expect(diff2(uid)).toEqual([])
+  expect(diff2(uid)).toStrictEqual([])
 })
 
 test('render2 applies pending editor commands without queueing an empty main area transaction', async () => {
@@ -133,8 +133,8 @@ test('render2 applies pending editor commands without queueing an empty main are
   const state = { ...createDefaultState(), uid }
   MainAreaStates.set(uid, state, { ...state, pendingEditorRenderCommands: [['Viewlet.commitPending', 11, 4]] })
 
-  expect(diff2(uid)).toEqual([DiffType.RenderPendingEditorCommands])
-  expect(await Render2.render2(uid, [DiffType.RenderPendingEditorCommands])).toEqual([['Viewlet.commitPending', 11, 4]])
+  expect(diff2(uid)).toStrictEqual([DiffType.RenderPendingEditorCommands])
+  expect(await Render2.render2(uid, [DiffType.RenderPendingEditorCommands])).toStrictEqual([['Viewlet.commitPending', 11, 4]])
   expect(queueCommands).not.toHaveBeenCalled()
-  expect(diff2(uid)).toEqual([])
+  expect(diff2(uid)).toStrictEqual([])
 })

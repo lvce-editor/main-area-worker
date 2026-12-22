@@ -40,7 +40,7 @@ test('copies the active tab, including unsaved state, into a detached editor win
   using mockRpc = RendererWorker.registerMockRpc({ 'ElectronWindow.openNewWithEditorInput': async () => {} })
   const state = createState({ isDirty: true })
   const result = await copyIntoNewWindow(state)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['ElectronWindow.openNewWithEditorInput', { type: 'editor', uri: '/workspace/file.txt' }, 7, true, { copy: true }],
   ])
   expect(result).toBe(state)
@@ -54,7 +54,7 @@ test.each<EditorInput>([
   using mockRpc = RendererWorker.registerMockRpc({ 'ElectronWindow.openNewWithEditorInput': async () => {} })
   const state = createState({ editorInput, uri: undefined })
   expect(await copyIntoNewWindow(state)).toBe(state)
-  expect(mockRpc.invocations).toEqual([['ElectronWindow.openNewWithEditorInput', editorInput, 7, false, { copy: true }]])
+  expect(mockRpc.invocations).toStrictEqual([['ElectronWindow.openNewWithEditorInput', editorInput, 7, false, { copy: true }]])
 })
 
 test('copies the right-clicked tab instead of the active tab', async () => {
@@ -69,7 +69,7 @@ test('copies the right-clicked tab instead of the active tab', async () => {
     },
   }
   expect(await copyIntoNewWindow(withSecondTab, 1, 2)).toBe(withSecondTab)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['ElectronWindow.openNewWithEditorInput', { type: 'editor', uri: '/workspace/other.txt' }, 8, false, { copy: true }],
   ])
 })
@@ -90,7 +90,7 @@ test.each([{ terminal: true }, { editorInput: undefined, uri: undefined }])('ign
   using mockRpc = RendererWorker.registerMockRpc({})
   const state = createState(tab)
   expect(await copyIntoNewWindow(state)).toBe(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('ignores missing groups and tabs', async () => {
@@ -102,5 +102,5 @@ test('ignores missing groups and tabs', async () => {
   expect(await copyIntoNewWindow(noActiveTab)).toBe(noActiveTab)
   expect(await copyIntoNewWindow(state, 99, 1)).toBe(state)
   expect(await copyIntoNewWindow(state, 1, 99)).toBe(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })

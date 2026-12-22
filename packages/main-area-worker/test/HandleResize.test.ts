@@ -13,7 +13,7 @@ test('handleResize should return resize commands', async () => {
   const result = await handleResize(state, { height: 600, width: 800, x: 10, y: 20 })
 
   expect(Array.isArray(result)).toBe(true)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('handleResize should return resize commands array', async () => {
@@ -33,7 +33,7 @@ test('handleResize should return resize commands array', async () => {
   const result = await handleResize(state, { height: 768, width: 1024, x: 0, y: 0 })
 
   expect(Array.isArray(result)).toBe(true)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('handleResize should not mutate original state', async () => {
@@ -60,7 +60,7 @@ test('handleResize should handle zero values', async () => {
   const result = await handleResize(state, { height: 0, width: 0, x: 0, y: 0 })
 
   expect(Array.isArray(result)).toBe(true)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('handleResize should resize all editors', async () => {
@@ -108,7 +108,7 @@ test('handleResize should resize all editors', async () => {
 
   await handleResize(state, { height: 600, width: 800, x: 10, y: 20 })
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.resize', 100, { height: 560, width: 800, x: 10, y: 60 }],
     ['Viewlet.resize', 101, { height: 560, width: 800, x: 10, y: 60 }],
   ])
@@ -204,5 +204,5 @@ test('handleResize should skip editors with editorUid -1', async () => {
 
   await handleResize(state, { height: 600, width: 800, x: 10, y: 20 })
 
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })

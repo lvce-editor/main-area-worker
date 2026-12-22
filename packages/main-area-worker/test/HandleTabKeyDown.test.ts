@@ -64,7 +64,7 @@ test.each([
   const result = await handleTabKeyDown(state, '0', '1', key)
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([['Viewlet.focusSelector', 42, `.MainTab[data-group-index="0"][data-index="${expectedIndex}"]`]])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.focusSelector', 42, `.MainTab[data-group-index="0"][data-index="${expectedIndex}"]`]])
 })
 
 test('handleTabKeyDown should wrap arrow focus within the tab list', async () => {
@@ -76,7 +76,7 @@ test('handleTabKeyDown should wrap arrow focus within the tab list', async () =>
   await handleTabKeyDown(state, '0', '0', 'ArrowLeft')
   await handleTabKeyDown(state, '0', '2', 'ArrowRight')
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.focusSelector', 42, '.MainTab[data-group-index="0"][data-index="2"]'],
     ['Viewlet.focusSelector', 42, '.MainTab[data-group-index="0"][data-index="0"]'],
   ])
@@ -91,7 +91,7 @@ test.each(['Enter', ' ', 'Space'])('handleTabKeyDown should activate the isFocus
   const result = await handleTabKeyDown(state, '0', '1', key)
 
   expect(result.layout.groups[0].activeTabId).toBe(2)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test.each([
@@ -109,7 +109,7 @@ test.each([
   const result = await handleTabKeyDown(state, groupIndex, tabIndex, key)
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('handleTabKeyDown should focus through a direct renderer connection when available', async () => {

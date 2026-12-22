@@ -40,7 +40,7 @@ test('getSelectedTabData should return selected tab data for valid indexes', () 
     },
   }
 
-  expect(getSelectedTabData(state, 0, 1)).toEqual({
+  expect(getSelectedTabData(state, 0, 1)).toStrictEqual({
     group: state.layout.groups[0],
     groupId: 1,
     tab: state.layout.groups[0].tabs[1],

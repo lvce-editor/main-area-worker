@@ -39,7 +39,7 @@ test('opening Workers after restoring a session preserves the file tab identity 
   })
   expect(rpc.invocations.filter(([command]) => command === 'Layout.createViewlet')).toHaveLength(2)
   const group = result.layout.groups[0]
-  expect(group.tabs.map((tab) => tab.title)).toEqual(['original.ts', 'Workers'])
+  expect(group.tabs.map((tab) => tab.title)).toStrictEqual(['original.ts', 'Workers'])
   expect(new Set(group.tabs.map((tab) => tab.id)).size).toBe(2)
   expect(group.tabs.filter((tab) => tab.id === group.activeTabId)).toHaveLength(1)
   expect(new Set(group.tabs.map((tab) => tab.editorUid)).size).toBe(2)

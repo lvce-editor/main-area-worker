@@ -67,7 +67,7 @@ test('handleUriChange should retarget a loaded text editor', async () => {
 
   expect(result.layout.groups[0].tabs[0].uri).toBe('/test/renamed.txt')
   expect(result.layout.groups[0].tabs[0].title).toBe('renamed.txt')
-  expect(mockRpc.invocations).toEqual([['Editor.handleUriChange', 42, '/test/renamed.txt']])
+  expect(mockRpc.invocations).toStrictEqual([['Editor.handleUriChange', 42, '/test/renamed.txt']])
 })
 
 test('handleUriChange should retarget descendants after a folder rename', async () => {
@@ -88,11 +88,11 @@ test('handleUriChange should retarget descendants after a folder rename', async 
   const result = await handleUriChange(state, '/test/old', '/test/new')
 
   expect(result.layout.groups[0].tabs[0].uri).toBe('/test/new/folder/file.txt')
-  expect(result.layout.groups[0].tabs[0].editorInput).toEqual({
+  expect(result.layout.groups[0].tabs[0].editorInput).toStrictEqual({
     type: 'editor',
     uri: '/test/new/folder/file.txt',
   })
-  expect(mockRpc.invocations).toEqual([['Editor.handleUriChange', 42, '/test/new/folder/file.txt']])
+  expect(mockRpc.invocations).toStrictEqual([['Editor.handleUriChange', 42, '/test/new/folder/file.txt']])
 })
 
 test('handleUriChange should not send text editor commands to custom editors', async () => {
@@ -102,7 +102,7 @@ test('handleUriChange should not send text editor commands to custom editors', a
   const result = await handleUriChange(state, '/test/original.txt', '/test/renamed.txt')
 
   expect(result.layout.groups[0].tabs[0].uri).toBe('/test/renamed.txt')
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('handleUriChange should update multiple tabs with same old URI', async () => {

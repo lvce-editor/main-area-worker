@@ -6,7 +6,7 @@ test('renderContent returns content virtual dom nodes', () => {
   const content = 'Hello, World!'
   const result = renderContent(content)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'TextEditor',
@@ -24,7 +24,7 @@ test('renderContent returns content virtual dom nodes', () => {
 test('renderContent handles empty content', () => {
   const result = renderContent('')
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'TextEditor',
@@ -44,5 +44,5 @@ test('renderContent handles multiline content', () => {
   const result = renderContent(content)
 
   expect(result).toHaveLength(3)
-  expect(result[2]).toEqual(text(content))
+  expect(result[2]).toStrictEqual(text(content))
 })

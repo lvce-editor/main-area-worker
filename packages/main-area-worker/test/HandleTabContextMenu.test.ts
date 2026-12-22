@@ -20,7 +20,7 @@ test('handleTabContextMenu should show context menu with correct parameters', as
 
   expect(result).toBe(state)
   expect(mockRpc.invocations).toHaveLength(1)
-  expect(mockRpc.invocations[0]).toEqual(['ContextMenu.show2', 123, MenuEntryId.Tab, 100, 200, { menuId: MenuEntryId.Tab }])
+  expect(mockRpc.invocations[0]).toStrictEqual(['ContextMenu.show2', 123, MenuEntryId.Tab, 100, 200, { menuId: MenuEntryId.Tab }])
 })
 
 test('handleTabContextMenu should return state unchanged', async () => {
@@ -82,7 +82,7 @@ test('handleTabContextMenu should handle zero coordinates', async () => {
 
   expect(result).toBe(state)
   expect(mockRpc.invocations).toHaveLength(1)
-  expect(mockRpc.invocations[0]).toEqual(['ContextMenu.show2', 1, MenuEntryId.Tab, 0, 0, { menuId: MenuEntryId.Tab }])
+  expect(mockRpc.invocations[0]).toStrictEqual(['ContextMenu.show2', 1, MenuEntryId.Tab, 0, 0, { menuId: MenuEntryId.Tab }])
 })
 
 test('handleTabContextMenu should handle large coordinates', async () => {
@@ -99,7 +99,7 @@ test('handleTabContextMenu should handle large coordinates', async () => {
 
   expect(result).toBe(state)
   expect(mockRpc.invocations).toHaveLength(1)
-  expect(mockRpc.invocations[0]).toEqual(['ContextMenu.show2', 999, MenuEntryId.Tab, 1920, 1080, { menuId: MenuEntryId.Tab }])
+  expect(mockRpc.invocations[0]).toStrictEqual(['ContextMenu.show2', 999, MenuEntryId.Tab, 1920, 1080, { menuId: MenuEntryId.Tab }])
 })
 
 test('handleTabContextMenu should use uid from state', async () => {
@@ -162,7 +162,14 @@ test('handleTabContextMenu should include the context menu tab target', async ()
 
   await handleTabContextMenu(state, 2, 100, 200, '0', '0')
 
-  expect(mockRpc.invocations[0]).toEqual(['ContextMenu.show2', 123, MenuEntryId.Tab, 100, 200, { groupId: 7, menuId: MenuEntryId.Tab, tabId: 11 }])
+  expect(mockRpc.invocations[0]).toStrictEqual([
+    'ContextMenu.show2',
+    123,
+    MenuEntryId.Tab,
+    100,
+    200,
+    { groupId: 7, menuId: MenuEntryId.Tab, tabId: 11 },
+  ])
 })
 
 test('handleTabContextMenu should wait for the renderer worker command for a direct connection', async () => {
@@ -185,7 +192,7 @@ test('handleTabContextMenu should wait for the renderer worker command for a dir
   await showStarted
   const pending = Symbol('pending')
   await expect(Promise.race([handling, Promise.resolve(pending)])).resolves.toBe(pending)
-  expect(mockRpc.invocations).toEqual([['ContextMenu.show2', 321, MenuEntryId.Tab, 50, 60, { menuId: MenuEntryId.Tab }]])
+  expect(mockRpc.invocations).toStrictEqual([['ContextMenu.show2', 321, MenuEntryId.Tab, 50, 60, { menuId: MenuEntryId.Tab }]])
   resolveFinishShow()
   await expect(handling).resolves.toBe(state)
   await RendererProcessRegistry.dispose()

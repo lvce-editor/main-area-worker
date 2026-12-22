@@ -14,15 +14,15 @@ test('withPendingEditorRenderCommands appends commands to already pending comman
 
   const newState = withPendingEditorRenderCommands(state, [['Viewlet.commitPending', 2, 2]])
 
-  expect(newState.pendingEditorRenderCommands).toEqual([
+  expect(newState.pendingEditorRenderCommands).toStrictEqual([
     ['Viewlet.commitPending', 1, 1],
     ['Viewlet.commitPending', 2, 2],
   ])
-  expect(state.pendingEditorRenderCommands).toEqual([['Viewlet.commitPending', 1, 1]])
+  expect(state.pendingEditorRenderCommands).toStrictEqual([['Viewlet.commitPending', 1, 1]])
 })
 
 test('renderPendingEditorCommands does not add commands to the main area transaction', () => {
   const state = { ...createDefaultState(), pendingEditorRenderCommands: [['Viewlet.commitPending', 1, 1]] as const }
 
-  expect(renderPendingEditorCommands(state, state)).toEqual([])
+  expect(renderPendingEditorCommands(state, state)).toStrictEqual([])
 })

@@ -26,7 +26,7 @@ test('splitRight should return state unchanged when group does not exist', () =>
 
   const result = splitRight(state, 999)
 
-  expect(result.layout).toEqual(state.layout)
+  expect(result.layout).toStrictEqual(state.layout)
 })
 
 test('splitRight should split single group into two horizontal groups', () => {
@@ -270,8 +270,8 @@ test('splitRight should preserve original group tabs', () => {
 
   const result = splitRight(state, 1)
 
-  expect(result.layout.groups[0].tabs).toEqual([tab])
-  expect(result.layout.groups[1].tabs).toEqual([])
+  expect(result.layout.groups[0].tabs).toStrictEqual([tab])
+  expect(result.layout.groups[1].tabs).toStrictEqual([])
 })
 
 test('splitRight should maintain activeTabId in original group', () => {
@@ -400,7 +400,7 @@ test('splitRight should create second empty group when splitting empty groups', 
 
   const result = splitRight(state)
 
-  expect(result.layout.groups[1].tabs).toEqual([])
+  expect(result.layout.groups[1].tabs).toStrictEqual([])
   expect(result.layout.groups[1].isEmpty).toBe(true)
   expect(result.layout.groups[1].activeTabId).toBe(-1)
 })

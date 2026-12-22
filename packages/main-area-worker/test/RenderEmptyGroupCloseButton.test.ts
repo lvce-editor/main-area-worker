@@ -19,7 +19,7 @@ test('renderEmptyGroupCloseButton should return close button for empty group', (
 
   const result = renderEmptyGroupCloseButton(group, 0)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: ClassNames.EmptyGroupHeader,

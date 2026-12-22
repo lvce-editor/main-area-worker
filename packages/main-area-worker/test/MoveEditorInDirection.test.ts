@@ -44,7 +44,7 @@ const getTabIds = (state: MainAreaState): readonly (readonly number[])[] => {
 test('moveEditorInDirection creates a new group to the right when there is no neighbor', () => {
   const state = createSingleGroupState([1, 2])
   const result = moveEditorInDirection(state, 'right', 1, 2)
-  expect(getTabIds(result)).toEqual([[1], [2]])
+  expect(getTabIds(result)).toStrictEqual([[1], [2]])
   expect(result.layout.direction).toBe(1)
   const newGroup = result.layout.groups[1]
   expect(result.layout.activeGroupId).toBe(newGroup.id)
@@ -55,9 +55,9 @@ test('moveEditorInDirection creates a new group to the right when there is no ne
 
 test('moveEditorInDirection creates new groups in every direction', () => {
   const state = createSingleGroupState([1, 2])
-  expect(getTabIds(moveEditorInDirection(state, 'left', 1, 2))).toEqual([[2], [1]])
-  expect(getTabIds(moveEditorInDirection(state, 'up', 1, 2))).toEqual([[2], [1]])
-  expect(getTabIds(moveEditorInDirection(state, 'down', 1, 2))).toEqual([[1], [2]])
+  expect(getTabIds(moveEditorInDirection(state, 'left', 1, 2))).toStrictEqual([[2], [1]])
+  expect(getTabIds(moveEditorInDirection(state, 'up', 1, 2))).toStrictEqual([[2], [1]])
+  expect(getTabIds(moveEditorInDirection(state, 'down', 1, 2))).toStrictEqual([[1], [2]])
   expect(moveEditorInDirection(state, 'up', 1, 2).layout.direction).toBe(2)
 })
 
@@ -74,7 +74,7 @@ test('moveEditorInDirection moves into an existing neighbor group', () => {
     },
   }
   const result = moveEditorInDirection(state, 'left', 2, 2)
-  expect(getTabIds(result)).toEqual([[1, 2], [3]])
+  expect(getTabIds(result)).toStrictEqual([[1, 2], [3]])
   expect(result.layout.activeGroupId).toBe(1)
   expect(result.layout.groups[0].activeTabId).toBe(2)
   expect(result.layout.groups[0].isFocused).toBe(true)
@@ -94,7 +94,7 @@ test('moveEditorInDirection closes the source group when its last tab moves to a
     },
   }
   const result = moveEditorInDirection(state, 'left', 2, 2)
-  expect(getTabIds(result)).toEqual([[1, 2]])
+  expect(getTabIds(result)).toStrictEqual([[1, 2]])
 })
 
 test('moveEditorInDirection keeps the layout when the only tab of a group has nowhere to go', () => {
@@ -109,7 +109,7 @@ test('moveEditorInDirection ignores unknown tabs', () => {
 
 test('moveEditorInDirection defaults to the active tab', () => {
   const state = createSingleGroupState([1, 2])
-  expect(getTabIds(moveEditorInDirection(state, 'right'))).toEqual([[2], [1]])
+  expect(getTabIds(moveEditorInDirection(state, 'right'))).toStrictEqual([[2], [1]])
 })
 
 test('moveEditorInDirectionAndResize returns the same state when nothing moves', async () => {
@@ -155,7 +155,7 @@ test('moveEditorInDirectionAndResize resizes the editors of the new layout', asy
     },
   }
   const result = await moveEditorInDirectionAndResize(stateWithEditor, 'right', 1, 2)
-  expect(getTabIds(result)).toEqual([[1], [2]])
-  expect(mockRpc.invocations).toEqual([['Viewlet.resize', 20, { height: 560, width: 400, x: 400, y: 40 }]])
-  expect(result.pendingEditorRenderCommands).toEqual([['Viewlet.commitPending', 2, 1]])
+  expect(getTabIds(result)).toStrictEqual([[1], [2]])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.resize', 20, { height: 560, width: 400, x: 400, y: 40 }]])
+  expect(result.pendingEditorRenderCommands).toStrictEqual([['Viewlet.commitPending', 2, 1]])
 })

@@ -51,7 +51,7 @@ test('restoreClosedTabState should restore a cached tab at its original index', 
   expect(result?.tabIndex).toBe(1)
   expect(result?.newState.layout.activeGroupId).toBe(1)
   expect(result?.newState.layout.groups[0].activeTabId).toBe(2)
-  expect(result?.newState.layout.groups[0].tabs.map((tab) => tab.id)).toEqual([1, 2, 3])
+  expect(result?.newState.layout.groups[0].tabs.map((tab) => tab.id)).toStrictEqual([1, 2, 3])
   expect(result?.newState.layout.groups[0].tabs[1].editorUid).toBe(-1)
 })
 
@@ -94,8 +94,8 @@ test('restoreClosedTabState should recreate a removed group at its original posi
 
   const result = restoreClosedTabState(state, createEntry(middle, middleTab, 1))
 
-  expect(result?.newState.layout.groups.map((group) => group.id)).toEqual([1, 2, 3])
-  expect(result?.newState.layout.groups[1].tabs.map((tab) => tab.id)).toEqual([2])
+  expect(result?.newState.layout.groups.map((group) => group.id)).toStrictEqual([1, 2, 3])
+  expect(result?.newState.layout.groups[1].tabs.map((tab) => tab.id)).toStrictEqual([2])
   expect(result?.newState.layout.activeGroupId).toBe(2)
   expect(result?.groupIndex).toBe(1)
   expect(result?.tabIndex).toBe(0)
@@ -136,7 +136,7 @@ test('restoreClosedTabState should focus a duplicate tab and unfocus other group
   const result = restoreClosedTabState(state, createEntry(createGroup(1, [cachedTab]), cachedTab))
 
   expect(result?.newState.layout.activeGroupId).toBe(2)
-  expect(result?.newState.layout.groups.map((group) => group.isFocused)).toEqual([false, true])
+  expect(result?.newState.layout.groups.map((group) => group.isFocused)).toStrictEqual([false, true])
 })
 
 test('restoreClosedTabState should restore a tab without a uri into its existing group', () => {

@@ -59,9 +59,9 @@ test('withEditorGroupResize resizes editors after dragging a sash', async () => 
 
   const newState = await withEditorGroupResize(handleSashPointerMove)(state, 300, 200)
 
-  expect(newState.layout.groups.map((group) => group.size)).toEqual([30, 70])
-  expect(mockRpc.invocations).toEqual([['Viewlet.resize', 10, { height: 560, width: 300, x: 0, y: 40 }]])
-  expect(newState.pendingEditorRenderCommands).toEqual([['Viewlet.commitPending', 10, 7]])
+  expect(newState.layout.groups.map((group) => group.size)).toStrictEqual([30, 70])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.resize', 10, { height: 560, width: 300, x: 0, y: 40 }]])
+  expect(newState.pendingEditorRenderCommands).toStrictEqual([['Viewlet.commitPending', 10, 7]])
 })
 
 test('withEditorGroupResize does not resize editors when the state is unchanged', async () => {
@@ -72,7 +72,7 @@ test('withEditorGroupResize does not resize editors when the state is unchanged'
   const newState = await withEditorGroupResize(handleSashPointerMove)(state, 300, 200)
 
   expect(newState).toBe(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('withEditorGroupResize keeps the state without pending commands when editors return no commands', async () => {
@@ -95,6 +95,6 @@ test('withEditorGroupResize keeps the state without pending commands when editor
 
   const newState = await withEditorGroupResize(handleSashPointerMove)(state, 300, 200)
 
-  expect(mockRpc.invocations).toEqual([['Viewlet.resize', 10, { height: 560, width: 300, x: 0, y: 40 }]])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.resize', 10, { height: 560, width: 300, x: 0, y: 40 }]])
   expect(newState.pendingEditorRenderCommands).toBeUndefined()
 })

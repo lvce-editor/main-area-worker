@@ -18,7 +18,7 @@ test('getTabsVirtualDom should return correct structure with empty tabs', () => 
   const result = getTabsVirtualDom(group, 0, 0)
 
   expect(result).toHaveLength(1)
-  expect(result[0]).toEqual({
+  expect(result[0]).toStrictEqual({
     childCount: 0,
     className: 'MainTabs',
     'data-groupIndex': 0,
@@ -53,7 +53,7 @@ test('getTabsVirtualDom should return correct structure with single tab', () => 
   const result = getTabsVirtualDom(group, 0, 1)
 
   expect(result).toHaveLength(7)
-  expect(result[0]).toEqual({
+  expect(result[0]).toStrictEqual({
     childCount: 1,
     className: 'MainTabs',
     'data-groupIndex': 0,
@@ -108,7 +108,7 @@ test('getTabsVirtualDom should return correct structure with multiple tabs', () 
   const result = getTabsVirtualDom(group, 0, 3)
 
   // First element is the MainTabs container
-  expect(result[0]).toEqual({
+  expect(result[0]).toStrictEqual({
     childCount: 3,
     className: 'MainTabs',
     'data-groupIndex': 0,

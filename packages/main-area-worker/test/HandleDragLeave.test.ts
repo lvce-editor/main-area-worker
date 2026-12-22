@@ -17,9 +17,10 @@ test('handleDragLeave should hide the overlay', () => {
       y: 0,
     },
   }
-  expect(handleDragLeave(state)).toEqual({
+  expect(handleDragLeave(state)).toStrictEqual({
     ...state,
     dragOverlay: undefined,
+    tabDropIndicator: undefined,
   })
 })
 
@@ -37,9 +38,10 @@ test('handleDragLeave should preserve unrelated main area state when cancelling 
     width: 400,
   }
 
-  expect(handleDragLeave(state)).toEqual({
+  expect(handleDragLeave(state)).toStrictEqual({
     ...state,
     dragOverlay: undefined,
+    tabDropIndicator: undefined,
   })
 })
 
@@ -65,8 +67,9 @@ test('handleDragLeave should clear a tab drop indicator', () => {
     tabDropIndicator: { groupId: 1, index: 2 },
   }
 
-  expect(handleDragLeave(state)).toEqual({
+  expect(handleDragLeave(state)).toStrictEqual({
     ...state,
+    dragOverlay: undefined,
     tabDropIndicator: undefined,
   })
 })
@@ -127,8 +130,9 @@ test.each([
     y: 30,
   }
 
-  expect(handleDragLeave(state, eventX, eventY)).toEqual({
+  expect(handleDragLeave(state, eventX, eventY)).toStrictEqual({
     ...state,
     dragOverlay: undefined,
+    tabDropIndicator: undefined,
   })
 })

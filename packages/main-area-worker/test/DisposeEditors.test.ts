@@ -9,7 +9,7 @@ test('disposeEditors should call Viewlet.dispose for each editor uid', async () 
 
   await disposeEditors([1, 2, 3])
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.dispose', 1],
     ['Viewlet.dispose', 2],
     ['Viewlet.dispose', 3],
@@ -23,7 +23,7 @@ test('disposeEditors should handle empty array', async () => {
 
   await disposeEditors([])
 
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('disposeEditors should handle single editor uid', async () => {
@@ -33,7 +33,7 @@ test('disposeEditors should handle single editor uid', async () => {
 
   await disposeEditors([42])
 
-  expect(mockRpc.invocations).toEqual([['Viewlet.dispose', 42]])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.dispose', 42]])
 })
 
 test('disposeEditors should handle many editor uids', async () => {
@@ -44,7 +44,7 @@ test('disposeEditors should handle many editor uids', async () => {
   const editorUids = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
   await disposeEditors(editorUids)
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.dispose', 1],
     ['Viewlet.dispose', 2],
     ['Viewlet.dispose', 3],
@@ -70,7 +70,7 @@ test('disposeEditors should silently ignore errors during disposal', async () =>
   // Should not throw even though editor uid 2 fails
   await expect(disposeEditors([1, 2, 3])).resolves.toBeUndefined()
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.dispose', 1],
     ['Viewlet.dispose', 2],
     ['Viewlet.dispose', 3],
@@ -89,7 +89,7 @@ test('disposeEditors should continue disposing remaining editors after error', a
   await disposeEditors([1, 2, 3])
 
   // All three should be attempted despite first one failing
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.dispose', 1],
     ['Viewlet.dispose', 2],
     ['Viewlet.dispose', 3],
@@ -105,7 +105,7 @@ test('disposeEditors should handle all editors failing', async () => {
 
   await expect(disposeEditors([1, 2, 3])).resolves.toBeUndefined()
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.dispose', 1],
     ['Viewlet.dispose', 2],
     ['Viewlet.dispose', 3],
@@ -119,7 +119,7 @@ test('disposeEditors should handle negative editor uids', async () => {
 
   await disposeEditors([-1, -2, -3])
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.dispose', -1],
     ['Viewlet.dispose', -2],
     ['Viewlet.dispose', -3],
@@ -133,7 +133,7 @@ test('disposeEditors should handle zero as editor uid', async () => {
 
   await disposeEditors([0])
 
-  expect(mockRpc.invocations).toEqual([['Viewlet.dispose', 0]])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.dispose', 0]])
 })
 
 test('disposeEditors should handle duplicate editor uids', async () => {
@@ -143,7 +143,7 @@ test('disposeEditors should handle duplicate editor uids', async () => {
 
   await disposeEditors([1, 1, 2, 2, 3])
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.dispose', 1],
     ['Viewlet.dispose', 1],
     ['Viewlet.dispose', 2],
@@ -160,7 +160,7 @@ test('disposeEditors should be awaitable', async () => {
   const result = await disposeEditors([1, 2])
 
   expect(result).toBeUndefined()
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.dispose', 1],
     ['Viewlet.dispose', 2],
   ])
@@ -183,7 +183,7 @@ test('disposeEditors should handle different types of errors', async () => {
 
   await expect(disposeEditors([1, 2, 3, 4])).resolves.toBeUndefined()
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.dispose', 1],
     ['Viewlet.dispose', 2],
     ['Viewlet.dispose', 3],

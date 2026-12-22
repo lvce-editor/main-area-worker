@@ -67,7 +67,7 @@ test('closeActiveEditor should close the active tab in isFocused group', async (
     ],
   }
 
-  expect(result.layout).toEqual(expectedLayout)
+  expect(result.layout).toStrictEqual(expectedLayout)
 })
 
 test('closeActiveEditor should return same state when no isFocused group', async () => {

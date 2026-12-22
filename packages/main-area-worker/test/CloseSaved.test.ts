@@ -174,7 +174,7 @@ test('closeSaved should mark group empty when no dirty tabs remain', () => {
 
   const result = closeSaved(state)
 
-  expect(result.layout.groups[0].tabs).toEqual([])
+  expect(result.layout.groups[0].tabs).toStrictEqual([])
   expect(result.layout.groups[0].activeTabId).toBe(-1)
   expect(result.layout.groups[0].isEmpty).toBe(true)
 })

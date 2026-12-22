@@ -25,8 +25,8 @@ test('copyRelativePath should copy the relative path to clipboard', async () => 
   const result = await copyRelativePath(state, path)
 
   expect(result).toBe(state)
-  expect(rendererRpc.invocations).toEqual([['Workspace.pathBaseName', path]])
-  expect(clipboardRpc.invocations).toEqual([['ClipBoard.writeText', 'src/test.ts']])
+  expect(rendererRpc.invocations).toStrictEqual([['Workspace.pathBaseName', path]])
+  expect(clipboardRpc.invocations).toStrictEqual([['ClipBoard.writeText', 'src/test.ts']])
 })
 
 test.each([
@@ -54,8 +54,8 @@ test.each([
 
   await copyRelativePath(state, path)
 
-  expect(rendererRpc.invocations).toEqual([['Workspace.pathBaseName', path]])
-  expect(clipboardRpc.invocations).toEqual([['ClipBoard.writeText', expectedPath]])
+  expect(rendererRpc.invocations).toStrictEqual([['Workspace.pathBaseName', path]])
+  expect(clipboardRpc.invocations).toStrictEqual([['ClipBoard.writeText', expectedPath]])
 })
 
 test('copyRelativePath should return the same state', async () => {
@@ -96,6 +96,6 @@ test('copyRelativePath should return the same state', async () => {
   expect(result).toBe(state)
   expect(result.uid).toBe(456)
   expect(result.layout.activeGroupId).toBe(2)
-  expect(rendererRpc.invocations).toEqual([['Workspace.pathBaseName', path]])
-  expect(clipboardRpc.invocations).toEqual([['ClipBoard.writeText', 'file.ts']])
+  expect(rendererRpc.invocations).toStrictEqual([['Workspace.pathBaseName', path]])
+  expect(clipboardRpc.invocations).toStrictEqual([['ClipBoard.writeText', 'file.ts']])
 })

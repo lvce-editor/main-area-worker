@@ -39,7 +39,7 @@ test('publishes visible UIDs even when the active URI is unchanged', async () =>
     'Layout.setMountedViewlets': () => undefined,
   })
   await notifyMountedViewlets(createState(101), createState(102))
-  expect(mockRpc.invocations).toEqual([['Layout.setMountedViewlets', createDefaultState().uid, [102]]])
+  expect(mockRpc.invocations).toStrictEqual([['Layout.setMountedViewlets', createDefaultState().uid, [102]]])
 })
 
 test('publishes initial restoration and loading transitions', async () => {
@@ -47,7 +47,7 @@ test('publishes initial restoration and loading transitions', async () => {
     'Layout.setMountedViewlets': () => undefined,
   })
   await notifyMountedViewlets(createState(101, 2), createState(101, 3))
-  expect(mockRpc.invocations).toEqual([['Layout.setMountedViewlets', createDefaultState().uid, [101]]])
+  expect(mockRpc.invocations).toStrictEqual([['Layout.setMountedViewlets', createDefaultState().uid, [101]]])
 })
 
 test('does not publish an unchanged mounted set', async () => {
@@ -55,7 +55,7 @@ test('does not publish an unchanged mounted set', async () => {
     'Layout.setMountedViewlets': () => undefined,
   })
   await notifyMountedViewlets(createState(101), createState(101))
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('does not fail the editor command when Layout cannot receive the publication', async () => {

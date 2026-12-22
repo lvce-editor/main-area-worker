@@ -31,7 +31,7 @@ test('getEditorGroupCss should use width for horizontal layouts', () => {
 
   const result = getEditorGroupCss(layout)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     `.EditorGroup-1 {
   width: 40%;
   height: 100%;
@@ -62,7 +62,7 @@ test('getEditorGroupCss should use height for vertical layouts', () => {
 
   const result = getEditorGroupCss(layout)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     `.EditorGroup-1 {
   width: 100%;
   height: 100%;

@@ -68,8 +68,8 @@ test('splitRightAndCopy opens a copy of the active tab in a new group on the rig
   const { activeGroupId, groups } = context.getState().layout
   expect(groups).toHaveLength(2)
   expect(groups[0].id).toBe(1)
-  expect(groups[0].tabs.map((tab) => tab.uri)).toEqual(['file:///test/file1.ts', 'file:///test/file2.ts'])
-  expect(groups[1].tabs.map((tab) => tab.uri)).toEqual(['file:///test/file2.ts'])
+  expect(groups[0].tabs.map((tab) => tab.uri)).toStrictEqual(['file:///test/file1.ts', 'file:///test/file2.ts'])
+  expect(groups[1].tabs.map((tab) => tab.uri)).toStrictEqual(['file:///test/file2.ts'])
   expect(groups[1].tabs[0].id).not.toBe(2)
   expect(activeGroupId).toBe(groups[1].id)
   expect(groups[1].activeTabId).toBe(groups[1].tabs[0].id)
@@ -83,7 +83,7 @@ test('splitRightAndCopy copies the given tab of the given group', async () => {
 
   const { groups } = context.getState().layout
   expect(groups).toHaveLength(2)
-  expect(groups[1].tabs.map((tab) => tab.uri)).toEqual(['file:///test/file1.ts'])
+  expect(groups[1].tabs.map((tab) => tab.uri)).toStrictEqual(['file:///test/file1.ts'])
 })
 
 test('splitRightAndCopy creates an empty group when the group has no tabs', async () => {
@@ -94,7 +94,7 @@ test('splitRightAndCopy creates an empty group when the group has no tabs', asyn
 
   const { activeGroupId, groups } = context.getState().layout
   expect(groups).toHaveLength(2)
-  expect(groups[1].tabs).toEqual([])
+  expect(groups[1].tabs).toStrictEqual([])
   expect(activeGroupId).toBe(groups[1].id)
   expect(mockRpc.invocations).not.toContainEqual(expect.arrayContaining(['Layout.createViewlet']))
 })
@@ -107,7 +107,7 @@ test('splitRightAndCopy creates an empty group for a terminal tab', async () => 
 
   const { groups } = context.getState().layout
   expect(groups).toHaveLength(2)
-  expect(groups[1].tabs).toEqual([])
+  expect(groups[1].tabs).toStrictEqual([])
   expect(mockRpc.invocations).not.toContainEqual(expect.arrayContaining(['Layout.createViewlet']))
 })
 

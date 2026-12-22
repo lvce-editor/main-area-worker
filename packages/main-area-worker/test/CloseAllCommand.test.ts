@@ -52,12 +52,12 @@ test('closeAllCommand renders the empty layout before concurrently disposing edi
   })()
   await jest.advanceTimersByTimeAsync(0)
 
-  expect(invocations).toEqual(['render', 101, 102])
+  expect(invocations).toStrictEqual(['render', 101, 102])
   expect(completed).toBe(false)
   dispose.resolve()
   const result = await resultPromise
 
-  expect(result.layout.groups).toEqual([])
+  expect(result.layout.groups).toStrictEqual([])
   expect(completed).toBe(true)
   expect(mockRpc.invocations).toHaveLength(3)
 })
@@ -94,7 +94,7 @@ test('closeAllCommand keeps editors of pinned tabs alive and disposes only remov
 
   const result = await closeAllCommand(closeAll, state)
 
-  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toEqual([1])
-  expect(disposed).toEqual([102])
+  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toStrictEqual([1])
+  expect(disposed).toStrictEqual([102])
   expect(mockRpc.invocations).toHaveLength(2)
 })

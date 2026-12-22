@@ -14,5 +14,5 @@ test('newWindow should ask renderer worker to open a new window', async () => {
   const result = await newWindow(state)
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([['ElectronWindow.openNew']])
+  expect(mockRpc.invocations).toStrictEqual([['ElectronWindow.openNew']])
 })

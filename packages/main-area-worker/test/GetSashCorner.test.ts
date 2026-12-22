@@ -53,7 +53,7 @@ const createGridLayout = (): MainAreaLayout => ({
 test('getSashCorner should describe the intersection in a grid layout', () => {
   const result = getSashCorner(createGridLayout())
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     leftOffset: 50,
     topOffset: 50,
     xAfterGroupIds: [3, 4],
@@ -75,7 +75,7 @@ test('getSashCorner should describe a vertically oriented grid layout', () => {
     })),
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     leftOffset: 50,
     topOffset: 50,
     xAfterGroupIds: [2, 4],

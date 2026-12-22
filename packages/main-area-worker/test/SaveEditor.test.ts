@@ -9,8 +9,8 @@ test('saveEditor should call Editor.save on RendererWorker', async () => {
 
   const result = await SaveEditor.saveEditor(42)
 
-  expect(result).toEqual({ modified: false })
-  expect(mockRpc.invocations).toEqual([['Viewlet.save', 42]])
+  expect(result).toStrictEqual({ modified: false })
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.save', 42]])
 })
 
 test('falls back only when an older renderer has no Viewlet.save command', async () => {
@@ -20,9 +20,9 @@ test('falls back only when an older renderer has no Viewlet.save command', async
       throw new Error('Command "Viewlet.save" not found (renderer worker)')
     },
   })
-  await expect(SaveEditor.saveEditor(42, true)).resolves.toEqual({ modified: false })
-  await expect(SaveEditor.saveEditor(43)).resolves.toEqual({ modified: false })
-  expect(mockRpc.invocations).toEqual([
+  await expect(SaveEditor.saveEditor(42, true)).resolves.toStrictEqual({ modified: false })
+  await expect(SaveEditor.saveEditor(43)).resolves.toStrictEqual({ modified: false })
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.save', 42, true],
     ['Editor.save', 42, true],
     ['Editor.save', 43],
@@ -36,5 +36,5 @@ test('does not fall back or clear dirty state when a document save fails', async
     },
   })
   await expect(SaveEditor.saveEditor(42)).rejects.toThrow('disk full')
-  expect(mockRpc.invocations).toEqual([['Viewlet.save', 42]])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.save', 42]])
 })

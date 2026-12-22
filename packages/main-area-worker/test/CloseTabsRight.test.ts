@@ -123,7 +123,7 @@ test('closeTabsRight should use active group when groupId is not provided', () =
   const result = closeTabsRight(state)
 
   expect(result.layout.groups[0]).toBe(state.layout.groups[0])
-  expect(result.layout.groups[1].tabs.map((tab) => tab.id)).toEqual([2, 3])
+  expect(result.layout.groups[1].tabs.map((tab) => tab.id)).toStrictEqual([2, 3])
   expect(result.layout.groups[1].activeTabId).toBe(3)
   expect(result).not.toBe(state)
 })
@@ -157,7 +157,7 @@ test('closeTabsRight should close tabs after an inactive context menu tab', () =
 
   const result = closeTabsRight(state, 1, 2)
 
-  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toEqual([1, 2])
+  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toStrictEqual([1, 2])
   expect(result.layout.groups[0].activeTabId).toBe(2)
   expect(result).not.toHaveProperty('closedTabs')
 })
@@ -191,7 +191,7 @@ test('closeTabsRight should preserve the active tab when it is left of the conte
 
   const result = closeTabsRight(state, 1, 2)
 
-  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toEqual([1, 2])
+  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toStrictEqual([1, 2])
   expect(result.layout.groups[0].activeTabId).toBe(1)
 })
 

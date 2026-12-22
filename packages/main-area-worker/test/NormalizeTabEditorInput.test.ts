@@ -2,29 +2,29 @@ import { expect, test } from '@jest/globals'
 import { getNormalizedOpenEditorInput, normalizeTabEditorInput } from '../src/parts/NormalizeTabEditorInput/NormalizeTabEditorInput.ts'
 
 test('getNormalizedOpenEditorInput returns image input for image files', () => {
-  expect(getNormalizedOpenEditorInput('file:///test/tiny.png')).toEqual({
+  expect(getNormalizedOpenEditorInput('file:///test/tiny.png')).toStrictEqual({
     type: 'image',
     uri: 'file:///test/tiny.png',
   })
-  expect(getNormalizedOpenEditorInput('/test/tiny.SVG')).toEqual({
+  expect(getNormalizedOpenEditorInput('/test/tiny.SVG')).toStrictEqual({
     type: 'image',
     uri: '/test/tiny.SVG',
   })
 })
 
 test('getNormalizedOpenEditorInput returns video input for video files', () => {
-  expect(getNormalizedOpenEditorInput('file:///test/video.mp4')).toEqual({
+  expect(getNormalizedOpenEditorInput('file:///test/video.mp4')).toStrictEqual({
     type: 'video',
     uri: 'file:///test/video.mp4',
   })
-  expect(getNormalizedOpenEditorInput('/test/video.WEBM')).toEqual({
+  expect(getNormalizedOpenEditorInput('/test/video.WEBM')).toStrictEqual({
     type: 'video',
     uri: '/test/video.WEBM',
   })
 })
 
 test('getNormalizedOpenEditorInput keeps text files as editor input', () => {
-  expect(getNormalizedOpenEditorInput('file:///test/file.ts')).toEqual({
+  expect(getNormalizedOpenEditorInput('file:///test/file.ts')).toStrictEqual({
     type: 'editor',
     uri: 'file:///test/file.ts',
   })
@@ -34,7 +34,7 @@ test.each(['archive.zip', 'archive.tar.gz', 'archive.tar.br', 'archive.tbr', 'do
   'getNormalizedOpenEditorInput returns binary input for %s',
   (fileName) => {
     const uri = `file:///test/${fileName}`
-    expect(getNormalizedOpenEditorInput(uri)).toEqual({
+    expect(getNormalizedOpenEditorInput(uri)).toStrictEqual({
       type: 'binary',
       uri,
     })
@@ -43,7 +43,7 @@ test.each(['archive.zip', 'archive.tar.gz', 'archive.tar.br', 'archive.tbr', 'do
 
 test('getNormalizedOpenEditorInput detects binary file suffixes case-insensitively before query and hash suffixes', () => {
   const uri = 'file:///test/ARCHIVE.TAR.GZ?download=true#content'
-  expect(getNormalizedOpenEditorInput(uri)).toEqual({
+  expect(getNormalizedOpenEditorInput(uri)).toStrictEqual({
     type: 'binary',
     uri,
   })
@@ -88,45 +88,45 @@ test('normalizeTabEditorInput preserves a binary file explicitly opened as text'
 })
 
 test('getNormalizedOpenEditorInput returns process explorer input for process explorer URIs', () => {
-  expect(getNormalizedOpenEditorInput('process-explorer://')).toEqual({
+  expect(getNormalizedOpenEditorInput('process-explorer://')).toStrictEqual({
     type: 'process-explorer',
   })
 })
 
 test('getNormalizedOpenEditorInput returns running extensions input for running extensions URIs', () => {
-  expect(getNormalizedOpenEditorInput('running-extensions://')).toEqual({
+  expect(getNormalizedOpenEditorInput('running-extensions://')).toStrictEqual({
     type: 'running-extensions',
   })
 })
 
 test('getNormalizedOpenEditorInput ignores query and hash suffixes when detecting media', () => {
-  expect(getNormalizedOpenEditorInput('/test/image.png?size=large')).toEqual({
+  expect(getNormalizedOpenEditorInput('/test/image.png?size=large')).toStrictEqual({
     type: 'image',
     uri: '/test/image.png?size=large',
   })
-  expect(getNormalizedOpenEditorInput('/test/video.mp4#preview')).toEqual({
+  expect(getNormalizedOpenEditorInput('/test/video.mp4#preview')).toStrictEqual({
     type: 'video',
     uri: '/test/video.mp4#preview',
   })
-  expect(getNormalizedOpenEditorInput('/test/image.svg#preview?size=large')).toEqual({
+  expect(getNormalizedOpenEditorInput('/test/image.svg#preview?size=large')).toStrictEqual({
     type: 'image',
     uri: '/test/image.svg#preview?size=large',
   })
 })
 
 test('getNormalizedOpenEditorInput keeps extensionless paths and dotted directories as editor inputs', () => {
-  expect(getNormalizedOpenEditorInput('/test/README')).toEqual({
+  expect(getNormalizedOpenEditorInput('/test/README')).toStrictEqual({
     type: 'editor',
     uri: '/test/README',
   })
-  expect(getNormalizedOpenEditorInput('/test.with.dot/README')).toEqual({
+  expect(getNormalizedOpenEditorInput('/test.with.dot/README')).toStrictEqual({
     type: 'editor',
     uri: '/test.with.dot/README',
   })
 })
 
 test('getNormalizedOpenEditorInput returns a diff editor input for a complete diff URI', () => {
-  expect(getNormalizedOpenEditorInput('diff://?left=file%3A%2F%2F%2Fleft.ts&right=file%3A%2F%2F%2Fright.ts')).toEqual({
+  expect(getNormalizedOpenEditorInput('diff://?left=file%3A%2F%2F%2Fleft.ts&right=file%3A%2F%2F%2Fright.ts')).toStrictEqual({
     type: 'diff-editor',
     uriLeft: 'file:///left.ts',
     uriRight: 'file:///right.ts',
@@ -134,18 +134,18 @@ test('getNormalizedOpenEditorInput returns a diff editor input for a complete di
 })
 
 test('getNormalizedOpenEditorInput falls back to text for incomplete diff URIs', () => {
-  expect(getNormalizedOpenEditorInput('diff://?left=file%3A%2F%2F%2Fleft.ts')).toEqual({
+  expect(getNormalizedOpenEditorInput('diff://?left=file%3A%2F%2F%2Fleft.ts')).toStrictEqual({
     type: 'editor',
     uri: 'diff://?left=file%3A%2F%2F%2Fleft.ts',
   })
 })
 
 test('getNormalizedOpenEditorInput returns extension detail inputs only when an id is present', () => {
-  expect(getNormalizedOpenEditorInput('extension-detail:///publisher.extension/readme')).toEqual({
+  expect(getNormalizedOpenEditorInput('extension-detail:///publisher.extension/readme')).toStrictEqual({
     extensionId: 'publisher.extension',
     type: 'extension-detail-view',
   })
-  expect(getNormalizedOpenEditorInput('extension-detail:///')).toEqual({
+  expect(getNormalizedOpenEditorInput('extension-detail:///')).toStrictEqual({
     type: 'editor',
     uri: 'extension-detail:///',
   })
@@ -197,30 +197,30 @@ test.each([
   ['custom', '/test/image.png', 'image'],
 ])('normalizeTabEditorInput migrates legacy %s tabs without retaining editorType', (editorType, uri, type) => {
   const tab = { editorType, uri }
-  expect(normalizeTabEditorInput(tab)).toEqual({ editorInput: { type, uri }, uri })
-  expect(tab).toEqual({ editorType, uri })
+  expect(normalizeTabEditorInput(tab)).toStrictEqual({ editorInput: { type, uri }, uri })
+  expect(tab).toStrictEqual({ editorType, uri })
 })
 
 test('normalizeTabEditorInput removes editorType from legacy tabs without an input or uri', () => {
-  expect(normalizeTabEditorInput({ editorType: 'text', title: 'File' })).toEqual({ title: 'File' })
+  expect(normalizeTabEditorInput({ editorType: 'text', title: 'File' })).toStrictEqual({ title: 'File' })
 })
 
 test('normalizeTabEditorInput uses editorInput when the legacy editorType disagrees', () => {
-  expect(normalizeTabEditorInput({ editorInput: { type: 'process-explorer' }, editorType: 'text' })).toEqual({
+  expect(normalizeTabEditorInput({ editorInput: { type: 'process-explorer' }, editorType: 'text' })).toStrictEqual({
     editorInput: { type: 'process-explorer' },
     uri: 'process-explorer://',
   })
 })
 
 test('legacy extension detail URIs remain supported', () => {
-  expect(getNormalizedOpenEditorInput('extension-detail://publisher.extension/readme')).toEqual({
+  expect(getNormalizedOpenEditorInput('extension-detail://publisher.extension/readme')).toStrictEqual({
     extensionId: 'publisher.extension',
     type: 'extension-detail-view',
   })
 })
 
 test('canonical extension detail URIs decode the extension id', () => {
-  expect(getNormalizedOpenEditorInput('extension-detail:///publisher.name%23test')).toEqual({
+  expect(getNormalizedOpenEditorInput('extension-detail:///publisher.name%23test')).toStrictEqual({
     extensionId: 'publisher.name#test',
     type: 'extension-detail-view',
   })
@@ -228,6 +228,6 @@ test('canonical extension detail URIs decode the extension id', () => {
 
 test('restoring legacy extension detail tabs preserves the extension identity', () => {
   const tab = normalizeTabEditorInput({ uri: 'extension-detail://builtin.chat' })
-  expect(tab.editorInput).toEqual({ extensionId: 'builtin.chat', type: 'extension-detail-view' })
+  expect(tab.editorInput).toStrictEqual({ extensionId: 'builtin.chat', type: 'extension-detail-view' })
   expect(tab.uri).toBe('extension-detail:///builtin.chat')
 })

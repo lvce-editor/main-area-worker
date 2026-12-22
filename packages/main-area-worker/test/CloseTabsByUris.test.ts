@@ -54,7 +54,7 @@ test('closeTabsByUris waits for inactive matching editors to be disposed', async
   expect(resolved).toBe(false)
   disposal.resolve()
   const result = await closing
-  expect(mockRpc.invocations.filter(([command]) => !command.startsWith('CacheStorage.'))).toEqual([['Viewlet.dispose', 101]])
+  expect(mockRpc.invocations.filter(([command]) => !command.startsWith('CacheStorage.'))).toStrictEqual([['Viewlet.dispose', 101]])
 
   expect(result.layout.groups).toHaveLength(1)
   expect(result.layout.groups[0].tabs).toHaveLength(1)

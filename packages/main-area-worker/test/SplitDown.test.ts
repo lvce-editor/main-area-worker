@@ -78,7 +78,7 @@ test('splitDown should return state unchanged when group does not exist', () => 
 
   const result = splitDown(state, 999)
 
-  expect(result.layout).toEqual(state.layout)
+  expect(result.layout).toStrictEqual(state.layout)
 })
 
 test('splitDown should split a single editor group vertically', () => {
@@ -129,7 +129,7 @@ test('splitDown should split a single editor group vertically', () => {
     ],
   }
 
-  expect(result.layout).toEqual(expectedLayout)
+  expect(result.layout).toStrictEqual(expectedLayout)
 })
 
 test('splitDown should preserve tabs in the original group', () => {

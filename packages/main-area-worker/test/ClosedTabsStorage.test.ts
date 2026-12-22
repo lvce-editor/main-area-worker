@@ -32,7 +32,7 @@ test('add does nothing for an empty entry list', async () => {
 
   await expect(ClosedTabsStorage.add(1, [])).resolves.toBeUndefined()
 
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('add appends compact entries and retains the twenty most recent tabs', async () => {
@@ -47,8 +47,8 @@ test('add appends compact entries and retains the twenty most recent tabs', asyn
   const [, key] = mockRpc.invocations[0]
   const stored = JSON.parse(mockRpc.invocations[1][2] as string) as readonly ClosedTabEntry[]
   expect(key).toMatch(closedTabsKeyRegex)
-  expect(stored.map((entry) => entry.tab.id)).toEqual(Array.from({ length: 20 }, (_, index) => index + 2))
-  expect(stored.at(-1)?.group.tabs).toEqual([])
+  expect(stored.map((entry) => entry.tab.id)).toStrictEqual(Array.from({ length: 20 }, (_, index) => index + 2))
+  expect(stored.at(-1)?.group.tabs).toStrictEqual([])
 })
 
 test('takeLast reads and consumes the most recently cached entry', async () => {
@@ -59,12 +59,12 @@ test('takeLast reads and consumes the most recently cached entry', async () => {
     remove: () => true,
   })
 
-  await expect(ClosedTabsStorage.takeLast(3)).resolves.toEqual(last)
+  await expect(ClosedTabsStorage.takeLast(3)).resolves.toStrictEqual(last)
 
   const key = mockRpc.invocations[0][1]
-  expect(mockRpc.invocations[0]).toEqual(['Cache.getCacheStorageItem', key, 'lvce-main-area-tabs'])
+  expect(mockRpc.invocations[0]).toStrictEqual(['Cache.getCacheStorageItem', key, 'lvce-main-area-tabs'])
   expect(mockRpc.invocations[1][0]).toBe('Cache.setCacheStorageItem')
-  expect(JSON.parse(mockRpc.invocations[1][2] as string)).toEqual([first])
+  expect(JSON.parse(mockRpc.invocations[1][2] as string)).toStrictEqual([first])
 })
 
 test('takeLast removes exhausted history before reporting the final entry', async () => {
@@ -74,9 +74,9 @@ test('takeLast removes exhausted history before reporting the final entry', asyn
     remove: () => true,
   })
 
-  await expect(ClosedTabsStorage.takeLast(3)).resolves.toEqual(entry)
+  await expect(ClosedTabsStorage.takeLast(3)).resolves.toStrictEqual(entry)
 
-  expect(mockRpc.invocations.map(([command]) => command)).toEqual(['Cache.getCacheStorageItem', 'Cache.removeCacheStorageItem'])
+  expect(mockRpc.invocations.map(([command]) => command)).toStrictEqual(['Cache.getCacheStorageItem', 'Cache.removeCacheStorageItem'])
 })
 
 test('operations for the same main area are serialized', async () => {
@@ -90,7 +90,7 @@ test('operations for the same main area are serialized', async () => {
 
   await Promise.all([ClosedTabsStorage.add(1, [createEntry(1)]), ClosedTabsStorage.add(1, [createEntry(2)])])
 
-  expect(storedEntries.map((entry) => entry.tab.id)).toEqual([1, 2])
+  expect(storedEntries.map((entry) => entry.tab.id)).toStrictEqual([1, 2])
 })
 
 test('invalid cached data is treated as an empty history', async () => {
@@ -110,7 +110,7 @@ test('invalid entries do not prevent restoring a valid cached tab', async () => 
     remove: () => true,
   })
 
-  await expect(ClosedTabsStorage.takeLast(1)).resolves.toEqual(entry)
+  await expect(ClosedTabsStorage.takeLast(1)).resolves.toStrictEqual(entry)
 
   expect(mockRpc.invocations[1][0]).toBe('Cache.removeCacheStorageItem')
 })
@@ -212,7 +212,7 @@ test('removeUris removes deleted files and files inside deleted folders', async 
 
   await ClosedTabsStorage.removeUris(1, ['/workspace/deleted.ts', '/workspace/folder'])
 
-  expect(storedEntries.map((entry) => entry.tab.id)).toEqual([2, 4])
+  expect(storedEntries.map((entry) => entry.tab.id)).toStrictEqual([2, 4])
 })
 
 test('removeUris removes diff editor entries that reference a deleted file', async () => {
@@ -232,7 +232,7 @@ test('removeUris removes diff editor entries that reference a deleted file', asy
 
   await ClosedTabsStorage.removeUris(1, ['/workspace/right.ts'])
 
-  expect(storedEntries.map((entry) => entry.tab.id)).toEqual([2])
+  expect(storedEntries.map((entry) => entry.tab.id)).toStrictEqual([2])
 })
 
 test('removeUris clears the history when every entry was deleted', async () => {
@@ -243,7 +243,7 @@ test('removeUris clears the history when every entry was deleted', async () => {
 
   await ClosedTabsStorage.removeUris(1, ['/workspace/deleted.ts'])
 
-  expect(mockRpc.invocations.map(([command]) => command)).toEqual(['Cache.getCacheStorageItem', 'Cache.removeCacheStorageItem'])
+  expect(mockRpc.invocations.map(([command]) => command)).toStrictEqual(['Cache.getCacheStorageItem', 'Cache.removeCacheStorageItem'])
 })
 
 test('removeUris does not write when no entry references a deleted file', async () => {
@@ -253,7 +253,7 @@ test('removeUris does not write when no entry references a deleted file', async 
 
   await ClosedTabsStorage.removeUris(1, ['/workspace/deleted.ts'])
 
-  expect(mockRpc.invocations.map(([command]) => command)).toEqual(['Cache.getCacheStorageItem'])
+  expect(mockRpc.invocations.map(([command]) => command)).toStrictEqual(['Cache.getCacheStorageItem'])
 })
 
 test('removeUris does nothing without deleted uris', async () => {
@@ -261,7 +261,7 @@ test('removeUris does nothing without deleted uris', async () => {
 
   await ClosedTabsStorage.removeUris(1, [])
 
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('removeUris runs after pending additions and before a later restore', async () => {

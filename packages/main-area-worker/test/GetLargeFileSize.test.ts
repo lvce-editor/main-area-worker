@@ -9,7 +9,7 @@ test('returns the size when a file exceeds the configured limit', async () => {
   })
 
   await expect(getLargeFileSize({ type: 'editor', uri: 'file:///large.txt' })).resolves.toBe(2 * 1024 * 1024)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.getFileSize', 'file:///large.txt'],
     ['Preferences.get', 'files.maxFileSizeMB'],
   ])
@@ -48,7 +48,7 @@ test('allows an explicitly forced large file without statting it', async () => {
   using mockRpc = RendererWorker.registerMockRpc({})
 
   await expect(getLargeFileSize({ type: 'editor', uri: 'file:///large.txt' }, true)).resolves.toBeUndefined()
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('retains existing open behavior when file size is unavailable', async () => {

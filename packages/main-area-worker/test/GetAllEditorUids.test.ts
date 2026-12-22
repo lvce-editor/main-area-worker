@@ -15,7 +15,7 @@ test('getAllEditorUids should return empty array when no groups exist', () => {
 
   const result = getAllEditorUids(state)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('getAllEditorUids should return empty array when groups have no tabs', () => {
@@ -40,7 +40,7 @@ test('getAllEditorUids should return empty array when groups have no tabs', () =
 
   const result = getAllEditorUids(state)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('getAllEditorUids should filter out tabs with editorUid -1', () => {
@@ -82,7 +82,7 @@ test('getAllEditorUids should filter out tabs with editorUid -1', () => {
 
   const result = getAllEditorUids(state)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('getAllEditorUids should return all valid editorUids from single group', () => {
@@ -124,7 +124,7 @@ test('getAllEditorUids should return all valid editorUids from single group', ()
 
   const result = getAllEditorUids(state)
 
-  expect(result).toEqual([101, 102])
+  expect(result).toStrictEqual([101, 102])
 })
 
 test('getAllEditorUids should return all valid editorUids from multiple groups', () => {
@@ -184,7 +184,7 @@ test('getAllEditorUids should return all valid editorUids from multiple groups',
 
   const result = getAllEditorUids(state)
 
-  expect(result).toEqual([101, 102, 103])
+  expect(result).toStrictEqual([101, 102, 103])
 })
 
 test('getAllEditorUids should only return valid editorUids, filtering out -1', () => {
@@ -260,7 +260,7 @@ test('getAllEditorUids should only return valid editorUids, filtering out -1', (
 
   const result = getAllEditorUids(state)
 
-  expect(result).toEqual([101, 102, 103])
+  expect(result).toStrictEqual([101, 102, 103])
 })
 
 test('getAllEditorUids should handle three groups with mixed valid and invalid editorUids', () => {
@@ -338,5 +338,5 @@ test('getAllEditorUids should handle three groups with mixed valid and invalid e
 
   const result = getAllEditorUids(state)
 
-  expect(result).toEqual([201, 203, 204])
+  expect(result).toStrictEqual([201, 203, 204])
 })

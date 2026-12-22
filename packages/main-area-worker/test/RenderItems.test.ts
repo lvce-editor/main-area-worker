@@ -11,5 +11,5 @@ test('renderItems clears the dom for the initial state', () => {
     uid: 7,
   }
 
-  expect(renderItems(oldState, newState)).toEqual([ViewletCommand.SetDom2, 7, []])
+  expect(renderItems(oldState, newState)).toStrictEqual([ViewletCommand.SetDom2, 7, []])
 })

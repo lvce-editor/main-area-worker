@@ -49,7 +49,7 @@ test('closeOtherTabs keeps pinned tabs together with the active tab', () => {
 
   const result = closeOtherTabs(state, 1)
 
-  expect(getTabIds(result.layout.groups[0])).toEqual([1, 3])
+  expect(getTabIds(result.layout.groups[0])).toStrictEqual([1, 3])
   expect(result.layout.groups[0].activeTabId).toBe(3)
 })
 
@@ -58,7 +58,7 @@ test('closeTabsRight keeps pinned tabs to the right of the target', () => {
 
   const result = closeTabsRight(state, 1, 1)
 
-  expect(getTabIds(result.layout.groups[0])).toEqual([1, 2])
+  expect(getTabIds(result.layout.groups[0])).toStrictEqual([1, 2])
 })
 
 test('closeTabsRight keeps every pinned tab when only pinned tabs are to the right', () => {
@@ -66,7 +66,7 @@ test('closeTabsRight keeps every pinned tab when only pinned tabs are to the rig
 
   const result = closeTabsRight(state, 1, 1)
 
-  expect(getTabIds(result.layout.groups[0])).toEqual([1, 2])
+  expect(getTabIds(result.layout.groups[0])).toStrictEqual([1, 2])
 })
 
 test('closeSaved keeps pinned tabs even when they are not dirty', () => {
@@ -74,7 +74,7 @@ test('closeSaved keeps pinned tabs even when they are not dirty', () => {
 
   const result = closeSaved(state)
 
-  expect(getTabIds(result.layout.groups[0])).toEqual([1, 3])
+  expect(getTabIds(result.layout.groups[0])).toStrictEqual([1, 3])
   expect(result.layout.groups[0].activeTabId).toBe(3)
 })
 
@@ -83,7 +83,7 @@ test('closeAll without pinned tabs empties every group', async () => {
 
   const result = await closeAll(state)
 
-  expect(result.layout.groups).toEqual([])
+  expect(result.layout.groups).toStrictEqual([])
   expect(result.layout.activeGroupId).toBe(-1)
 })
 
@@ -96,7 +96,7 @@ test('closeAll keeps pinned tabs and drops groups without pinned tabs', async ()
   const result = await closeAll(state)
 
   expect(result.layout.groups).toHaveLength(1)
-  expect(getTabIds(result.layout.groups[0])).toEqual([1])
+  expect(getTabIds(result.layout.groups[0])).toStrictEqual([1])
   expect(result.layout.groups[0].activeTabId).toBe(1)
   expect(result.layout.groups[0].isFocused).toBe(true)
   expect(result.layout.groups[0].size).toBe(100)
@@ -111,8 +111,8 @@ test('closeAll moves the active group to the first kept group when its group is 
 
   const result = await closeAll(state)
 
-  expect(result.layout.groups.map((group) => group.id)).toEqual([2])
-  expect(getTabIds(result.layout.groups[0])).toEqual([2])
+  expect(result.layout.groups.map((group) => group.id)).toStrictEqual([2])
+  expect(getTabIds(result.layout.groups[0])).toStrictEqual([2])
   expect(result.layout.groups[0].activeTabId).toBe(2)
   expect(result.layout.activeGroupId).toBe(2)
 })
@@ -125,7 +125,7 @@ test('closeAll keeps group sizes when every group keeps a pinned tab', async () 
 
   const result = await closeAll(state)
 
-  expect(result.layout.groups.map((group) => group.id)).toEqual([1, 2])
+  expect(result.layout.groups.map((group) => group.id)).toStrictEqual([1, 2])
   expect(result.layout.groups[1].size).toBe(50)
 })
 
@@ -150,7 +150,7 @@ test('moveTabToGroup moves an unpinned tab to the first unpinned slot in the sam
 
   const result = moveTabToGroup(state, 1, 1, 3, 0)
 
-  expect(getTabIds(result.layout.groups[0])).toEqual([1, 3, 2])
+  expect(getTabIds(result.layout.groups[0])).toStrictEqual([1, 3, 2])
 })
 
 test('moveTabToGroup clamps a cross-group drop into the target pinned or unpinned block', () => {
@@ -160,10 +160,10 @@ test('moveTabToGroup clamps a cross-group drop into the target pinned or unpinne
   ])
 
   const unpinnedDrop = moveTabToGroup(state, 1, 2, 2, 0)
-  expect(getTabIds(unpinnedDrop.layout.groups[1])).toEqual([3, 2, 4])
+  expect(getTabIds(unpinnedDrop.layout.groups[1])).toStrictEqual([3, 2, 4])
 
   const pinnedDrop = moveTabToGroup(state, 1, 2, 1, 2)
-  expect(getTabIds(pinnedDrop.layout.groups[1])).toEqual([3, 1, 4])
+  expect(getTabIds(pinnedDrop.layout.groups[1])).toStrictEqual([3, 1, 4])
 })
 
 test('moveTabToGroup appends to a target group without a drop index', () => {
@@ -171,13 +171,13 @@ test('moveTabToGroup appends to a target group without a drop index', () => {
 
   const result = moveTabToGroup(state, 1, 2, 2)
 
-  expect(getTabIds(result.layout.groups[1])).toEqual([3, 2])
+  expect(getTabIds(result.layout.groups[1])).toStrictEqual([3, 2])
 })
 
 test('renderTabActions shows an unpin button with the pin icon instead of the close button', () => {
   const result = renderTabActions(false, 2, 1, true)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       'aria-label': 'Unpin',
       childCount: 1,

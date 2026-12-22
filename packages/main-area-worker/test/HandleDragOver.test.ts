@@ -21,7 +21,7 @@ test('handleDragOver should show the overlay', () => {
     height: 600,
     width: 800,
   }
-  expect(handleDragOver(state, 400, 300)).toEqual({
+  expect(handleDragOver(state, 400, 300)).toStrictEqual({
     ...state,
     dragOverlay: {
       height: 600,
@@ -30,6 +30,7 @@ test('handleDragOver should show the overlay', () => {
       x: 0,
       y: 0,
     },
+    tabDropIndicator: undefined,
   })
 })
 
@@ -68,9 +69,10 @@ test.each([
     width: 800,
   }
 
-  expect(handleDragOver(state, eventX, eventY)).toEqual({
+  expect(handleDragOver(state, eventX, eventY)).toStrictEqual({
     ...state,
     dragOverlay,
+    tabDropIndicator: undefined,
   })
 })
 
@@ -121,7 +123,7 @@ test('handleDragOver should show the overlay over the editor group under the poi
     width: 800,
   }
 
-  expect(handleDragOver(state, 600, 300)).toEqual({
+  expect(handleDragOver(state, 600, 300)).toStrictEqual({
     ...state,
     dragOverlay: {
       height: 565,
@@ -131,6 +133,7 @@ test('handleDragOver should show the overlay over the editor group under the poi
       x: 400,
       y: 35,
     },
+    tabDropIndicator: undefined,
   })
 })
 
@@ -165,7 +168,7 @@ test('handleDragOver should show a half overlay on the right of the editor group
     width: 800,
   }
 
-  expect(handleDragOver(state, 790, 300)).toEqual({
+  expect(handleDragOver(state, 790, 300)).toStrictEqual({
     ...state,
     dragOverlay: {
       height: 565,
@@ -175,6 +178,7 @@ test('handleDragOver should show a half overlay on the right of the editor group
       x: 600,
       y: 35,
     },
+    tabDropIndicator: undefined,
   })
 })
 
@@ -220,7 +224,7 @@ test('handleDragOver should resolve an editor group in a nested layout', () => {
     width: 800,
   }
 
-  expect(handleDragOver(state, 600, 450)).toEqual({
+  expect(handleDragOver(state, 600, 450)).toStrictEqual({
     ...state,
     dragOverlay: {
       height: 265,
@@ -230,6 +234,7 @@ test('handleDragOver should resolve an editor group in a nested layout', () => {
       x: 400,
       y: 335,
     },
+    tabDropIndicator: undefined,
   })
 })
 
@@ -257,8 +262,9 @@ test('handleDragOver should delegate to tab drag over when tab geometry is provi
     width: 800,
   }
 
-  expect(handleDragOver(state, 0, 10, '0', '0', 0, 100, 0)).toEqual({
+  expect(handleDragOver(state, 0, 10, '0', '0', 0, 100, 0)).toStrictEqual({
     ...state,
+    dragOverlay: undefined,
     tabDropIndicator: {
       groupId: 1,
       index: 0,

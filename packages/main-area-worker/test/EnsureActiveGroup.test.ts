@@ -51,7 +51,7 @@ test('ensureActiveGroup should create new group when no active group exists', ()
   const groupId = newState.layout.groups[0].id
   const { editorUid } = newState.layout.groups[0].tabs[0]
 
-  expect(newState.layout).toEqual({
+  expect(newState.layout).toStrictEqual({
     activeGroupId: groupId,
     direction: 1,
     groups: [
@@ -75,6 +75,7 @@ test('ensureActiveGroup should create new group when no active group exists', ()
             loadingState: 2,
             title: 'file.ts',
             uri: '/test/file.ts',
+            uriTitle: undefined,
           },
         ],
       },
@@ -161,7 +162,7 @@ test('ensureActiveGroup should preserve existing tabs when adding new tab', () =
   const tabId = newState.layout.groups[0].tabs[1].id
   const { editorUid } = newState.layout.groups[0].tabs[1]
 
-  expect(newState.layout).toEqual({
+  expect(newState.layout).toStrictEqual({
     activeGroupId: 1,
     direction: 1,
     groups: [
@@ -198,6 +199,7 @@ test('ensureActiveGroup should preserve existing tabs when adding new tab', () =
             loadingState: 2,
             title: 'file.ts',
             uri: '/test/file.ts',
+            uriTitle: undefined,
           },
         ],
       },
@@ -313,8 +315,8 @@ test('ensureActiveGroup replaces a text preview with an image input without chan
   const result = ensureActiveGroup(state, editorInput.uri, { editorInput, preview: true, title: 'image.png' })
 
   expect(result.layout.groups[0].tabs).toHaveLength(1)
-  expect(result.layout.groups[0].tabs[0].editorInput).toEqual(editorInput)
+  expect(result.layout.groups[0].tabs[0].editorInput).toStrictEqual(editorInput)
   expect(result.layout.groups[0].tabs[0]).not.toHaveProperty('editorType')
   expect(result.layout.groups[1]).toBe(otherGroup)
-  expect(activeGroup.tabs[0].editorInput).toEqual({ type: 'editor', uri: '/test/old.ts' })
+  expect(activeGroup.tabs[0].editorInput).toStrictEqual({ type: 'editor', uri: '/test/old.ts' })
 })

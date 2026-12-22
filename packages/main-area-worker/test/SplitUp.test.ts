@@ -36,7 +36,7 @@ test('splitUp should return state unchanged when group does not exist', () => {
 
   const result = SplitUp.splitUp(state, 999)
 
-  expect(result.layout).toEqual(state.layout)
+  expect(result.layout).toStrictEqual(state.layout)
 })
 
 test('splitUp should split single editor group vertically', () => {

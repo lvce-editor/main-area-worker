@@ -153,7 +153,7 @@ test.each([
   const result = await focusPreviousTab(state)
 
   expect(result.layout.groups[0].activeTabId).toBe(expectedTabId)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test.each([
@@ -330,5 +330,5 @@ test('focusPreviousTab should work with multiple groups, only affecting active g
 
   expect(result.layout.groups[0].activeTabId).toBe(1)
   expect(result.layout.groups[1].activeTabId).toBe(4) // Should remain unchanged
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })

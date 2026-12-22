@@ -10,7 +10,7 @@ test('getViewletModuleIdForEditorInput resolves image and video modules', async 
 
   await expect(getViewletModuleIdForEditorInput({ type: 'image', uri: '/image.png' })).resolves.toBe('ImagePreview')
   await expect(getViewletModuleIdForEditorInput({ type: 'video', uri: '/video.mp4' })).resolves.toBe('VideoPreview')
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Layout.getModuleId', '/image.png'],
     ['Layout.getModuleId', '/video.mp4'],
   ])

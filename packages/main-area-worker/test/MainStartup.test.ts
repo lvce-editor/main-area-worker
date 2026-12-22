@@ -39,7 +39,7 @@ test('restored tabs and loading content are ready without waiting for editor con
   const result = loadContent(createDefaultState(), savedState)
   expect(result.layout.groups[0].tabs[0].title).toBe('slow.txt')
   expect(result.layout.groups[0].tabs[0].loadingState).toBe(2)
-  expect(rpc.invocations).toEqual([])
+  expect(rpc.invocations).toStrictEqual([])
 })
 
 import { beforeEach } from '@jest/globals'
@@ -64,7 +64,7 @@ test('the discovered deferred hook is inert for renderers using legacy content l
   set(91, state, state)
   await commandMap['MainArea.loadContentLater'](91)
   expect(get(91).newState).toBe(state)
-  expect(rpc.invocations).toEqual([])
+  expect(rpc.invocations).toStrictEqual([])
   expect(commandMap['MainArea.getCommandIds']()).not.toContain('loadContentLater')
 })
 
@@ -82,8 +82,8 @@ test('shell renders restored tabs and the loading message even when workspace lo
   using rpc = RendererWorker.registerMockRpc({ 'Workspace.getHomeDir': () => new Promise(() => {}) })
   createShell()
   const state = get(91).newState
-  expect(getMainAreaVirtualDom(state.layout)).toEqual(expect.arrayContaining([expect.objectContaining({ text: 'Loading...' })]))
-  expect(rpc.invocations).toEqual([])
+  expect(getMainAreaVirtualDom(state.layout)).toStrictEqual(expect.arrayContaining([expect.objectContaining({ text: 'Loading...' })]))
+  expect(rpc.invocations).toStrictEqual([])
 })
 
 test('opening another file while restoration is pending retains the new selection and both tabs', async () => {
@@ -103,7 +103,7 @@ test('opening another file while restoration is pending retains the new selectio
   await restoration
   const group = get(91).newState.layout.groups[0]
   expect(group.activeTabId).toBe(selectedTabId)
-  expect(group.tabs.map((tab) => tab.uri)).toEqual(['file:///slow.txt', 'file:///new.txt'])
+  expect(group.tabs.map((tab) => tab.uri)).toStrictEqual(['file:///slow.txt', 'file:///new.txt'])
   expect(group.tabs[0].loadingState).toBe(3)
 })
 
@@ -121,7 +121,7 @@ test('closing a pending restored tab disposes its late completion without resurr
   await commandMap['MainArea.closeAll'](91)
   content.resolve()
   await restoration
-  expect(get(91).newState.layout.groups.flatMap((group) => group.tabs)).toEqual([])
+  expect(get(91).newState.layout.groups.flatMap((group) => group.tabs)).toStrictEqual([])
   expect(rpc.invocations).toContainEqual(['Viewlet.dispose', editorUid])
 })
 
@@ -261,7 +261,7 @@ test('the shell preserves inactive and binary tabs without starting editors for 
   })
   expect(state.layout.groups[0].tabs[0]).toMatchObject({ editorUid: -1, loadingState: 4 })
   expect(state.layout.groups[0].tabs[1].editorUid).toBe(-1)
-  expect(loadContent(createDefaultState(), undefined).layout.groups).toEqual([])
+  expect(loadContent(createDefaultState(), undefined).layout.groups).toStrictEqual([])
 })
 
 test('delayed metadata cannot publish state after the main area is disposed', async () => {
@@ -304,7 +304,7 @@ test('late title lookup cannot restore a closed tab', async () => {
   await commandMap['MainArea.closeAll'](91)
   title.resolve('obsolete title')
   await restoration
-  expect(get(91).newState.layout.groups.flatMap((group) => group.tabs)).toEqual([])
+  expect(get(91).newState.layout.groups.flatMap((group) => group.tabs)).toStrictEqual([])
 })
 
 test('a late rejection after closing the tab does not restore an error tab', async () => {
@@ -320,7 +320,7 @@ test('a late rejection after closing the tab does not restore an error tab', asy
   await commandMap['MainArea.closeAll'](91)
   content.reject(new Error('Late failure'))
   await restoration
-  expect(get(91).newState.layout.groups.flatMap((group) => group.tabs)).toEqual([])
+  expect(get(91).newState.layout.groups.flatMap((group) => group.tabs)).toStrictEqual([])
 })
 
 test('non-Error failures during restoration show a useful error', async () => {
@@ -436,7 +436,7 @@ test('a focus command that finishes during deferred restoration still creates th
   for (let i = 0; i < 100 && get(91).newState.pendingRestoreTabIds?.length !== 0; i++) {
     await Promise.resolve()
   }
-  expect(get(91).newState.pendingRestoreTabIds).toEqual([])
+  expect(get(91).newState.pendingRestoreTabIds).toStrictEqual([])
   focusDone.resolve()
   await focusing
   expect(get(91).newState).not.toBe(rendered)

@@ -8,7 +8,7 @@ test('loadHomeDirUri converts an absolute path to a file uri', async () => {
   })
 
   await expect(loadHomeDirUri()).resolves.toBe('file:///home/test')
-  expect(mockRpc.invocations).toEqual([['Workspace.getHomeDir']])
+  expect(mockRpc.invocations).toStrictEqual([['Workspace.getHomeDir']])
 })
 
 test('loadHomeDirUri preserves file uris', async () => {

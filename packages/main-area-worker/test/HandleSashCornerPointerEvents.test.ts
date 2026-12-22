@@ -61,7 +61,7 @@ const createGridState = (): MainAreaState => ({
 test('handleSashCornerPointerDown should start a two-axis grid drag', async () => {
   const result = await handleSashCornerPointerDown(createGridState(), 500, 400)
 
-  expect(result.sashCornerDrag).toEqual({
+  expect(result.sashCornerDrag).toStrictEqual({
     groupSizes: [
       { id: 1, size: 25 },
       { id: 2, size: 25 },
@@ -105,21 +105,21 @@ test('handleSashCornerPointerMove should shrink both left panes when moving left
   const state = await handleSashCornerPointerDown(createGridState(), 500, 400)
   const result = await handleSashCornerPointerMove(state, 400, 400)
 
-  expect(result.layout.groups.map((group) => group.size)).toEqual([20, 20, 30, 30])
+  expect(result.layout.groups.map((group) => group.size)).toStrictEqual([20, 20, 30, 30])
 })
 
 test('handleSashCornerPointerMove should resize all four panes along both axes', async () => {
   const state = await handleSashCornerPointerDown(createGridState(), 500, 400)
   const result = await handleSashCornerPointerMove(state, 600, 480)
 
-  expect(result.layout.groups.map((group) => group.size)).toEqual([36, 24, 24, 16])
+  expect(result.layout.groups.map((group) => group.size)).toStrictEqual([36, 24, 24, 16])
 })
 
 test('handleSashCornerPointerMove should clamp columns and rows to minimum sizes', async () => {
   const state = await handleSashCornerPointerDown(createGridState(), 500, 400)
   const result = await handleSashCornerPointerMove(state, -1000, -1000)
 
-  expect(result.layout.groups.map((group) => group.size)).toEqual([2.5, 22.5, 7.5, 67.5])
+  expect(result.layout.groups.map((group) => group.size)).toStrictEqual([2.5, 22.5, 7.5, 67.5])
 })
 
 test('handleSashCornerPointerMove should return the original state without an active drag', async () => {

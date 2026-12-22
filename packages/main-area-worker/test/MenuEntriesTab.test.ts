@@ -43,7 +43,7 @@ test('getMenuEntries returns correct menu entries for active tab with path', () 
   }
   const result = MenuEntriesTab.getMenuEntries(state)
   expect(result).toHaveLength(28)
-  expect(result.map((entry) => entry.label)).toEqual([
+  expect(result.map((entry) => entry.label)).toStrictEqual([
     'Close',
     'Close Others',
     'Close To The Right',
@@ -107,16 +107,16 @@ test('getMenuEntries includes correct path in args for reveal and find reference
   }
   const result = MenuEntriesTab.getMenuEntries(state)
   expect(getEntryById(result, 'revealInExplorerView')?.command).toBe('RevealInExplorer.reveal')
-  expect(getEntryById(result, 'revealInExplorerView')?.args).toEqual(['/workspace/src/index.ts'])
-  expect(getEntryById(result, 'copyPath')?.args).toEqual(['/workspace/src/index.ts'])
-  expect(getEntryById(result, 'copyRelativePath')?.args).toEqual(['/workspace/src/index.ts'])
+  expect(getEntryById(result, 'revealInExplorerView')?.args).toStrictEqual(['/workspace/src/index.ts'])
+  expect(getEntryById(result, 'copyPath')?.args).toStrictEqual(['/workspace/src/index.ts'])
+  expect(getEntryById(result, 'copyRelativePath')?.args).toStrictEqual(['/workspace/src/index.ts'])
   expect(getEntryById(result, 'reopenEditorWith')?.command).toBe('Main.reopenEditorWith')
   expect(getEntryById(result, 'moveIntoNewWindow')?.command).toBe('MainArea.moveIntoNewWindow')
   expect(getEntryById(result, 'copyIntoNewWindow')?.command).toBe('MainArea.copyIntoNewWindow')
-  expect(getEntryById(result, 'moveIntoNewWindow')?.args).toEqual([1, 0])
-  expect(getEntryById(result, 'copyIntoNewWindow')?.args).toEqual([1, 0])
+  expect(getEntryById(result, 'moveIntoNewWindow')?.args).toStrictEqual([1, 0])
+  expect(getEntryById(result, 'copyIntoNewWindow')?.args).toStrictEqual([1, 0])
   expect(getEntryById(result, 'findFileReferences')?.command).toBe('Layout.openSideBarViewlet')
-  expect(getEntryById(result, 'findFileReferences')?.args).toEqual(['References', true, '/workspace/src/index.ts'])
+  expect(getEntryById(result, 'findFileReferences')?.args).toStrictEqual(['References', true, '/workspace/src/index.ts'])
 })
 
 test('getMenuEntries handles tab without path', () => {
@@ -148,10 +148,10 @@ test('getMenuEntries handles tab without path', () => {
     },
   }
   const result = MenuEntriesTab.getMenuEntries(state)
-  expect(getEntryById(result, 'revealInExplorerView')?.args).toEqual([undefined])
-  expect(getEntryById(result, 'copyPath')?.args).toEqual([undefined])
-  expect(getEntryById(result, 'copyRelativePath')?.args).toEqual([undefined])
-  expect(getEntryById(result, 'findFileReferences')?.args).toEqual(['References', true, undefined])
+  expect(getEntryById(result, 'revealInExplorerView')?.args).toStrictEqual([undefined])
+  expect(getEntryById(result, 'copyPath')?.args).toStrictEqual([undefined])
+  expect(getEntryById(result, 'copyRelativePath')?.args).toStrictEqual([undefined])
+  expect(getEntryById(result, 'findFileReferences')?.args).toStrictEqual(['References', true, undefined])
 })
 
 test('getMenuEntries uses correct active tab from multiple tabs', () => {
@@ -193,10 +193,10 @@ test('getMenuEntries uses correct active tab from multiple tabs', () => {
     },
   }
   const result = MenuEntriesTab.getMenuEntries(state)
-  expect(getEntryById(result, 'revealInExplorerView')?.args).toEqual(['/file2.txt'])
-  expect(getEntryById(result, 'copyPath')?.args).toEqual(['/file2.txt'])
-  expect(getEntryById(result, 'copyRelativePath')?.args).toEqual(['/file2.txt'])
-  expect(getEntryById(result, 'findFileReferences')?.args).toEqual(['References', true, '/file2.txt'])
+  expect(getEntryById(result, 'revealInExplorerView')?.args).toStrictEqual(['/file2.txt'])
+  expect(getEntryById(result, 'copyPath')?.args).toStrictEqual(['/file2.txt'])
+  expect(getEntryById(result, 'copyRelativePath')?.args).toStrictEqual(['/file2.txt'])
+  expect(getEntryById(result, 'findFileReferences')?.args).toStrictEqual(['References', true, '/file2.txt'])
 })
 
 test('getMenuEntries uses correct active group from multiple groups', () => {
@@ -248,10 +248,10 @@ test('getMenuEntries uses correct active group from multiple groups', () => {
     },
   }
   const result = MenuEntriesTab.getMenuEntries(state)
-  expect(getEntryById(result, 'revealInExplorerView')?.args).toEqual(['/group2/file.txt'])
-  expect(getEntryById(result, 'copyPath')?.args).toEqual(['/group2/file.txt'])
-  expect(getEntryById(result, 'copyRelativePath')?.args).toEqual(['/group2/file.txt'])
-  expect(getEntryById(result, 'findFileReferences')?.args).toEqual(['References', true, '/group2/file.txt'])
+  expect(getEntryById(result, 'revealInExplorerView')?.args).toStrictEqual(['/group2/file.txt'])
+  expect(getEntryById(result, 'copyPath')?.args).toStrictEqual(['/group2/file.txt'])
+  expect(getEntryById(result, 'copyRelativePath')?.args).toStrictEqual(['/group2/file.txt'])
+  expect(getEntryById(result, 'findFileReferences')?.args).toStrictEqual(['References', true, '/group2/file.txt'])
 })
 
 test('getMenuEntries targets the tab that opened the context menu', () => {
@@ -295,14 +295,14 @@ test('getMenuEntries targets the tab that opened the context menu', () => {
 
   const result = MenuEntriesTab.getMenuEntries(state, 1, 1)
 
-  expect(getEntryById(result, 'tabCloseToTheRight')?.args).toEqual([1, 1])
-  expect(getEntryById(result, 'copyPath')?.args).toEqual(['/target.txt'])
-  expect(getEntryById(result, 'findFileReferences')?.args).toEqual(['References', true, '/target.txt'])
+  expect(getEntryById(result, 'tabCloseToTheRight')?.args).toStrictEqual([1, 1])
+  expect(getEntryById(result, 'copyPath')?.args).toStrictEqual(['/target.txt'])
+  expect(getEntryById(result, 'findFileReferences')?.args).toStrictEqual(['References', true, '/target.txt'])
 })
 
 test('getMenuEntries opens the split and move submenu for the tab that opened the context menu', () => {
   const result = MenuEntriesTab.getMenuEntries(createStateWithTabs([1, 2], 2), 1, 1)
-  expect(result.find((entry) => entry.label === 'Split & Move')).toEqual({
+  expect(result.find((entry) => entry.label === 'Split & Move')).toStrictEqual({
     args: [{ groupId: 1, menuId: SplitAndMoveMenuId, tabId: 1 }],
     command: '',
     flags: MenuItemFlags.SubMenu,
@@ -356,5 +356,5 @@ test('getMenuEntries disables close to the right for the only tab in a group', (
   const state = createStateWithTabs([5], 5)
   const result = MenuEntriesTab.getMenuEntries(state, 1, 5)
   expect(getEntryById(result, 'tabCloseToTheRight')?.flags).toBe(MenuItemFlags.Disabled)
-  expect(getEntryById(result, 'tabCloseToTheRight')?.args).toEqual([1, 5])
+  expect(getEntryById(result, 'tabCloseToTheRight')?.args).toStrictEqual([1, 5])
 })

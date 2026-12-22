@@ -41,7 +41,7 @@ const createState = (tabs: readonly Tab[]): MainAreaState => {
 test('getMenuEntries returns the split and move entries like VS Code', () => {
   const state = createState([createTab(1), createTab(2)])
   const result = MenuEntriesSplitAndMove.getMenuEntries(state, 1, 2)
-  expect(result.map((entry) => entry.label)).toEqual([
+  expect(result.map((entry) => entry.label)).toStrictEqual([
     'Split Up',
     'Split Down',
     'Split Left',
@@ -52,7 +52,7 @@ test('getMenuEntries returns the split and move entries like VS Code', () => {
     'Move Left',
     'Move Right',
   ])
-  expect(result.filter((entry) => entry.flags !== MenuItemFlags.Separator).map((entry) => [entry.command, entry.args, entry.flags])).toEqual([
+  expect(result.filter((entry) => entry.flags !== MenuItemFlags.Separator).map((entry) => [entry.command, entry.args, entry.flags])).toStrictEqual([
     ['Main.splitEditorUp', [1, 2], MenuItemFlags.None],
     ['Main.splitEditorDown', [1, 2], MenuItemFlags.None],
     ['Main.splitEditorLeft', [1, 2], MenuItemFlags.None],
@@ -67,7 +67,7 @@ test('getMenuEntries returns the split and move entries like VS Code', () => {
 test('getMenuEntries targets the active tab when no tab is given', () => {
   const state = createState([createTab(1), createTab(2)])
   const result = MenuEntriesSplitAndMove.getMenuEntries(state)
-  expect(result[0].args).toEqual([1, 1])
+  expect(result[0].args).toStrictEqual([1, 1])
 })
 
 test('getMenuEntries disables splitting terminals', () => {
@@ -79,6 +79,6 @@ test('getMenuEntries disables splitting terminals', () => {
 
 test('getMenuEntries returns no entries for an unknown tab', () => {
   const state = createState([createTab(1)])
-  expect(MenuEntriesSplitAndMove.getMenuEntries(state, 1, 99)).toEqual([])
-  expect(MenuEntriesSplitAndMove.getMenuEntries(state, 99, 1)).toEqual([])
+  expect(MenuEntriesSplitAndMove.getMenuEntries(state, 1, 99)).toStrictEqual([])
+  expect(MenuEntriesSplitAndMove.getMenuEntries(state, 99, 1)).toStrictEqual([])
 })

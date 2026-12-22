@@ -20,11 +20,9 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, T
   await TitleBarMenuBar.handleKeyArrowDown()
   const editorLayoutMenuItem = Locator('#Menu-0 .MenuItem', { hasText: 'Editor Layout' })
   await expect(editorLayoutMenuItem).toBeVisible()
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('TitleBar.handleMenuClick', 0, 4)
   const menuItem = Locator('#Menu-1 .MenuItem', { hasText: 'Split Right' })
   await expect(menuItem).toBeVisible()
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('TitleBar.handleMenuClick', 1, 3)
 
   const groups = Locator('.EditorGroup')

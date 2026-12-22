@@ -36,7 +36,7 @@ test('getUpdatedGroups should focus selected group and update active tab', () =>
     },
   ]
 
-  expect(getUpdatedGroups(groups, 1, false, 3)).toEqual([
+  expect(getUpdatedGroups(groups, 1, false, 3)).toStrictEqual([
     {
       activeTabId: 1,
       direction: 1,
@@ -71,7 +71,7 @@ test('getUpdatedGroups should reset loading state and error message for selected
     },
   ]
 
-  expect(getUpdatedGroups(groups, 0, true, 1)).toEqual([
+  expect(getUpdatedGroups(groups, 0, true, 1)).toStrictEqual([
     {
       activeTabId: 1,
       direction: 1,

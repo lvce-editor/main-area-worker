@@ -48,7 +48,7 @@ test('getCopyEditorInput prefers the editor input of the tab', () => {
 })
 
 test('getCopyEditorInput falls back to the uri of the tab', () => {
-  expect(getCopyEditorInput(createTab(1))).toEqual({ type: 'editor', uri: '/test/file1.ts' })
+  expect(getCopyEditorInput(createTab(1))).toStrictEqual({ type: 'editor', uri: '/test/file1.ts' })
 })
 
 test('getCopyEditorInput does not copy terminals or tabs without input', () => {
@@ -59,13 +59,13 @@ test('getCopyEditorInput does not copy terminals or tabs without input', () => {
 test('splitEditorInDirection ignores unknown tabs', async () => {
   const context = createContext(createState([createTab(1)]))
   await splitEditorInDirection(context, 'right', 1, 99)
-  expect(context.updates).toEqual([])
+  expect(context.updates).toStrictEqual([])
 })
 
 test('splitEditorInDirection does not split terminals', async () => {
   const context = createContext(createState([createTab(1, { terminal: true, uri: undefined })]))
   await splitEditorInDirection(context, 'right', 1, 1)
-  expect(context.updates).toEqual([])
+  expect(context.updates).toStrictEqual([])
 })
 
 test('splitEditorInDirection keeps the layout when the split cannot be represented', async () => {

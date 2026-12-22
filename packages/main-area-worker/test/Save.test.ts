@@ -164,7 +164,7 @@ test('save should clear dirty state after a successful save', async () => {
 
   const result = await save(state)
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.save', 123],
     ['Main.handleModifiedStatusChange', 'file:///file-1', false],
   ])
@@ -180,7 +180,7 @@ test('saveWithoutFormatting should bypass formatting and clear dirty state after
 
   const result = await saveWithoutFormatting(state)
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.save', 1, true],
     ['Main.handleModifiedStatusChange', 'file:///file.ts', false],
   ])
@@ -228,7 +228,7 @@ test('save should notify layout after saving settings', async () => {
 
   const result = await save(state)
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.save', 123],
     ['Layout.handleSettingsChanged'],
     ['Main.handleModifiedStatusChange', 'app://settings.json', false],
@@ -279,7 +279,7 @@ test('save should use the latest stored state when the call-site state is stale'
 
   const result = await save(staleState)
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.save', 7],
     ['Main.handleModifiedStatusChange', 'file:///test.ts', false],
   ])
@@ -296,7 +296,7 @@ test('save should work when the state is not registered', async () => {
   const result = await save(state)
 
   expect(result.layout.groups[0].tabs[0].isDirty).toBe(false)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.save', 1],
     ['Main.handleModifiedStatusChange', 'file:///file.ts', false],
   ])
@@ -349,7 +349,7 @@ test('save should keep the requested state when the stored active tab differs', 
 
   const result = await save(state)
 
-  expect(mockRpc.invocations[0]).toEqual(['Viewlet.save', 1])
+  expect(mockRpc.invocations[0]).toStrictEqual(['Viewlet.save', 1])
   expect(result.layout.groups[0].tabs[0].id).toBe(1)
 })
 
@@ -362,7 +362,7 @@ test('save should invoke the editor for an unmodified tab without changing state
   const result = await save(state)
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([['Viewlet.save', 1]])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.save', 1]])
 })
 
 test('save should preserve dirty state when the editor remains modified', async () => {
@@ -374,7 +374,7 @@ test('save should preserve dirty state when the editor remains modified', async 
   const result = await save(state)
 
   expect(result.layout.groups[0].tabs[0].isDirty).toBe(true)
-  expect(mockRpc.invocations).toEqual([['Viewlet.save', 1]])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.save', 1]])
 })
 
 test('save should clear dirty state without notifying for a tab without a uri', async () => {
@@ -386,7 +386,7 @@ test('save should clear dirty state without notifying for a tab without a uri', 
   const result = await save(state)
 
   expect(result.layout.groups[0].tabs[0].isDirty).toBe(false)
-  expect(mockRpc.invocations).toEqual([['Viewlet.save', 1]])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.save', 1]])
 })
 
 const createSaveAllContext = () => {
@@ -409,9 +409,9 @@ test('saveAll saves dirty tabs without changing the selected tab', async () => {
   const context = createSaveAllContext()
   using mockRpc = RendererWorker.registerMockRpc({ 'Viewlet.save': async () => ({ modified: false }) })
   await saveAll(context)
-  expect(context.getState().layout.groups[0].tabs.map((tab) => tab.isDirty)).toEqual([false, false])
+  expect(context.getState().layout.groups[0].tabs.map((tab) => tab.isDirty)).toStrictEqual([false, false])
   expect(context.getState().layout.groups[0].activeTabId).toBe(1)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.save', 1],
     ['Viewlet.save', 2],
   ])
@@ -438,7 +438,7 @@ test('saveAll retains earlier successes when a later save fails', async () => {
     },
   })
   await expect(saveAll(context)).rejects.toThrow('disk full')
-  expect(context.getState().layout.groups[0].tabs.map((tab) => tab.isDirty)).toEqual([false, true])
+  expect(context.getState().layout.groups[0].tabs.map((tab) => tab.isDirty)).toStrictEqual([false, true])
 })
 
 test('save preserves dirty state when a legacy text save returns no status', async () => {
@@ -446,7 +446,7 @@ test('save preserves dirty state when a legacy text save returns no status', asy
   const state = createSaveState({ uri: 'untitled:///1' })
   const result = await save(state)
   expect(result.layout.groups[0].tabs[0].isDirty).toBe(true)
-  expect(mockRpc.invocations).toEqual([['Viewlet.save', 1]])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.save', 1]])
 })
 
 test('save honors a successful legacy text save notification', async () => {
@@ -460,7 +460,7 @@ test('save honors a successful legacy text save notification', async () => {
   })
   const result = await save(state)
   expect(result.layout.groups[0].tabs[0].isDirty).toBe(false)
-  expect(mockRpc.invocations).toEqual([['Viewlet.save', 1]])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.save', 1]])
 })
 
 test('saveAll preserves dirty state when text saves return no status', async () => {
@@ -487,5 +487,5 @@ test.each([save, saveWithoutFormatting])('saving the focused second group preser
   const result = await saveCommand(state)
   expect(result.layout.groups[0].tabs[0].isDirty).toBe(true)
   expect(result.layout.groups[1].tabs[0].isDirty).toBe(false)
-  expect(mockRpc.invocations[0]).toEqual(saveCommand === save ? ['Viewlet.save', 42] : ['Viewlet.save', 42, true])
+  expect(mockRpc.invocations[0]).toStrictEqual(saveCommand === save ? ['Viewlet.save', 42] : ['Viewlet.save', 42, true])
 })

@@ -29,8 +29,8 @@ test('setTabPinned pins a tab, clears preview and moves it to the end of the pin
 
   const result = setTabPinned(state, 1, 3, true)
 
-  expect(getTabIds(result)).toEqual([1, 3, 2])
-  expect(result.layout.groups[0].tabs[1]).toEqual(createTab(3, { isPinned: true, isPreview: false }))
+  expect(getTabIds(result)).toStrictEqual([1, 3, 2])
+  expect(result.layout.groups[0].tabs[1]).toStrictEqual(createTab(3, { isPinned: true, isPreview: false }))
 })
 
 test('setTabPinned unpins a tab and moves it to the first unpinned slot', () => {
@@ -38,8 +38,8 @@ test('setTabPinned unpins a tab and moves it to the first unpinned slot', () => 
 
   const result = setTabPinned(state, 1, 1, false)
 
-  expect(getTabIds(result)).toEqual([2, 1, 3])
-  expect(result.layout.groups[0].tabs[1]).toEqual(createTab(1, { isPinned: false }))
+  expect(getTabIds(result)).toStrictEqual([2, 1, 3])
+  expect(result.layout.groups[0].tabs[1]).toStrictEqual(createTab(1, { isPinned: false }))
 })
 
 test('setTabPinned keeps the active tab and other groups unchanged', () => {

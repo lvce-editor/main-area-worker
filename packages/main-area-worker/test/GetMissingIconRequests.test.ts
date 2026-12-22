@@ -16,7 +16,7 @@ test('getMissingIconRequestsForTabs should request file icons by basename', () =
     },
   ]
 
-  expect(getMissingIconRequestsForTabs(tabs, {})).toEqual([
+  expect(getMissingIconRequestsForTabs(tabs, {})).toStrictEqual([
     {
       name: 'index.ts',
       path: '/workspace/src/index.ts',
@@ -38,7 +38,7 @@ test('getMissingIconRequestsForTabs should use a slashless uri as the basename',
     },
   ]
 
-  expect(getMissingIconRequestsForTabs(tabs, {})).toEqual([
+  expect(getMissingIconRequestsForTabs(tabs, {})).toStrictEqual([
     {
       name: 'README',
       path: 'README',
@@ -64,7 +64,7 @@ test('getMissingIconRequestsForTabs should skip extension detail icons', () => {
     },
   ]
 
-  expect(getMissingIconRequestsForTabs(tabs, {})).toEqual([])
+  expect(getMissingIconRequestsForTabs(tabs, {})).toStrictEqual([])
 })
 
 test('getMissingIconRequestsForTabs should skip running extensions icons', () => {
@@ -83,7 +83,7 @@ test('getMissingIconRequestsForTabs should skip running extensions icons', () =>
     },
   ]
 
-  expect(getMissingIconRequestsForTabs(tabs, {})).toEqual([])
+  expect(getMissingIconRequestsForTabs(tabs, {})).toStrictEqual([])
 })
 
 test('getMissingIconRequestsForTabs should skip settings icons', () => {
@@ -99,7 +99,7 @@ test('getMissingIconRequestsForTabs should skip settings icons', () => {
     },
   ]
 
-  expect(getMissingIconRequestsForTabs(tabs, {})).toEqual([])
+  expect(getMissingIconRequestsForTabs(tabs, {})).toStrictEqual([])
 })
 
 test('getMissingIconRequestsForTabs should skip cached icons', () => {
@@ -115,5 +115,5 @@ test('getMissingIconRequestsForTabs should skip cached icons', () => {
     },
   ]
 
-  expect(getMissingIconRequestsForTabs(tabs, { '/workspace/src/index.ts': 'cached-icon' })).toEqual([])
+  expect(getMissingIconRequestsForTabs(tabs, { '/workspace/src/index.ts': 'cached-icon' })).toStrictEqual([])
 })

@@ -14,7 +14,7 @@ test('renderViewletReference returns reference node with correct uid', () => {
 
   const result = renderViewletReference(tab)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 0,
       type: 100,
@@ -35,7 +35,7 @@ test('renderViewletReference handles different uid values', () => {
 
   const result = renderViewletReference(tab)
 
-  expect(result[0]).toEqual(
+  expect(result[0]).toStrictEqual(
     expect.objectContaining({
       type: 100,
       uid: 999,
@@ -56,7 +56,7 @@ test('renderViewletReference creates reference node for viewlet instance', () =>
   const result = renderViewletReference(tab)
 
   expect(result).toHaveLength(1)
-  expect(result[0]).toEqual({
+  expect(result[0]).toStrictEqual({
     childCount: 0,
     type: 100,
     uid: 1,

@@ -26,7 +26,7 @@ test('renderEditorGroup should return correct structure for group with active ta
   }
   const result = renderEditorGroup(group, 0, { splitButtonEnabled: true })
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 2,
       className: 'EditorGroup EditorGroup-1',
@@ -195,7 +195,7 @@ test('renderEditorGroup should handle empty tabs array', () => {
   }
   const result = renderEditorGroup(group, 0, { splitButtonEnabled: true })
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 2,
       className: 'EditorGroup EditorGroupEmpty EditorGroup-1',
@@ -251,7 +251,7 @@ test('renderEditorGroup should expose a unique group class for CSS targeting', (
   }
   const result = renderEditorGroup(group, 0, { splitButtonEnabled: true })
 
-  expect(result[0]).toEqual({
+  expect(result[0]).toStrictEqual({
     childCount: 2,
     className: 'EditorGroup EditorGroupEmpty EditorGroup-1',
     'data-groupId': '1',

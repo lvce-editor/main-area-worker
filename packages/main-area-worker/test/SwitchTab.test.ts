@@ -36,7 +36,7 @@ test('switchTab should return state unchanged when group does not exist', () => 
 
   const result = SwitchTab.switchTab(state, 999, 1)
 
-  expect(result.layout).toEqual(state.layout)
+  expect(result.layout).toStrictEqual(state.layout)
 })
 
 test('switchTab should return state unchanged when tab does not exist in group', () => {
@@ -61,7 +61,7 @@ test('switchTab should return state unchanged when tab does not exist in group',
 
   const result = SwitchTab.switchTab(state, 1, 999)
 
-  expect(result.layout).toEqual(state.layout)
+  expect(result.layout).toStrictEqual(state.layout)
   expect(result.layout.groups[0].activeTabId).toBe(1)
 })
 

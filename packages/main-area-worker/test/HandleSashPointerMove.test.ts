@@ -253,8 +253,8 @@ test('handleSashPointerMove should preserve nested horizontal group widths durin
   const smallerNestedSegment = await handleSashPointerMove(draggingState, 500, 480)
   const largerNestedSegment = await handleSashPointerMove(draggingState, 500, 320)
 
-  expect(smallerNestedSegment.layout.groups.map((group) => group.size)).toEqual([60, 16, 24])
-  expect(largerNestedSegment.layout.groups.map((group) => group.size)).toEqual([40, 24, 36])
+  expect(smallerNestedSegment.layout.groups.map((group) => group.size)).toStrictEqual([60, 16, 24])
+  expect(largerNestedSegment.layout.groups.map((group) => group.size)).toStrictEqual([40, 24, 36])
 })
 
 test.each([
@@ -290,6 +290,6 @@ test.each([
     // 100px along the nested axis is 12.5% of the 800px height or 10% of the 1000px width.
     // Each nested group covers half the main area, so this moves 6.25 or 5 area percent.
     const expectedDelta = nestedDirection === 2 ? 6.25 : 5
-    expect(result.layout.groups.map((group) => group.size)).toEqual([25 + expectedDelta, 25 - expectedDelta, 25, 25])
+    expect(result.layout.groups.map((group) => group.size)).toStrictEqual([25 + expectedDelta, 25 - expectedDelta, 25, 25])
   },
 )

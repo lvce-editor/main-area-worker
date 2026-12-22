@@ -2,15 +2,18 @@ import { expect, test } from '@jest/globals'
 import { getDiffEditorUris } from '../src/parts/GetDiffEditorUris/GetDiffEditorUris.ts'
 
 test('returns the uris of a diff editor input', () => {
-  expect(getDiffEditorUris({ type: 'diff-editor', uriLeft: '/a.txt', uriRight: '/b.txt' })).toEqual(['/a.txt', '/b.txt'])
+  expect(getDiffEditorUris({ type: 'diff-editor', uriLeft: '/a.txt', uriRight: '/b.txt' })).toStrictEqual(['/a.txt', '/b.txt'])
 })
 
 test('parses source control diff uris', () => {
-  expect(getDiffEditorUris({ type: 'editor', uri: 'diff://data://before<->/workspace/file.txt' })).toEqual(['data://before', '/workspace/file.txt'])
+  expect(getDiffEditorUris({ type: 'editor', uri: 'diff://data://before<->/workspace/file.txt' })).toStrictEqual([
+    'data://before',
+    '/workspace/file.txt',
+  ])
 })
 
 test('parses source control inline diff uris', () => {
-  expect(getDiffEditorUris({ type: 'editor', uri: 'inline-diff://data://before<->/workspace/file.txt' })).toEqual([
+  expect(getDiffEditorUris({ type: 'editor', uri: 'inline-diff://data://before<->/workspace/file.txt' })).toStrictEqual([
     'data://before',
     '/workspace/file.txt',
   ])

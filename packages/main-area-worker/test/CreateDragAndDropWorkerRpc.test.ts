@@ -14,5 +14,5 @@ test('transfers the direct rpc port through the renderer process', async () => {
 
   await send(port)
 
-  expect(rendererProcessRpc.invocations).toEqual([['DragAndDrop.handleMessagePort', port]])
+  expect(rendererProcessRpc.invocations).toStrictEqual([['DragAndDrop.handleMessagePort', port]])
 })

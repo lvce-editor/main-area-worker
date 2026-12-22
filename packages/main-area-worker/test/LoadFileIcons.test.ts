@@ -85,7 +85,7 @@ test('loadFileIcons should load icons for all tabs', async () => {
     ],
   }
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'IconTheme.getIcons',
       [
@@ -94,8 +94,8 @@ test('loadFileIcons should load icons for all tabs', async () => {
       ],
     ],
   ])
-  expect(updatedLayout).toEqual(expectedLayout)
-  expect(fileIconCache).toEqual({
+  expect(updatedLayout).toStrictEqual(expectedLayout)
+  expect(fileIconCache).toStrictEqual({
     'file:///file1.ts': 'icon-ts',
     'file:///file2.js': 'icon-js',
   })
@@ -124,9 +124,9 @@ test('loadFileIcons should handle empty tabs', async () => {
     groups: [],
   }
 
-  expect(mockRpc.invocations).toEqual([])
-  expect(updatedLayout).toEqual(expectedLayout)
-  expect(fileIconCache).toEqual({})
+  expect(mockRpc.invocations).toStrictEqual([])
+  expect(updatedLayout).toStrictEqual(expectedLayout)
+  expect(fileIconCache).toStrictEqual({})
 })
 
 test('loadFileIcons should update only relevant tabs', async () => {
@@ -230,7 +230,7 @@ test('loadFileIcons should update only relevant tabs', async () => {
     ],
   }
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'IconTheme.getIcons',
       [
@@ -239,7 +239,7 @@ test('loadFileIcons should update only relevant tabs', async () => {
       ],
     ],
   ])
-  expect(updatedLayout).toEqual(expectedLayout)
+  expect(updatedLayout).toStrictEqual(expectedLayout)
 })
 
 test('loadFileIcons should preserve other tab properties', async () => {
@@ -304,8 +304,8 @@ test('loadFileIcons should preserve other tab properties', async () => {
     ],
   }
 
-  expect(mockRpc.invocations).toEqual([['IconTheme.getIcons', [{ name: 'important.ts', type: 1 }]]])
-  expect(updatedLayout).toEqual(expectedLayout)
+  expect(mockRpc.invocations).toStrictEqual([['IconTheme.getIcons', [{ name: 'important.ts', type: 1 }]]])
+  expect(updatedLayout).toStrictEqual(expectedLayout)
 })
 
 test('loadFileIcons should handle missing icons gracefully', async () => {
@@ -371,8 +371,8 @@ test('loadFileIcons should handle missing icons gracefully', async () => {
     ],
   }
 
-  expect(mockRpc.invocations).toEqual([['IconTheme.getIcons', [{ name: 'unknown.xyz', type: 1 }]]])
-  expect(updatedLayout).toEqual(expectedLayout)
+  expect(mockRpc.invocations).toStrictEqual([['IconTheme.getIcons', [{ name: 'unknown.xyz', type: 1 }]]])
+  expect(updatedLayout).toStrictEqual(expectedLayout)
 })
 
 test('loadFileIcons should handle error and return original state', async () => {
@@ -414,9 +414,9 @@ test('loadFileIcons should handle error and return original state', async () => 
 
   const { fileIconCache, updatedLayout } = await loadFileIcons(state)
 
-  expect(mockRpc.invocations).toEqual([['IconTheme.getIcons', [{ name: 'file.ts', type: 1 }]]])
-  expect(fileIconCache).toEqual(state.fileIconCache)
-  expect(updatedLayout).toEqual(state.layout)
+  expect(mockRpc.invocations).toStrictEqual([['IconTheme.getIcons', [{ name: 'file.ts', type: 1 }]]])
+  expect(fileIconCache).toStrictEqual(state.fileIconCache)
+  expect(updatedLayout).toStrictEqual(state.layout)
 })
 
 test('loadFileIcons should handle multiple groups with multiple tabs', async () => {
@@ -594,7 +594,7 @@ test('loadFileIcons should handle multiple groups with multiple tabs', async () 
     ],
   }
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'IconTheme.getIcons',
       [
@@ -606,7 +606,7 @@ test('loadFileIcons should handle multiple groups with multiple tabs', async () 
       ],
     ],
   ])
-  expect(updatedLayout).toEqual(expectedLayout)
+  expect(updatedLayout).toStrictEqual(expectedLayout)
 })
 
 test('loadFileIcons should preserve group structure', async () => {
@@ -710,7 +710,7 @@ test('loadFileIcons should preserve group structure', async () => {
     ],
   }
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'IconTheme.getIcons',
       [
@@ -719,7 +719,7 @@ test('loadFileIcons should preserve group structure', async () => {
       ],
     ],
   ])
-  expect(updatedLayout).toEqual(expectedLayout)
+  expect(updatedLayout).toStrictEqual(expectedLayout)
 })
 
 test('loadFileIcons should handle tabs with empty uri', async () => {
@@ -783,6 +783,6 @@ test('loadFileIcons should handle tabs with empty uri', async () => {
     ],
   }
 
-  expect(mockRpc.invocations).toEqual([])
-  expect(updatedLayout).toEqual(expectedLayout)
+  expect(mockRpc.invocations).toStrictEqual([])
+  expect(updatedLayout).toStrictEqual(expectedLayout)
 })

@@ -705,13 +705,13 @@ test('splitEditorGroup should split one group of a single nested segment across 
   const result = splitEditorGroup(state, 1, GroupDirection.Right)
 
   expect(result.layout.direction).toBe(LayoutDirection.Vertical)
-  expect(result.layout.groups.map((group) => group.id)).toEqual([1, result.layout.activeGroupId, 2])
-  expect(result.layout.groups.map((group) => group.direction)).toEqual([
+  expect(result.layout.groups.map((group) => group.id)).toStrictEqual([1, result.layout.activeGroupId, 2])
+  expect(result.layout.groups.map((group) => group.direction)).toStrictEqual([
     LayoutDirection.Horizontal,
     LayoutDirection.Horizontal,
     LayoutDirection.Vertical,
   ])
-  expect(result.layout.groups.map((group) => group.size)).toEqual([25, 25, 50])
+  expect(result.layout.groups.map((group) => group.size)).toStrictEqual([25, 25, 50])
   expect(result.layout.groups[0].segmentId).toBe(1)
   expect(result.layout.groups[1].segmentId).toBe(1)
   expect(result.layout.groups[2].segmentId).toBeUndefined()
@@ -736,8 +736,8 @@ test('splitEditorGroup should split a root group along the root direction next t
   const result = splitEditorGroup(state, 1, GroupDirection.Right)
 
   expect(result.layout.direction).toBe(LayoutDirection.Horizontal)
-  expect(result.layout.groups.map((group) => group.id)).toEqual([1, result.layout.activeGroupId, 2, 3])
-  expect(result.layout.groups.map((group) => group.size)).toEqual([25, 25, 25, 25])
+  expect(result.layout.groups.map((group) => group.id)).toStrictEqual([1, result.layout.activeGroupId, 2, 3])
+  expect(result.layout.groups.map((group) => group.size)).toStrictEqual([25, 25, 25, 25])
   expect(result.layout.groups[1].direction).toBe(LayoutDirection.Horizontal)
   expect(result.layout.groups[2]).toBe(state.layout.groups[1])
   expect(result.layout.groups[3]).toBe(state.layout.groups[2])

@@ -19,7 +19,7 @@ test('renderEmptyEditorGroup should return empty group and close button', () => 
 
   const result = renderEmptyEditorGroup(group, 0)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 2,
       className: `${ClassNames.EditorGroupEmpty} EditorGroup-1`,
@@ -76,7 +76,7 @@ test('renderEmptyEditorGroup should expose a unique group class for CSS targetin
 
   const result = renderEmptyEditorGroup(group, 0)
 
-  expect(result[0]).toEqual({
+  expect(result[0]).toStrictEqual({
     childCount: 2,
     className: `${ClassNames.EditorGroupEmpty} EditorGroup-2`,
     'data-groupId': '2',

@@ -69,7 +69,7 @@ test('selectTab should update active group and tab with valid indexes', async ()
 
   expect(
     mockRpc.invocations.filter(([command]) => !['Viewlet.getTitle', 'Viewlet.getActionsUid', 'Layout.renderMainAreaPending'].includes(command)),
-  ).toEqual([])
+  ).toStrictEqual([])
 
   const expectedLayout = {
     activeGroupId: 1,
@@ -122,7 +122,7 @@ test('selectTab should update active group and tab with valid indexes', async ()
     ],
   }
 
-  expect(result.layout).toEqual(expectedLayout)
+  expect(result.layout).toStrictEqual(expectedLayout)
 })
 
 test('selectTab should switch to different group', async () => {
@@ -186,7 +186,7 @@ test('selectTab should switch to different group', async () => {
 
   expect(
     mockRpc.invocations.filter(([command]) => !['Viewlet.getTitle', 'Viewlet.getActionsUid', 'Layout.renderMainAreaPending'].includes(command)),
-  ).toEqual([])
+  ).toStrictEqual([])
 
   const expectedLayout = {
     activeGroupId: 2,
@@ -239,7 +239,7 @@ test('selectTab should switch to different group', async () => {
     ],
   }
 
-  expect(result.layout).toEqual(expectedLayout)
+  expect(result.layout).toStrictEqual(expectedLayout)
 })
 
 test('selectTab switches before the outgoing editor finishes blurring', async () => {
@@ -601,7 +601,7 @@ test('selectTab should handle single group with single tab', async () => {
     ],
   }
 
-  expect(result.layout).toEqual(expectedLayout)
+  expect(result.layout).toStrictEqual(expectedLayout)
   expect(result).toBe(state) // Should return same state since it's already active
 })
 
@@ -716,7 +716,7 @@ test('selectTab should preserve other groups state when switching focus', async 
 
   expect(
     mockRpc.invocations.filter(([command]) => !['Viewlet.getTitle', 'Viewlet.getActionsUid', 'Layout.renderMainAreaPending'].includes(command)),
-  ).toEqual([])
+  ).toStrictEqual([])
 
   const expectedLayout = {
     activeGroupId: 4,
@@ -779,7 +779,7 @@ test('selectTab should preserve other groups state when switching focus', async 
     ],
   }
 
-  expect(result.layout).toEqual(expectedLayout)
+  expect(result.layout).toStrictEqual(expectedLayout)
 })
 
 test('selectTab should handle custom editor tabs', async () => {
@@ -825,7 +825,7 @@ test('selectTab should handle custom editor tabs', async () => {
 
   expect(
     mockRpc.invocations.filter(([command]) => !['Viewlet.getTitle', 'Viewlet.getActionsUid', 'Layout.renderMainAreaPending'].includes(command)),
-  ).toEqual([])
+  ).toStrictEqual([])
 
   const expectedLayout = {
     activeGroupId: 1,
@@ -860,7 +860,7 @@ test('selectTab should handle custom editor tabs', async () => {
     ],
   }
 
-  expect(result.layout).toEqual(expectedLayout)
+  expect(result.layout).toStrictEqual(expectedLayout)
 })
 
 test('selectTab should normalize stale extension detail tabs before switching', async () => {
@@ -917,7 +917,7 @@ test('selectTab should normalize stale extension detail tabs before switching', 
   expect(result.layout.groups[0].activeTabId).toBe(2)
   expect(
     mockRpc.invocations.filter(([command]) => !['Viewlet.getTitle', 'Viewlet.getActionsUid', 'Layout.renderMainAreaPending'].includes(command)),
-  ).toEqual([
+  ).toStrictEqual([
     [
       'Layout.createViewlet',
       'ExtensionDetail',
@@ -988,7 +988,7 @@ test('selectTab should recreate restored process explorer tabs without loading t
   expect(processExplorerTab.editorUid).not.toBe(-1)
   expect(
     mockRpc.invocations.filter(([command]) => !['Viewlet.getTitle', 'Viewlet.getActionsUid', 'Layout.renderMainAreaPending'].includes(command)),
-  ).toEqual([
+  ).toStrictEqual([
     ['Viewlet.executeViewletCommand', 42, 'handleBlur'],
     ['Layout.createViewlet', 'ProcessExplorer', processExplorerTab.editorUid, 1, { height: -35, width: 0, x: 0, y: 35 }, 'process-explorer://'],
   ])
@@ -1045,7 +1045,7 @@ test('selectTab should handle tabs with paths and languages', async () => {
 
   expect(
     mockRpc.invocations.filter(([command]) => !['Viewlet.getTitle', 'Viewlet.getActionsUid', 'Layout.renderMainAreaPending'].includes(command)),
-  ).toEqual([
+  ).toStrictEqual([
     ['Layout.getModuleId', '/path/to/index.html'],
     ['Layout.createViewlet', 'Editor', expect.any(Number), 2, expect.any(Object), '/path/to/index.html'],
     ['FileSystem.readFile', '/path/to/index.html'],
@@ -1090,7 +1090,7 @@ test('selectTab should handle tabs with paths and languages', async () => {
     ],
   }
 
-  expect(result.layout).toEqual(expectedLayout)
+  expect(result.layout).toStrictEqual(expectedLayout)
 })
 
 test('selectTab should handle vertical layout direction', async () => {
@@ -1185,7 +1185,7 @@ test('selectTab should handle vertical layout direction', async () => {
     ],
   }
 
-  expect(result.layout).toEqual(expectedLayout)
+  expect(result.layout).toStrictEqual(expectedLayout)
 })
 
 test('selectTab should return same state when clicking same tab that is already active', async () => {
@@ -1296,7 +1296,7 @@ test('selectTab should return same state when clicking same tab that is already 
     ],
   }
 
-  expect(result.layout).toEqual(expectedLayout)
+  expect(result.layout).toStrictEqual(expectedLayout)
   expect(result).toBe(state) // Should return the same state object
 })
 
@@ -1341,7 +1341,7 @@ test('selectTab should recover already active restored tab when editorUid is mis
 
   expect(
     mockRpc.invocations.filter(([command]) => !['Viewlet.getTitle', 'Viewlet.getActionsUid', 'Layout.renderMainAreaPending'].includes(command)),
-  ).toEqual([
+  ).toStrictEqual([
     ['Layout.getModuleId', '/path/to/file-1.ts'],
     ['Layout.createViewlet', 'Editor', expect.any(Number), 1, expect.any(Object), '/path/to/file-1.ts'],
     ['FileSystem.readFile', '/path/to/file-1.ts'],
@@ -1460,7 +1460,7 @@ test('selectTab should return new state when clicking different tab in same grou
     ],
   }
 
-  expect(result.layout).toEqual(expectedLayout)
+  expect(result.layout).toStrictEqual(expectedLayout)
   expect(result).not.toBe(state) // Should return new state object
 })
 
@@ -1572,7 +1572,7 @@ test('selectTab should return new state when clicking same tab index in differen
     ],
   }
 
-  expect(result.layout).toEqual(expectedLayout)
+  expect(result.layout).toStrictEqual(expectedLayout)
   expect(result).not.toBe(state) // Should return new state object
 })
 
@@ -1632,7 +1632,7 @@ test('selectTab should return same state when activeGroupId is -1', async () => 
     ],
   }
 
-  expect(result.layout).toEqual(expectedLayout)
+  expect(result.layout).toStrictEqual(expectedLayout)
   expect(result).not.toBe(state) // Should return new state object since nothing was active before
 })
 
@@ -1684,7 +1684,7 @@ test('selectTab should not trigger loading when tab is already loading', async (
 
   expect(
     mockRpc.invocations.filter(([command]) => !['Viewlet.getTitle', 'Viewlet.getActionsUid', 'Layout.renderMainAreaPending'].includes(command)),
-  ).toEqual([
+  ).toStrictEqual([
     ['Layout.getModuleId', '/path/to/file.ts'],
     ['Layout.createViewlet', 'Editor', expect.any(Number), 2, expect.any(Object), '/path/to/file.ts'],
   ])
@@ -1738,7 +1738,7 @@ test('selectTab focuses a loaded tab without reloading its content', async () =>
 
   expect(result.layout.groups[0].activeTabId).toBe(2)
   expect(result.layout.groups[0].tabs[1].loadingState).toBe(3)
-  expect(mockRpc.invocations).toEqual([['Viewlet.focusSelector', 42, '[name="editor"]']])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.focusSelector', 42, '[name="editor"]']])
 })
 
 test('selectTab should recover restored tab when loadingState is loaded but editorUid is missing', async () => {
@@ -1792,7 +1792,7 @@ test('selectTab should recover restored tab when loadingState is loaded but edit
 
   expect(
     mockRpc.invocations.filter(([command]) => !['Viewlet.getTitle', 'Viewlet.getActionsUid', 'Layout.renderMainAreaPending'].includes(command)),
-  ).toEqual([
+  ).toStrictEqual([
     ['Layout.getModuleId', '/path/to/file-2.ts'],
     ['Layout.createViewlet', 'Editor', expect.any(Number), 2, expect.any(Object), '/path/to/file-2.ts'],
     ['FileSystem.readFile', '/path/to/file-2.ts'],

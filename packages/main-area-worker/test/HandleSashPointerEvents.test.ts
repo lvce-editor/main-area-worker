@@ -37,7 +37,7 @@ test('handleSashPointerDown should start sash drag', async () => {
 
   const result = await handleSashPointerDown(state, '1:2', 100, 200)
 
-  expect(result.sashDrag).toEqual({
+  expect(result.sashDrag).toStrictEqual({
     afterGroupId: 2,
     afterSize: 50,
     beforeGroupId: 1,

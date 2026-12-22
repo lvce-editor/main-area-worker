@@ -39,7 +39,7 @@ test('restoreAndCreateEditors should set layout from restoredLayout', async () =
 
   const result = await restoreAndCreateEditors(initialState, restoredLayout)
 
-  expect(mockRpc.invocations).toEqual([['Layout.getModuleId', 'file:///file.ts']])
+  expect(mockRpc.invocations).toStrictEqual([['Layout.getModuleId', 'file:///file.ts']])
   expect(result.layout.activeGroupId).toBe(1)
   expect(result.layout.direction).toBe(1)
   expect(result.layout.groups).toHaveLength(1)
@@ -60,7 +60,7 @@ test('restoreAndCreateEditors should handle empty groups', async () => {
 
   const result = await restoreAndCreateEditors(initialState, restoredLayout)
 
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
   expect(result.layout.groups).toHaveLength(0)
 })
 
@@ -98,7 +98,7 @@ test('restoreAndCreateEditors should skip tabs without uri', async () => {
 
   const result = await restoreAndCreateEditors(initialState, restoredLayout)
 
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
   expect(result.layout.groups[0].tabs[0].editorUid).toBe(-1)
 })
 
@@ -282,7 +282,7 @@ test('restoreAndCreateEditors should handle no matching viewlet module', async (
 
   const result = await restoreAndCreateEditors(initialState, restoredLayout)
 
-  expect(mockRpc.invocations).toEqual([['Layout.getModuleId', 'file:///unknown.unknown']])
+  expect(mockRpc.invocations).toStrictEqual([['Layout.getModuleId', 'file:///unknown.unknown']])
   expect(result.layout.groups[0].tabs[0].editorUid).toBe(-1)
 })
 
@@ -340,7 +340,7 @@ test('restoreAndCreateEditors should maintain group structure', async () => {
 
   const result = await restoreAndCreateEditors(initialState, restoredLayout)
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Layout.getModuleId', 'file:///file1.ts'],
     ['Layout.getModuleId', 'file:///file2.ts'],
     [
@@ -409,7 +409,7 @@ test('restoreAndCreateEditors should restore diff editor inputs without Layout.g
 
   const result = await restoreAndCreateEditors(initialState, restoredLayout)
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'Layout.createViewlet',
       'DiffEditor',
@@ -456,14 +456,14 @@ test('hot reload recreates inactive drafts in every group without changing selec
     'Viewlet.getTitle': async () => 'Draft',
   })
   const restored = await restoreAndCreateEditors(createDefaultState(), layout, true)
-  expect(restored.layout.groups.flatMap((group) => group.tabs.map((tab) => tab.editorUid))).toEqual([
+  expect(restored.layout.groups.flatMap((group) => group.tabs.map((tab) => tab.editorUid))).toStrictEqual([
     expect.any(Number),
     expect.any(Number),
     expect.any(Number),
   ])
   expect(restored.layout.activeGroupId).toBe(2)
-  expect(restored.layout.groups.map((group) => group.activeTabId)).toEqual([10, 30])
-  expect(mockRpc.invocations.filter((call) => call[0] === 'Layout.createViewlet').map((call) => call[5])).toEqual([
+  expect(restored.layout.groups.map((group) => group.activeTabId)).toStrictEqual([10, 30])
+  expect(mockRpc.invocations.filter((call) => call[0] === 'Layout.createViewlet').map((call) => call[5])).toStrictEqual([
     ...tabs.map((tab) => tab.uri),
     'file:///other.txt',
   ])

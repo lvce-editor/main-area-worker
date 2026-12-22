@@ -22,7 +22,7 @@ test('openBinaryAsText reopens the binary tab in the text editor', async () => {
   const tab = result.layout.groups[0].tabs[0]
 
   expect(result.layout.groups[0].tabs).toHaveLength(1)
-  expect(tab.editorInput).toEqual({
+  expect(tab.editorInput).toStrictEqual({
     forceText: true,
     type: 'editor',
     uri: 'file:///path/archive.zip',

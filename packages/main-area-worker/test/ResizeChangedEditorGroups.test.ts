@@ -49,12 +49,12 @@ test('resizeChangedEditorGroups resizes editors in groups whose bounds changed a
 
   const commands = await resizeChangedEditorGroups(oldState, newState)
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.resize', 10, { height: 560, width: 250, x: 0, y: 40 }],
     ['Viewlet.resize', 11, { height: 560, width: 250, x: 0, y: 40 }],
     ['Viewlet.resize', 20, { height: 560, width: 750, x: 250, y: 40 }],
   ])
-  expect(commands).toEqual([
+  expect(commands).toStrictEqual([
     ['Viewlet.commitPending', 10, 110],
     ['Viewlet.commitPending', 11, 111],
     ['Viewlet.commitPending', 20, 120],
@@ -71,11 +71,11 @@ test('resizeChangedEditorGroups skips groups whose bounds did not change', async
 
   const commands = await resizeChangedEditorGroups(oldState, newState)
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.resize', 20, { height: 560, width: 100, x: 500, y: 40 }],
     ['Viewlet.resize', 30, { height: 560, width: 400, x: 600, y: 40 }],
   ])
-  expect(commands).toEqual([])
+  expect(commands).toStrictEqual([])
 })
 
 test('resizeChangedEditorGroups ignores tabs without editors', async () => {
@@ -88,8 +88,8 @@ test('resizeChangedEditorGroups ignores tabs without editors', async () => {
 
   const commands = await resizeChangedEditorGroups(oldState, newState)
 
-  expect(mockRpc.invocations).toEqual([])
-  expect(commands).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
+  expect(commands).toStrictEqual([])
 })
 
 test('resizeChangedEditorGroups ignores editors whose resize failed', async () => {
@@ -107,11 +107,11 @@ test('resizeChangedEditorGroups ignores editors whose resize failed', async () =
 
   const commands = await resizeChangedEditorGroups(oldState, newState)
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.resize', 10, { height: 560, width: 400, x: 0, y: 40 }],
     ['Viewlet.resize', 20, { height: 560, width: 600, x: 400, y: 40 }],
   ])
-  expect(commands).toEqual([['Viewlet.commitPending', 20, 1]])
+  expect(commands).toStrictEqual([['Viewlet.commitPending', 20, 1]])
 })
 
 test('resizeChangedEditorGroups resizes an editor that moved into a group whose bounds did not change', async () => {
@@ -124,5 +124,5 @@ test('resizeChangedEditorGroups resizes an editor that moved into a group whose 
 
   await resizeChangedEditorGroups(oldState, newState)
 
-  expect(mockRpc.invocations).toEqual([['Viewlet.resize', 11, { height: 560, width: 500, x: 500, y: 40 }]])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.resize', 11, { height: 560, width: 500, x: 500, y: 40 }]])
 })

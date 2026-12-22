@@ -41,10 +41,10 @@ test('handleIconThemeChange should reload icons for restored tabs', async () => 
 
   const result = await handleIconThemeChange(state)
 
-  expect(mockRpc.invocations).toEqual([['IconTheme.getIcons', [{ name: 'script.ts', type: 1 }]]])
+  expect(mockRpc.invocations).toStrictEqual([['IconTheme.getIcons', [{ name: 'script.ts', type: 1 }]]])
   expect(result.iconThemeVersion).toBe(1)
   expect(result.layout.groups[0].tabs[0].icon).toBe('file-icon-typescript')
-  expect(result.fileIconCache).toEqual({
+  expect(result.fileIconCache).toStrictEqual({
     '/path/to/script.ts': 'file-icon-typescript',
   })
 })
@@ -88,10 +88,10 @@ test('handleIconThemeChange should ignore stale icon cache and refetch icons', a
 
   const result = await handleIconThemeChange(state)
 
-  expect(mockRpc.invocations).toEqual([['IconTheme.getIcons', [{ name: 'script.ts', type: 1 }]]])
+  expect(mockRpc.invocations).toStrictEqual([['IconTheme.getIcons', [{ name: 'script.ts', type: 1 }]]])
   expect(result.iconThemeVersion).toBe(1)
   expect(result.layout.groups[0].tabs[0].icon).toBe('file-icon-new')
-  expect(result.fileIconCache).toEqual({
+  expect(result.fileIconCache).toStrictEqual({
     '/path/to/script.ts': 'file-icon-new',
   })
 })

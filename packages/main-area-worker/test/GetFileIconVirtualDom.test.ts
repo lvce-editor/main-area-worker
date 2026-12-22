@@ -6,7 +6,7 @@ import * as GetFileIconVirtualDom from '../src/parts/GetFileIconVirtualDom/GetFi
 test('getFileIconVirtualDom should return correct VirtualDomNode structure', () => {
   const icon: string = 'test-icon.png'
   const result: ReturnType<typeof GetFileIconVirtualDom.getFileIconVirtualDom> = GetFileIconVirtualDom.getFileIconVirtualDom(icon)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     childCount: 0,
     className: ClassNames.FileIcon,
     role: AriaRoles.None,

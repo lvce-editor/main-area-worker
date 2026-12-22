@@ -27,7 +27,7 @@ test('renderEditorGroupActions should return empty array when splitButtonEnabled
 
   const result = renderEditorGroupActions(group, 0, false)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('renderEditorGroupActions should render split button when splitButtonEnabled is true', () => {
@@ -77,7 +77,7 @@ test('renderEditorGroupActions should render split button when splitButtonEnable
     },
   ]
 
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test('renderEditorGroupActions should render toggle preview button for HTML files', () => {
@@ -128,7 +128,7 @@ test('renderEditorGroupActions should render toggle preview button for HTML file
     },
   ]
 
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test('renderEditorGroupActions should not render toggle preview button for non-HTML files', () => {
@@ -154,7 +154,7 @@ test('renderEditorGroupActions should not render toggle preview button for non-H
 
   const result = renderEditorGroupActions(group, 0, false)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('renderEditorGroupActions should render both buttons when HTML file and splitButtonEnabled is true', () => {
@@ -220,7 +220,7 @@ test('renderEditorGroupActions should render both buttons when HTML file and spl
     },
   ]
 
-  expect(result).toEqual(expectedArray)
+  expect(result).toStrictEqual(expectedArray)
 })
 
 test('renderEditorGroupActions should not render toggle preview button when tab has no uri', () => {
@@ -245,7 +245,7 @@ test('renderEditorGroupActions should not render toggle preview button when tab 
 
   const result = renderEditorGroupActions(group, 0, false)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('renderEditorGroupActions should not render toggle preview button when no active tab', () => {
@@ -271,7 +271,7 @@ test('renderEditorGroupActions should not render toggle preview button when no a
 
   const result = renderEditorGroupActions(group, 0, false)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('renderEditorGroupActions should handle empty tabs array', () => {
@@ -287,7 +287,7 @@ test('renderEditorGroupActions should handle empty tabs array', () => {
 
   const result = renderEditorGroupActions(group, 0, false)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 const createDiffGroup = (editorActions?: { readonly editorUid: number; readonly uid: number }, editorUid = 5): EditorGroup => {
@@ -318,7 +318,7 @@ test('renderEditorGroupActions should reference the actions root of the active e
 
   const result = renderEditorGroupActions(group, 0, false)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'EditorGroupActions',
@@ -338,18 +338,18 @@ test('renderEditorGroupActions should render editor actions before the split but
 
   const result = renderEditorGroupActions(group, 0, true)
 
-  expect(result[0]).toEqual({
+  expect(result[0]).toStrictEqual({
     childCount: 2,
     className: 'EditorGroupActions',
     role: 'toolbar',
     type: VirtualDomElements.Div,
   })
-  expect(result[1]).toEqual({
+  expect(result[1]).toStrictEqual({
     childCount: 0,
     type: VirtualDomElements.Reference,
     uid: 77,
   })
-  expect(result[2]).toEqual(expect.objectContaining({ name: 'split-right', type: VirtualDomElements.Button }))
+  expect(result[2]).toStrictEqual(expect.objectContaining({ name: 'split-right', type: VirtualDomElements.Button }))
 })
 
 test('renderEditorGroupActions should ignore actions of a previous editor of the tab', () => {
@@ -357,7 +357,7 @@ test('renderEditorGroupActions should ignore actions of a previous editor of the
 
   const result = renderEditorGroupActions(group, 0, false)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('renderEditorGroupActions should ignore actions while the tab has no editor', () => {
@@ -365,5 +365,5 @@ test('renderEditorGroupActions should ignore actions while the tab has no editor
 
   const result = renderEditorGroupActions(group, 0, false)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })

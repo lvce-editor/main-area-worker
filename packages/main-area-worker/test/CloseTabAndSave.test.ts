@@ -53,7 +53,7 @@ test('closeTabAndSave should save a dirty tab before closing it using the render
 
   const result = await closeTabAndSave(state, 1, 1)
 
-  expect(mockRpc.invocations.filter(([command]) => !command.startsWith('CacheStorage.'))).toEqual([
+  expect(mockRpc.invocations.filter(([command]) => !command.startsWith('CacheStorage.'))).toStrictEqual([
     [
       'ConfirmPrompt.prompt3',
       'Do you want to save the changes you made to test.ts?',
@@ -69,7 +69,7 @@ test('closeTabAndSave should save a dirty tab before closing it using the render
     ['Main.handleModifiedStatusChange', 'file:///test.ts', false],
   ])
   expect(result.layout.groups).toHaveLength(0)
-  expect(result.pendingViewletUpdate).toEqual({ disposal: 123 })
+  expect(result.pendingViewletUpdate).toStrictEqual({ disposal: 123, focus: undefined })
 })
 
 test('closeTabAndSave should save an editor-backed tab before closing it', async () => {
@@ -113,7 +113,7 @@ test('closeTabAndSave should save an editor-backed tab before closing it', async
 
   const result = await closeTabAndSave(state, 1, 1)
 
-  expect(mockDialogRpc.invocations).toEqual([
+  expect(mockDialogRpc.invocations).toStrictEqual([
     [
       'ConfirmPrompt.prompt3',
       'Do you want to save the changes you made to test.ts?',
@@ -126,7 +126,7 @@ test('closeTabAndSave should save an editor-backed tab before closing it', async
       },
     ],
   ])
-  expect(mockRpc.invocations.filter(([command]) => !command.startsWith('CacheStorage.'))).toEqual([
+  expect(mockRpc.invocations.filter(([command]) => !command.startsWith('CacheStorage.'))).toStrictEqual([
     [
       'ConfirmPrompt.prompt3',
       'Do you want to save the changes you made to test.ts?',
@@ -142,7 +142,7 @@ test('closeTabAndSave should save an editor-backed tab before closing it', async
     ['Main.handleModifiedStatusChange', 'file:///test.ts', false],
   ])
   expect(result.layout.groups).toHaveLength(0)
-  expect(result.pendingViewletUpdate).toEqual({ disposal: 123 })
+  expect(result.pendingViewletUpdate).toStrictEqual({ disposal: 123, focus: undefined })
 })
 
 test('closeTabAndSave should keep a modified untitled tab open when saving is canceled', async () => {
@@ -187,7 +187,7 @@ test('closeTabAndSave should keep a modified untitled tab open when saving is ca
 
   const result = await closeTabAndSave(state, 1, 1)
 
-  expect(mockDialogRpc.invocations).toEqual([
+  expect(mockDialogRpc.invocations).toStrictEqual([
     [
       'ConfirmPrompt.prompt3',
       'Do you want to save the changes you made to Untitled?',
@@ -200,7 +200,7 @@ test('closeTabAndSave should keep a modified untitled tab open when saving is ca
       },
     ],
   ])
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'ConfirmPrompt.prompt3',
       'Do you want to save the changes you made to Untitled?',
@@ -259,7 +259,7 @@ test('closeTabAndSave should keep a dirty tab open when saving fails', async () 
 
   const result = await closeTabAndSave(state, 1, 1)
 
-  expect(mockDialogRpc.invocations).toEqual([
+  expect(mockDialogRpc.invocations).toStrictEqual([
     [
       'ConfirmPrompt.prompt3',
       'Do you want to save the changes you made to test.ts?',
@@ -272,7 +272,7 @@ test('closeTabAndSave should keep a dirty tab open when saving fails', async () 
       },
     ],
   ])
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'ConfirmPrompt.prompt3',
       'Do you want to save the changes you made to test.ts?',
@@ -326,7 +326,7 @@ test('closeTabAndSave should keep a dirty tab open when closing is canceled', as
 
   const result = await closeTabAndSave(state, 1, 1)
 
-  expect(rendererRpc.invocations).toEqual([
+  expect(rendererRpc.invocations).toStrictEqual([
     [
       'ConfirmPrompt.prompt3',
       'Do you want to save the changes you made to test.ts?',
@@ -339,7 +339,7 @@ test('closeTabAndSave should keep a dirty tab open when closing is canceled', as
       },
     ],
   ])
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'ConfirmPrompt.prompt3',
       'Do you want to save the changes you made to test.ts?',
@@ -376,7 +376,7 @@ test('canCloseTab falls back to the two-step prompt for older dialog workers', a
       title: 'test.ts',
     } as Tab),
   ).resolves.toBe(true)
-  expect(rendererRpc.invocations.map(([command]) => command)).toEqual(['ConfirmPrompt.prompt3', 'ConfirmPrompt.prompt', 'ConfirmPrompt.prompt'])
+  expect(rendererRpc.invocations.map(([command]) => command)).toStrictEqual(['ConfirmPrompt.prompt3', 'ConfirmPrompt.prompt', 'ConfirmPrompt.prompt'])
 })
 
 test('canCloseTab falls back when an older dialog worker returns a boolean', async () => {
@@ -400,7 +400,7 @@ test('canCloseTab falls back when an older dialog worker returns a boolean', asy
       title: 'test.ts',
     } as Tab),
   ).resolves.toBe(true)
-  expect(rendererRpc.invocations.map(([command]) => command)).toEqual(['ConfirmPrompt.prompt3', 'ConfirmPrompt.prompt', 'ConfirmPrompt.prompt'])
+  expect(rendererRpc.invocations.map(([command]) => command)).toStrictEqual(['ConfirmPrompt.prompt3', 'ConfirmPrompt.prompt', 'ConfirmPrompt.prompt'])
 })
 
 test('canCloseTab falls back when an older renderer worker returns undefined', async () => {
@@ -422,7 +422,7 @@ test('canCloseTab falls back when an older renderer worker returns undefined', a
       title: 'test.ts',
     } as Tab),
   ).resolves.toBe(true)
-  expect(rendererRpc.invocations.map(([command]) => command)).toEqual(['ConfirmPrompt.prompt3', 'ConfirmPrompt.prompt', 'ConfirmPrompt.prompt'])
+  expect(rendererRpc.invocations.map(([command]) => command)).toStrictEqual(['ConfirmPrompt.prompt3', 'ConfirmPrompt.prompt', 'ConfirmPrompt.prompt'])
 })
 
 test('canCloseTab saves when older dialog workers confirm the first prompt', async () => {
@@ -445,7 +445,7 @@ test('canCloseTab saves when older dialog workers confirm the first prompt', asy
       title: 'test.ts',
     } as Tab),
   ).resolves.toBe(true)
-  expect(rendererRpc.invocations.map(([command]) => command)).toEqual(['ConfirmPrompt.prompt3', 'ConfirmPrompt.prompt', 'Viewlet.save'])
+  expect(rendererRpc.invocations.map(([command]) => command)).toStrictEqual(['ConfirmPrompt.prompt3', 'ConfirmPrompt.prompt', 'Viewlet.save'])
 })
 
 test('closeTabAndSave should close a dirty tab without saving when changes are discarded', async () => {
@@ -487,7 +487,7 @@ test('closeTabAndSave should close a dirty tab without saving when changes are d
 
   const result = await closeTabAndSave(state, 1, 1)
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'ConfirmPrompt.prompt3',
       'Do you want to save the changes you made to test.ts?',
@@ -501,7 +501,7 @@ test('closeTabAndSave should close a dirty tab without saving when changes are d
     ],
   ])
   expect(result.layout.groups).toHaveLength(0)
-  expect(result.pendingViewletUpdate).toEqual({ disposal: 123 })
+  expect(result.pendingViewletUpdate).toStrictEqual({ disposal: 123, focus: undefined })
 })
 
 test('closeTabAndSave should skip saving tabs without editor instances', async () => {
@@ -541,7 +541,7 @@ test('closeTabAndSave should skip saving tabs without editor instances', async (
 
   const result = await closeTabAndSave(state, 1, 1)
 
-  expect(mockRpc.invocations.filter(([command]) => !command.startsWith('CacheStorage.'))).toEqual([])
+  expect(mockRpc.invocations.filter(([command]) => !command.startsWith('CacheStorage.'))).toStrictEqual([])
   expect(result.layout.groups).toHaveLength(0)
 })
 
@@ -629,7 +629,7 @@ test('closeTabAndSave should save and close a dirty tab without a uri', async ()
   const result = await closeTabAndSave(state, 1, 1)
 
   expect(result.layout.groups).toHaveLength(0)
-  expect(rendererRpc.invocations.filter(([command]) => !command.startsWith('CacheStorage.'))).toEqual([
+  expect(rendererRpc.invocations.filter(([command]) => !command.startsWith('CacheStorage.'))).toStrictEqual([
     [
       'ConfirmPrompt.prompt3',
       'Do you want to save the changes you made to Untitled?',
@@ -692,6 +692,6 @@ test('closeTabAndSave should dispose a Settings editor after switching to the re
   const result = await closeTabAndSave(state, 1, 2)
 
   expect(result.layout.groups[0].activeTabId).toBe(1)
-  expect(result.pendingViewletUpdate).toEqual({ disposal: 123, focus: 122 })
-  expect(mockRpc.invocations.filter(([command]) => !command.startsWith('CacheStorage.'))).toEqual([])
+  expect(result.pendingViewletUpdate).toStrictEqual({ disposal: 123, focus: 122 })
+  expect(mockRpc.invocations.filter(([command]) => !command.startsWith('CacheStorage.'))).toStrictEqual([])
 })

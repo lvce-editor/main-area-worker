@@ -70,7 +70,7 @@ test('closes missing text file tabs and preserves existing tabs', async () => {
     deleted: ['/workspace/deleted.ts'],
   })
 
-  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toEqual([2])
+  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toStrictEqual([2])
 })
 
 test('ignores non-text editor inputs', async () => {
@@ -180,7 +180,7 @@ test('reloads all open editors when the changed files are unknown', async () => 
 
   await handleWorkspaceRefresh(state, { reloadAll: true })
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.reload', 41],
     ['Viewlet.reload', 42],
   ])
@@ -222,7 +222,7 @@ test('supports the legacy deleted uri array', async () => {
 
   const result = await handleWorkspaceRefresh(state, ['/workspace/deleted.ts'])
 
-  expect(result.layout.groups).toEqual([])
+  expect(result.layout.groups).toStrictEqual([])
 })
 
 test('retargets open files below a renamed folder', async () => {
@@ -280,12 +280,12 @@ test('retargets open files below a renamed folder', async () => {
   })
 
   expect(result.layout.groups[0].tabs[0].uri).toBe('/workspace/new/src/file.ts')
-  expect(result.layout.groups[0].tabs[0].editorInput).toEqual({
+  expect(result.layout.groups[0].tabs[0].editorInput).toStrictEqual({
     type: 'editor',
     uri: '/workspace/new/src/file.ts',
   })
   expect(result.layout.groups[0].tabs[1].uri).toBe('/workspace/old-sibling/file.ts')
-  expect(mockRpc.invocations).toEqual([['Editor.handleUriChange', 42, '/workspace/new/src/file.ts']])
+  expect(mockRpc.invocations).toStrictEqual([['Editor.handleUriChange', 42, '/workspace/new/src/file.ts']])
 })
 
 test('reloads matching text, diff, image, video, and webview editors', async () => {
@@ -323,7 +323,7 @@ test('reloads matching text, diff, image, video, and webview editors', async () 
   })
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.reload', 1],
     ['Viewlet.reload', 2],
     ['Viewlet.reload', 3],
@@ -359,7 +359,7 @@ test('does not reload an editor that has no renderer instance', async () => {
     changed: ['/workspace/file.ts'],
   })
 
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('preserves a rename when an overlapping refresh finishes later', async () => {
@@ -460,7 +460,7 @@ test('removes deleted files from the closed tab history so they cannot be restor
 
   const result = await handleWorkspaceRefresh(state, { deleted: ['/workspace/deleted.ts'] })
 
-  expect(result.layout.groups[0].tabs.map((tab) => tab.uri)).toEqual(['/workspace/existing.ts'])
+  expect(result.layout.groups[0].tabs.map((tab) => tab.uri)).toStrictEqual(['/workspace/existing.ts'])
   const restored = await ClosedTabsStorage.takeLast(uid)
   expect(restored?.tab.uri).toBe('/workspace/closed.ts')
   await expect(ClosedTabsStorage.takeLast(uid)).resolves.toBeUndefined()
@@ -497,7 +497,7 @@ test('reloads source control diffs when their working tree file changed', async 
     changed: ['/workspace/a.txt', 'file:///workspace/b.txt'],
   })
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.reload', 1],
     ['Viewlet.reload', 2],
   ])
@@ -566,8 +566,8 @@ test('shows a normal editor when a source control diff has no changes left', asy
     uri: '/workspace/discarded.txt',
   })
   expect(discardedTab.editorUid).not.toBe(41)
-  expect(changedTab.editorInput).toEqual({ type: 'editor', uri: 'diff://data://before<->/workspace/changed.txt' })
-  expect(mockRpc.invocations).toEqual([
+  expect(changedTab.editorInput).toStrictEqual({ type: 'editor', uri: 'diff://data://before<->/workspace/changed.txt' })
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.readFile', '/workspace/discarded.txt'],
     ['FileSystem.readFile', '/workspace/changed.txt'],
     ['Viewlet.reload', 42],
@@ -613,5 +613,5 @@ test('matches encoded file uris of changed files with plain diff paths', async (
     changed: ['file:///workspace/my%20file.txt', 'file:///workspace/%E0%A4%A'],
   })
 
-  expect(mockRpc.invocations).toEqual([['Viewlet.reload', 1]])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.reload', 1]])
 })

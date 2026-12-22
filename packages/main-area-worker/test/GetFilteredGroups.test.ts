@@ -56,7 +56,7 @@ test('getFilteredGroups should remove untitled tabs and preserve empty groups', 
 
   const result = getFilteredGroups(groups)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       activeTabId: 2,
       direction: 1,

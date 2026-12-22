@@ -19,7 +19,7 @@ test('renderTab should return correct structure for clean tab', () => {
   }
   const result = renderTab(tab, false, 0, 0)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       'aria-selected': false,
       childCount: 3,
@@ -87,7 +87,7 @@ test('renderTab should reserve the file icon slot before the icon is loaded', ()
   const result = renderTab(tab, false, 0, 0)
 
   expect(result[0].childCount).toBe(3)
-  expect(result[1]).toEqual({
+  expect(result[1]).toStrictEqual({
     childCount: 0,
     className: 'TabIcon',
     role: 'none',
@@ -144,13 +144,13 @@ test('renderTab should use the extensions mask icon for running extensions', () 
 
   const result = renderTab(tab, true, 0, 0)
 
-  expect(result[1]).toEqual({
+  expect(result[1]).toStrictEqual({
     childCount: 1,
     className: 'TabIcon',
     role: 'none',
     type: VirtualDomElements.Div,
   })
-  expect(result[2]).toEqual({
+  expect(result[2]).toStrictEqual({
     childCount: 0,
     className: 'MaskIcon MaskIconExtensions',
     type: VirtualDomElements.Div,
@@ -171,13 +171,13 @@ test('renderTab should use the debug mask icon for Process Explorer tabs without
   const result = renderTab(tab, true, 0, 0)
 
   expect(result[0].childCount).toBe(3)
-  expect(result[1]).toEqual({
+  expect(result[1]).toStrictEqual({
     childCount: 1,
     className: 'TabIcon',
     role: 'none',
     type: VirtualDomElements.Div,
   })
-  expect(result[2]).toEqual({
+  expect(result[2]).toStrictEqual({
     childCount: 0,
     className: 'MaskIcon MaskIconDebugAlt2',
     type: VirtualDomElements.Div,
@@ -197,13 +197,13 @@ test('renderTab should use the debug mask icon for Workers tabs', () => {
 
   const result = renderTab(tab, true, 0, 0)
 
-  expect(result[1]).toEqual({
+  expect(result[1]).toStrictEqual({
     childCount: 1,
     className: 'TabIcon',
     role: 'none',
     type: VirtualDomElements.Div,
   })
-  expect(result[2]).toEqual({
+  expect(result[2]).toStrictEqual({
     childCount: 0,
     className: 'MaskIcon MaskIconDebugAlt2',
     type: VirtualDomElements.Div,
@@ -223,13 +223,13 @@ test('renderTab should use the search mask icon for search editors', () => {
 
   const result = renderTab(tab, true, 0, 0)
 
-  expect(result[1]).toEqual({
+  expect(result[1]).toStrictEqual({
     childCount: 1,
     className: 'TabIcon',
     role: 'none',
     type: VirtualDomElements.Div,
   })
-  expect(result[2]).toEqual({
+  expect(result[2]).toStrictEqual({
     childCount: 0,
     className: 'MaskIcon MaskIconSearch',
     type: VirtualDomElements.Div,
@@ -251,7 +251,7 @@ test('renderTab should show dirty indicator for dirty tab', () => {
   }
   const result = renderTab(tab, false, 0, 0)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       'aria-selected': false,
       childCount: 3,
@@ -409,13 +409,13 @@ test('renderTab should use the built-in keyboard icon for the Keyboard Shortcuts
   }
   const result = renderTab(tab, false, 0, 0)
 
-  expect(result[1]).toEqual({
+  expect(result[1]).toStrictEqual({
     childCount: 1,
     className: 'TabIcon',
     role: 'none',
     type: VirtualDomElements.Div,
   })
-  expect(result[2]).toEqual({
+  expect(result[2]).toStrictEqual({
     childCount: 0,
     className: 'MaskIcon MaskIconRecordKey',
     type: VirtualDomElements.Div,
@@ -434,13 +434,13 @@ test('renderTab should use the built-in extensions icon for extension detail tab
   }
   const result = renderTab(tab, false, 0, 0)
 
-  expect(result[1]).toEqual({
+  expect(result[1]).toStrictEqual({
     childCount: 1,
     className: 'TabIcon',
     role: 'none',
     type: VirtualDomElements.Div,
   })
-  expect(result[2]).toEqual({
+  expect(result[2]).toStrictEqual({
     childCount: 0,
     className: 'MaskIcon MaskIconExtensions',
     type: VirtualDomElements.Div,

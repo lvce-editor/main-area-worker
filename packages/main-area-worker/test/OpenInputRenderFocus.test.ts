@@ -41,7 +41,7 @@ test.each([
     initialCursorPosition,
     preview: true,
   })
-  expect(events).toEqual(expected)
+  expect(events).toStrictEqual(expected)
   expect(result.layout.groups[0].tabs[0]).toMatchObject({ isPreview: true, loadingState: 3, uri: 'file:///hello.txt' })
   MainAreaStates.clear()
 })
@@ -75,6 +75,6 @@ test('open still commits a ready editor when its tab loses selection during load
     }),
   )
   await openInputWithContext(context, { editorInput: { type: 'editor', uri: 'file:///hello.txt' }, focus: true })
-  expect(events).toEqual(['render'])
+  expect(events).toStrictEqual(['render'])
   expect(state.layout.groups[0].tabs[0].loadingState).toBe(3)
 })

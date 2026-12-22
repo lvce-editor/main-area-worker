@@ -46,13 +46,13 @@ test('openInput should open editor input via Layout.getModuleId', async () => {
   const tab = result.layout.groups[0].tabs[0]
 
   expect(result.layout.groups).toHaveLength(1)
-  expect(tab.editorInput).toEqual({
+  expect(tab.editorInput).toStrictEqual({
     type: 'editor',
     uri: 'file:///path/to/file.ts',
   })
   expect(tab.uri).toBe('file:///path/to/file.ts')
   expect(tab.title).toBe('file.ts')
-  expect(mockRpc.invocations.filter(isSetupInvocation)).toEqual([
+  expect(mockRpc.invocations.filter(isSetupInvocation)).toStrictEqual([
     ['Layout.getModuleId', 'file:///path/to/file.ts', null, true],
     [
       'Layout.createViewlet',
@@ -85,7 +85,7 @@ test('openInput stores the editor actions root of the created editor', async () 
   })
 
   const tab = result.layout.groups[0].tabs[0]
-  expect(tab.editorActions).toEqual({ editorUid: tab.editorUid, uid: 77 })
+  expect(tab.editorActions).toStrictEqual({ editorUid: tab.editorUid, uid: 77 })
   expect(mockRpc.invocations).toContainEqual(['Viewlet.getActionsUid', tab.editorUid])
 })
 
@@ -172,7 +172,7 @@ test('openInput should show a binary file placeholder without creating a viewlet
     title: 'archive.zip',
     uri: 'file:///path/to/archive.zip',
   })
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('openInput should show a large file placeholder without creating a viewlet', async () => {
@@ -241,7 +241,7 @@ test('openInput renders loaded editor content before the title request finishes'
   await rendered.promise
   await titleRequested.promise
   expect(settled).toBe(false)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Layout.getModuleId', 'file:///path/to/file.ts', null, true],
     ['FileSystem.getFileSize', 'file:///path/to/file.ts'],
     ['Preferences.get', 'files.maxFileSizeMB'],
@@ -289,7 +289,7 @@ test('openInput should add pretty uri title for file under home dir', async () =
 
   expect(tab.title).toBe('file.md')
   expect(tab.uriTitle).toBe('~/Documents/file.md')
-  expect(mockRpc.invocations.filter(isSetupInvocation)).toEqual([
+  expect(mockRpc.invocations.filter(isSetupInvocation)).toStrictEqual([
     ['Layout.getModuleId', 'file:///home/user/Documents/file.md', null, true],
     [
       'Layout.createViewlet',
@@ -322,14 +322,14 @@ test('openInput should open diff editor input without Layout.getModuleId', async
 
   const tab = result.layout.groups[0].tabs[0]
 
-  expect(tab.editorInput).toEqual({
+  expect(tab.editorInput).toStrictEqual({
     type: 'diff-editor',
     uriLeft: 'file:///path/to/left.ts',
     uriRight: 'file:///path/to/right.ts',
   })
   expect(tab.uri).toBe('diff://?left=file%3A%2F%2F%2Fpath%2Fto%2Fleft.ts&right=file%3A%2F%2F%2Fpath%2Fto%2Fright.ts')
   expect(tab.title).toBe('left.ts - right.ts')
-  expect(mockRpc.invocations.filter(isSetupInvocation)).toEqual([
+  expect(mockRpc.invocations.filter(isSetupInvocation)).toStrictEqual([
     [
       'Layout.createViewlet',
       'DiffEditor',
@@ -359,13 +359,13 @@ test('openInput should open extension detail view input without Layout.getModule
 
   const tab = result.layout.groups[0].tabs[0]
 
-  expect(tab.editorInput).toEqual({
+  expect(tab.editorInput).toStrictEqual({
     extensionId: 'abc',
     type: 'extension-detail-view',
   })
   expect(tab.uri).toBe('extension-detail:///abc')
   expect(tab.title).toBe('abc')
-  expect(mockRpc.invocations.filter(isSetupInvocation)).toEqual([
+  expect(mockRpc.invocations.filter(isSetupInvocation)).toStrictEqual([
     ['Layout.createViewlet', 'ExtensionDetail', tab.editorUid, tab.id, { height: -35, width: 0, x: 0, y: 35 }, 'extension-detail:///abc'],
   ])
 })
@@ -423,7 +423,7 @@ test('openInput should activate and focus an existing diff editor tab when reque
 
   expect(result.layout.groups[0].tabs).toHaveLength(1)
   expect(result.layout.groups[0].activeTabId).toBe(1)
-  expect(mockRpc.invocations).toEqual([['Viewlet.focusSelector', 42, '[name="editor"]']])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.focusSelector', 42, '[name="editor"]']])
 })
 
 test('openInput should show an error when opening a folder path', async () => {
@@ -446,7 +446,7 @@ test('openInput should show an error when opening a folder path', async () => {
 
   expect(tab.loadingState).toBe(5)
   expect(tab.errorMessage).toBe('Expected a file but received a folder')
-  expect(mockRpc.invocations.filter(isSetupInvocation)).toEqual([['FileSystem.stat', '/tmp/folder-to-open']])
+  expect(mockRpc.invocations.filter(isSetupInvocation)).toStrictEqual([['FileSystem.stat', '/tmp/folder-to-open']])
 })
 
 test('openInput should activate an existing stored tab when the call-site state is stale', async () => {
@@ -503,7 +503,7 @@ test('openInput should activate an existing stored tab when the call-site state 
   expect(result.layout.groups).toHaveLength(1)
   expect(result.layout.groups[0].tabs).toHaveLength(1)
   expect(result.layout.groups[0].activeTabId).toBe(1)
-  expect(mockRpc.invocations.filter(isSetupInvocation)).toEqual([])
+  expect(mockRpc.invocations.filter(isSetupInvocation)).toStrictEqual([])
 })
 
 test('openInput should use default options and initialize missing stored state', async () => {
@@ -557,7 +557,7 @@ test('openInput should expose an Error message when resolving the viewlet fails'
     errorMessage: 'module lookup failed',
     loadingState: 5,
   })
-  expect(mockRpc.invocations.filter(isSetupInvocation)).toEqual([
+  expect(mockRpc.invocations.filter(isSetupInvocation)).toStrictEqual([
     ['Layout.getModuleId', 'file:///failed.ts', null, true],
     [
       'Layout.createViewlet',
@@ -613,7 +613,7 @@ test('confirmation opens the warned document with reduced features', async () =>
   expect(repeated.layout.groups[0].tabs).toHaveLength(1)
   expect(mockRpc.invocations.some(([command]) => command === 'Layout.createViewlet')).toBe(false)
   await openInput(repeated, { ...options, forceOpen: true })
-  expect(mockRpc.invocations.find(([command]) => command === 'Layout.createViewlet')?.at(-1)).toEqual([
+  expect(mockRpc.invocations.find(([command]) => command === 'Layout.createViewlet')?.at(-1)).toStrictEqual([
     { deferLoadContentLater: true, focus: false, largeFile: true },
   ])
 })

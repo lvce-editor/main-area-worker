@@ -41,7 +41,7 @@ test('closeAllAndSave should keep a dirty editor open when closing is canceled',
   const result = await closeAllAndSave(state)
 
   expect(result).toBe(state)
-  expect(rendererRpc.invocations).toEqual([
+  expect(rendererRpc.invocations).toStrictEqual([
     [
       'ConfirmPrompt.prompt3',
       'Do you want to save the changes you made to dirty.txt?',
@@ -54,5 +54,5 @@ test('closeAllAndSave should keep a dirty editor open when closing is canceled',
       },
     ],
   ])
-  expect(dialogRpc.invocations).toEqual(rendererRpc.invocations)
+  expect(dialogRpc.invocations).toStrictEqual(rendererRpc.invocations)
 })

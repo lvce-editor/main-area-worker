@@ -42,7 +42,7 @@ test.each([
   const result = await handleClickTab(state, groupIndex, tabIndex)
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('handleClickTab should select tab when valid groupIndex and index are provided', async () => {
@@ -98,7 +98,7 @@ test('handleClickTab should select tab when valid groupIndex and index are provi
   expect(result.pointerDownGroupIndex).toBe(0)
   expect(result.pointerDownTabIndex).toBe(2)
   expect(result).not.toBe(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('handleClickTab should select tab from second group', async () => {
@@ -165,7 +165,7 @@ test('handleClickTab should select tab from second group', async () => {
   expect(result.pointerDownGroupIndex).toBe(1)
   expect(result.pointerDownTabIndex).toBe(1)
   expect(result).not.toBe(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test.each([
@@ -207,7 +207,7 @@ test.each([
   const result = await handleClickTab(state, groupIndex, tabIndex)
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('handleClickTab should parse string indexes correctly', async () => {
@@ -252,7 +252,7 @@ test('handleClickTab should parse string indexes correctly', async () => {
   const result = await handleClickTab(state, '0', '1')
 
   expect(result.layout.groups[0].activeTabId).toBe(2)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('handleClickTab should return state unchanged for secondary button clicks', async () => {
@@ -298,5 +298,5 @@ test('handleClickTab should return state unchanged for secondary button clicks',
 
   expect(result).toBe(state)
   expect(result.layout.groups[0].activeTabId).toBe(1)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })

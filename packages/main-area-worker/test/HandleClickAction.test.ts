@@ -307,7 +307,7 @@ test('handleClickActionWithContext should split right and copy the active tab wh
   const newGroup = groups.find((group) => group.id !== 1 && group.id !== 2)
   expect(newGroup).toBeDefined()
   expect(groups.find((group) => group.id === 1)?.tabs).toHaveLength(1)
-  expect(newGroup?.tabs.map((tab) => tab.uri)).toEqual(['file:///test/file1.ts'])
+  expect(newGroup?.tabs.map((tab) => tab.uri)).toStrictEqual(['file:///test/file1.ts'])
   expect(activeGroupId).toBe(newGroup?.id)
 })
 
@@ -319,8 +319,8 @@ test('handleClickActionWithContext should split the clicked group when action is
 
   const { activeGroupId, groups } = context.getState().layout
   expect(groups).toHaveLength(3)
-  expect(groups.map((group) => group.id).slice(0, 2)).toEqual([1, 2])
-  expect(groups[2].tabs).toEqual([])
+  expect(groups.map((group) => group.id).slice(0, 2)).toStrictEqual([1, 2])
+  expect(groups[2].tabs).toStrictEqual([])
   expect(activeGroupId).toBe(groups[2].id)
   expect(mockRpc.invocations).not.toContainEqual(expect.arrayContaining(['Layout.createViewlet']))
 })
@@ -331,7 +331,7 @@ test('handleClickActionWithContext should delegate other actions to handleClickA
 
   await handleClickActionWithContext(context, 'close-group', '2')
 
-  expect(context.getState().layout.groups.map((group) => group.id)).toEqual([1])
+  expect(context.getState().layout.groups.map((group) => group.id)).toStrictEqual([1])
 })
 
 test('handleClickActionWithContext should keep the state for unknown actions', async () => {
@@ -468,5 +468,5 @@ test('handleClickAction should handle toggle-preview action', async () => {
   const result = await handleClickAction(state, 'toggle-preview')
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([['Layout.showPreview', '/path/to/test.html']])
+  expect(mockRpc.invocations).toStrictEqual([['Layout.showPreview', '/path/to/test.html']])
 })

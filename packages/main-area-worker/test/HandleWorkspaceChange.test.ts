@@ -37,7 +37,7 @@ test('handleWorkspaceChange should clear activeGroupId and groups', async () => 
   const result = await handleWorkspaceChange(initialState)
 
   expect(result.layout.activeGroupId).toBe(-1)
-  expect(result.layout.groups).toEqual([])
+  expect(result.layout.groups).toStrictEqual([])
   expect(result.layout.direction).toBe(1)
 })
 
@@ -86,7 +86,7 @@ test('handleWorkspaceChange should handle empty groups', async () => {
   const result = await handleWorkspaceChange(initialState)
 
   expect(result.layout.activeGroupId).toBe(-1)
-  expect(result.layout.groups).toEqual([])
+  expect(result.layout.groups).toStrictEqual([])
 })
 
 test('handleWorkspaceChange should clear the file icon cache for an empty workspace', async () => {
@@ -99,8 +99,8 @@ test('handleWorkspaceChange should clear the file icon cache for an empty worksp
 
   const result = await handleWorkspaceChange(initialState)
 
-  expect(result.fileIconCache).toEqual({})
-  expect(initialState.fileIconCache).toEqual({
+  expect(result.fileIconCache).toStrictEqual({})
+  expect(initialState.fileIconCache).toStrictEqual({
     '/old-workspace/file.ts': 'old-file-icon',
   })
 })
@@ -173,12 +173,12 @@ test('handleWorkspaceChange should rebuild the file icon cache for restored tabs
 
   const result = await handleWorkspaceChange(initialState, '/new-workspace', savedState)
 
-  expect(mockRpc.invocations).toEqual([['IconTheme.getIcons', [{ name: 'new-file.ts', type: 1 }]]])
-  expect(result.fileIconCache).toEqual({
+  expect(mockRpc.invocations).toStrictEqual([['IconTheme.getIcons', [{ name: 'new-file.ts', type: 1 }]]])
+  expect(result.fileIconCache).toStrictEqual({
     '/new-workspace/new-file.ts': 'new-file-icon',
   })
   expect(result.layout.groups[0].tabs[0].icon).toBe('new-file-icon')
-  expect(initialState.fileIconCache).toEqual({
+  expect(initialState.fileIconCache).toStrictEqual({
     '/old-workspace/file.ts': 'old-file-icon',
   })
 })

@@ -41,7 +41,7 @@ test.each([
 })
 
 test('parses a terminal payload without interpreting it as a file', () => {
-  expect(parseTerminalDrag([`lvce-terminal:${JSON.stringify(drag)}`])).toEqual(drag)
+  expect(parseTerminalDrag([`lvce-terminal:${JSON.stringify(drag)}`])).toStrictEqual(drag)
 })
 
 test('adopts the live uid and releases it without creating or disposing a shell', async () => {
@@ -59,12 +59,12 @@ test('adopts the live uid and releases it without creating or disposing a shell'
   const state = context.getState()
   const tab = state.layout.groups[0].tabs[0]
   expect(tab).toMatchObject({ editorUid: 300, isPreview: false, loadingState: 3, terminal: true, title: 'bash' })
-  expect(saveState(state).layout.groups[0].tabs).toEqual([])
+  expect(saveState(state).layout.groups[0].tabs).toStrictEqual([])
   const commands = renderDragData(state, { ...state, pointerDownGroupIndex: 0, pointerDownTabIndex: 0 })
-  expect(commands[2]?.items).toEqual([{ data: 'lvce-terminal:{"sourceUid":100,"terminalUid":300}', type: 'application/x-lvce-terminal' }])
+  expect(commands[2]?.items).toStrictEqual([{ data: 'lvce-terminal:{"sourceUid":100,"terminalUid":300}', type: 'application/x-lvce-terminal' }])
   await releaseTerminal(context, 300, 200)
-  expect(context.getState().layout.groups).toEqual([])
-  expect(rpc.invocations.map((item) => item[0])).toEqual([
+  expect(context.getState().layout.groups).toStrictEqual([])
+  expect(rpc.invocations.map((item) => item[0])).toStrictEqual([
     'TerminalTransfer.takePanelTerminal',
     'TerminalTransfer.resize',
     'Layout.renderMainAreaPending',
@@ -96,8 +96,8 @@ test.each(['TerminalTransfer.resize', 'TerminalTransfer.commit', 'Layout.renderM
     })
     const context = createContext()
     await expect(receiveTerminal(context, drag)).rejects.toThrow('attachment failed')
-    expect(context.getState().layout.groups).toEqual([])
-    expect(rpc.invocations.at(-1)).toEqual(['TerminalTransfer.rollback', 300])
+    expect(context.getState().layout.groups).toStrictEqual([])
+    expect(rpc.invocations.at(-1)).toStrictEqual(['TerminalTransfer.rollback', 300])
   },
 )
 
@@ -132,7 +132,7 @@ test('a refused panel attachment retains the main tab; exit removes it', async (
   const initial = context.getState()
   await releaseTerminal(context, 300, 200)
   expect(context.getState()).toBe(initial)
-  expect(handleTerminalExit(initial, 300).layout.groups).toEqual([])
+  expect(handleTerminalExit(initial, 300).layout.groups).toStrictEqual([])
 })
 
 test('panel drops ignore file data and mismatched source views', async () => {
@@ -211,8 +211,8 @@ test.each([true, false])('moves an existing main terminal without transferring o
   const before = rpc.invocations.length
   await handleDrop(context, 2)
   const { tabs } = context.getState().layout.groups[0]
-  expect(tabs.map((tab) => tab.editorUid).toSorted((a, b) => a - b)).toEqual([300, 301])
-  expect(tabs.map((tab) => tab.editorUid)).toEqual(indicator ? [301, 300] : [300, 301])
+  expect(tabs.map((tab) => tab.editorUid).toSorted((a, b) => a - b)).toStrictEqual([300, 301])
+  expect(tabs.map((tab) => tab.editorUid)).toStrictEqual(indicator ? [301, 300] : [300, 301])
   expect(rpc.invocations).toHaveLength(before)
   expect(context.getState().pointerDownTabIndex).toBe(-1)
 })
@@ -233,7 +233,7 @@ test('ignores stale main terminal drags and clears terminal drag data after canc
   })
   await handleDrop(context, 3)
   expect(context.getState().layout).toBe(initial.layout)
-  expect(renderDragData({ ...initial, pointerDownGroupIndex: 0, pointerDownTabIndex: 0 }, initial)).toEqual([
+  expect(renderDragData({ ...initial, pointerDownGroupIndex: 0, pointerDownTabIndex: 0 }, initial)).toStrictEqual([
     'Viewlet.setDragData',
     100,
     { items: [], label: '' },
@@ -259,11 +259,11 @@ test('routes a main terminal drop to the panel and does not resurrect a terminal
     'DragAndDrop.getDroppedItemsByDropId': () => ({ files: [], strings: ['lvce-terminal:{"sourceUid":100,"terminalUid":300}'], uris: [] }),
   })
   await expect(handlePanelDrop(context, 200, 3)).rejects.toThrow('terminal exited')
-  expect(context.getState().layout.groups).toEqual([])
+  expect(context.getState().layout.groups).toStrictEqual([])
 })
 
 test('accepts fractional renderer viewlet ids used by the live application', () => {
-  expect(parseTerminalDrag(['lvce-terminal:{"sourceUid":0.3915119890430704,"terminalUid":0.8123456789}'])).toEqual({
+  expect(parseTerminalDrag(['lvce-terminal:{"sourceUid":0.3915119890430704,"terminalUid":0.8123456789}'])).toStrictEqual({
     sourceUid: 0.3915119890430704,
     terminalUid: 0.8123456789,
   })

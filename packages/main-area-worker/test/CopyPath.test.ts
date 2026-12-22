@@ -21,7 +21,7 @@ test('copyPath should copy the file path to clipboard', async () => {
 
   expect(result).toBe(state)
   expect(mockRpc.invocations).toHaveLength(1)
-  expect(mockRpc.invocations[0]).toEqual(['ClipBoard.writeText', path])
+  expect(mockRpc.invocations[0]).toStrictEqual(['ClipBoard.writeText', path])
 })
 
 test.each([
@@ -77,7 +77,7 @@ test('copyPath should return the same state', async () => {
   expect(result).toBe(state)
   expect(result.uid).toBe(123)
   expect(result.layout.activeGroupId).toBe(1)
-  expect(mockRpc.invocations).toEqual([['ClipBoard.writeText', path]])
+  expect(mockRpc.invocations).toStrictEqual([['ClipBoard.writeText', path]])
 })
 
 test('copyPath should handle empty string path', async () => {

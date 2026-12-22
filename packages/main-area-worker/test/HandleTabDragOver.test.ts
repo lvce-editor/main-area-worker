@@ -42,7 +42,7 @@ test('handleTabDragOver shows an insertion indicator before the hovered tab', ()
 
   const result = handleTabDragOver(state, '0', '0', 20, 100, 0, 160, 10)
 
-  expect(result.tabDropIndicator).toEqual({ groupId: 1, index: 0 })
+  expect(result.tabDropIndicator).toStrictEqual({ groupId: 1, index: 0 })
   expect(result.dragOverlay).toBeUndefined()
 })
 
@@ -51,7 +51,7 @@ test('handleTabDragOver shows an insertion indicator after the hovered tab', () 
 
   const result = handleTabDragOver(state, '0', '1', 120, 100, 0, 280, 10)
 
-  expect(result.tabDropIndicator).toEqual({ groupId: 1, index: 2 })
+  expect(result.tabDropIndicator).toStrictEqual({ groupId: 1, index: 2 })
 })
 
 test('handleTabDragOver accounts for horizontal tab strip scrolling', () => {
@@ -59,7 +59,7 @@ test('handleTabDragOver accounts for horizontal tab strip scrolling', () => {
 
   const result = handleTabDragOver(state, '0', '2', 300, 100, 200, 249, 10)
 
-  expect(result.tabDropIndicator).toEqual({ groupId: 1, index: 2 })
+  expect(result.tabDropIndicator).toStrictEqual({ groupId: 1, index: 2 })
 })
 
 test('handleTabDragOver accounts for the target editor group offset', () => {
@@ -76,7 +76,7 @@ test('handleTabDragOver accounts for the target editor group offset', () => {
 
   const result = handleTabDragOver(state, '1', '0', 20, 100, 0, 519, 10)
 
-  expect(result.tabDropIndicator).toEqual({ groupId: 2, index: 0 })
+  expect(result.tabDropIndicator).toStrictEqual({ groupId: 2, index: 0 })
 })
 
 test('handleTabsDragOver shows an insertion indicator after the final tab', () => {
@@ -84,7 +84,7 @@ test('handleTabsDragOver shows an insertion indicator after the final tab', () =
 
   const result = handleTabsDragOver(state, '0', 700, 10)
 
-  expect(result.tabDropIndicator).toEqual({ groupId: 1, index: 3 })
+  expect(result.tabDropIndicator).toStrictEqual({ groupId: 1, index: 3 })
 })
 
 test('tab drag over replaces the editor-area overlay', () => {
@@ -96,7 +96,7 @@ test('tab drag over replaces the editor-area overlay', () => {
   const result = handleTabDragOver(state, '0', '0', 20, 100, 0, 160, 10)
 
   expect(result.dragOverlay).toBeUndefined()
-  expect(result.tabDropIndicator).toEqual({ groupId: 1, index: 0 })
+  expect(result.tabDropIndicator).toStrictEqual({ groupId: 1, index: 0 })
 })
 
 test('external drag over a tab keeps the existing editor-area drop behavior', () => {

@@ -7,5 +7,5 @@ test('initialize should not transfer a message port', async () => {
 
   await Initialize.initialize()
 
-  expect(mockRendererRpc.invocations).toEqual([])
+  expect(mockRendererRpc.invocations).toStrictEqual([])
 })

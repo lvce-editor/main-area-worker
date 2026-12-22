@@ -18,7 +18,7 @@ test('renderEventListeners should pass the focused empty group id to the focus h
   const result = RenderEventListeners.renderEventListeners()
   const listener = result.find((currentListener) => currentListener.name === DomEventListenerFunctions.HandleFocus)
 
-  expect(listener).toEqual({
+  expect(listener).toStrictEqual({
     name: DomEventListenerFunctions.HandleFocus,
     params: ['handleClick', 'event.target.dataset.groupId'],
   })
@@ -26,7 +26,7 @@ test('renderEventListeners should pass the focused empty group id to the focus h
 
 test('renderEventListeners should pass the owning group id for populated pane mouse events', () => {
   const listener = RenderEventListeners.renderEventListeners().find((item) => item.name === DomEventListenerFunctions.HandleGroupMouseDown)
-  expect(listener).toEqual({
+  expect(listener).toStrictEqual({
     name: DomEventListenerFunctions.HandleGroupMouseDown,
     params: ['handleGroupMouseDown', 'event.currentTarget.dataset.groupId'],
   })
@@ -36,14 +36,14 @@ test('renderEventListeners should read the sash id from the event target', () =>
   const result = RenderEventListeners.renderEventListeners()
   const listener = result.find((listener) => listener.name === DomEventListenerFunctions.HandleSashPointerDown)
 
-  expect(listener?.params).toEqual(['handleSashPointerDown', 'event.target.dataset.sashId', EventExpression.ClientX, EventExpression.ClientY])
+  expect(listener?.params).toStrictEqual(['handleSashPointerDown', 'event.target.dataset.sashId', EventExpression.ClientX, EventExpression.ClientY])
 })
 
 test('renderEventListeners should pass the mouse button to the tab click handler', () => {
   const result = RenderEventListeners.renderEventListeners()
   const listener = result.find((listener) => listener.name === DomEventListenerFunctions.HandleClickTab)
 
-  expect(listener?.params).toEqual([
+  expect(listener?.params).toStrictEqual([
     'handleClickTab',
     'event.currentTarget.dataset.groupIndex',
     'event.currentTarget.dataset.index',
@@ -55,7 +55,7 @@ test('renderEventListeners should read close button indices from the current tar
   const result = RenderEventListeners.renderEventListeners()
   const listener = result.find((listener) => listener.name === DomEventListenerFunctions.HandleClickClose)
 
-  expect(listener).toEqual({
+  expect(listener).toStrictEqual({
     name: DomEventListenerFunctions.HandleClickClose,
     params: ['handleClickCloseTab', 'event.currentTarget.dataset.groupIndex', 'event.currentTarget.dataset.index'],
     stopPropagation: true,
@@ -65,7 +65,7 @@ test('renderEventListeners should read close button indices from the current tar
 test('renderEventListeners should stop close button mousedown from reaching the tab', () => {
   const listener = RenderEventListeners.renderEventListeners().find((item) => item.name === DomEventListenerFunctions.HandleCloseButtonMouseDown)
 
-  expect(listener).toEqual({
+  expect(listener).toStrictEqual({
     name: DomEventListenerFunctions.HandleCloseButtonMouseDown,
     params: ['handleCloseButtonMouseDown'],
     stopPropagation: true,
@@ -76,7 +76,7 @@ test('renderEventListeners should pass the current tab and key to the tab keydow
   const result = RenderEventListeners.renderEventListeners()
   const listener = result.find((listener) => listener.name === DomEventListenerFunctions.HandleTabKeyDown)
 
-  expect(listener?.params).toEqual([
+  expect(listener?.params).toStrictEqual([
     'handleTabKeyDown',
     'event.currentTarget.dataset.groupIndex',
     'event.currentTarget.dataset.index',
@@ -89,7 +89,12 @@ test('renderEventListeners should pass vertical wheel input to the tab strip', (
   const result = RenderEventListeners.renderEventListeners()
   const listener = result.find((listener) => listener.name === DomEventListenerFunctions.HandleTabsWheel)
 
-  expect(listener?.params).toEqual(['handleTabsWheel', 'event.currentTarget.dataset.groupIndex', EventExpression.DeltaMode, EventExpression.DeltaY])
+  expect(listener?.params).toStrictEqual([
+    'handleTabsWheel',
+    'event.currentTarget.dataset.groupIndex',
+    EventExpression.DeltaMode,
+    EventExpression.DeltaY,
+  ])
   expect(listener?.preventDefault).toBeUndefined()
 })
 
@@ -97,14 +102,14 @@ test('renderEventListeners should pass tab indices to the double click handler',
   const result = RenderEventListeners.renderEventListeners()
   const listener = result.find((listener) => listener.name === DomEventListenerFunctions.HandleDoubleClick)
 
-  expect(listener?.params).toEqual(['handleDoubleClick', 'event.target.dataset.groupIndex', 'event.target.dataset.index'])
+  expect(listener?.params).toStrictEqual(['handleDoubleClick', 'event.target.dataset.groupIndex', 'event.target.dataset.index'])
 })
 
 test('renderEventListeners should pass tab indices to the context menu handler', () => {
   const result = RenderEventListeners.renderEventListeners()
   const listener = result.find((listener) => listener.name === DomEventListenerFunctions.HandleTabContextMenu)
 
-  expect(listener?.params).toEqual([
+  expect(listener?.params).toStrictEqual([
     'handleTabContextMenu',
     EventExpression.Button,
     EventExpression.ClientX,
@@ -125,34 +130,34 @@ test('renderEventListeners should register drag event listeners', () => {
   const tabDragOver = result.find((listener) => listener.name === DomEventListenerFunctions.HandleTabDragOver)
   const tabsDragOver = result.find((listener) => listener.name === DomEventListenerFunctions.HandleTabsDragOver)
 
-  expect(dragOver).toEqual({
+  expect(dragOver).toStrictEqual({
     name: DomEventListenerFunctions.HandleDragOver,
     params: ['handleDragOver', EventExpression.ClientX, EventExpression.ClientY],
     preventDefault: true,
   })
-  expect(dragLeave).toEqual({
+  expect(dragLeave).toStrictEqual({
     name: DomEventListenerFunctions.HandleDragLeave,
     params: ['handleDragLeave', EventExpression.ClientX, EventExpression.ClientY],
   })
-  expect(drop).toEqual({
+  expect(drop).toStrictEqual({
     name: DomEventListenerFunctions.HandleDrop,
     params: ['handleDrop', EventExpression.DropId],
     preventDefault: true,
   })
-  expect(dragStart).toEqual({
+  expect(dragStart).toStrictEqual({
     dragEffect: 'copyMove',
     name: DomEventListenerFunctions.HandleDragStart,
     params: ['handleDragStart'],
   })
-  expect(dragEnd).toEqual({
+  expect(dragEnd).toStrictEqual({
     name: DomEventListenerFunctions.HandleDragEnd,
     params: ['handleDragEnd'],
   })
-  expect(mouseUp).toEqual({
+  expect(mouseUp).toStrictEqual({
     name: DomEventListenerFunctions.HandleTabMouseUp,
     params: ['handleTabMouseUp'],
   })
-  expect(tabDragOver).toEqual({
+  expect(tabDragOver).toStrictEqual({
     name: DomEventListenerFunctions.HandleTabDragOver,
     params: [
       'handleTabDragOver',
@@ -167,7 +172,7 @@ test('renderEventListeners should register drag event listeners', () => {
     preventDefault: true,
     stopPropagation: true,
   })
-  expect(tabsDragOver).toEqual({
+  expect(tabsDragOver).toStrictEqual({
     name: DomEventListenerFunctions.HandleTabsDragOver,
     params: ['handleTabsDragOver', 'event.currentTarget.dataset.groupIndex', EventExpression.ClientX, EventExpression.ClientY],
     preventDefault: true,

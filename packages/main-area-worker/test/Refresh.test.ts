@@ -6,7 +6,7 @@ import * as Refresh from '../src/parts/Refresh/Refresh.ts'
 test('refresh should return a copy of the state', () => {
   const state: MainAreaState = { ...createDefaultState(), uid: 1 }
   const result = Refresh.refresh(state)
-  expect(result).toEqual(state)
+  expect(result).toStrictEqual(state)
   expect(result).not.toBe(state)
 })
 

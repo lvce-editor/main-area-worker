@@ -38,7 +38,7 @@ test('handleHeaderDoubleClick should return state unchanged when groupIndexRaw i
   const result = await handleHeaderDoubleClick(state, 'NotMainTabs', '')
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('handleHeaderDoubleClick should create a new untitled file when valid groupIndex is provided', async () => {

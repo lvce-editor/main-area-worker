@@ -7,7 +7,7 @@ test('renderError returns error state virtual dom nodes', () => {
   const errorMessage = 'Test error message'
   const result = renderError(errorMessage)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'TextEditor TextEditorError',
@@ -38,7 +38,7 @@ test('renderError returns error state virtual dom nodes', () => {
 test('renderError handles empty error message', () => {
   const result = renderError('')
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'TextEditor TextEditorError',
@@ -70,5 +70,5 @@ test('renderError handles multiline error message', () => {
   const errorMessage = 'Line 1\nLine 2\nLine 3'
   const result = renderError(errorMessage)
 
-  expect(result[3]).toEqual(text(`Error: ${errorMessage}`))
+  expect(result[3]).toStrictEqual(text(`Error: ${errorMessage}`))
 })

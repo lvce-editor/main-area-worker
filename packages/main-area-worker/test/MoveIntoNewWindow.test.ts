@@ -28,10 +28,10 @@ const createState = (tab: Partial<Tab> = {}): MainAreaState => ({
 test('moves a legacy file tab after destination readiness', async () => {
   using mockRpc = RendererWorker.registerMockRpc({ 'ElectronWindow.openNewWithEditorInput': async () => {} })
   const result = await moveIntoNewWindow(createState())
-  expect(mockRpc.invocations.filter(([command]) => !command.startsWith('CacheStorage.'))).toEqual([
+  expect(mockRpc.invocations.filter(([command]) => !command.startsWith('CacheStorage.'))).toStrictEqual([
     ['ElectronWindow.openNewWithEditorInput', { type: 'editor', uri: '/workspace/file.txt' }, -1, false],
   ])
-  expect(result.layout.groups).toEqual([])
+  expect(result.layout.groups).toStrictEqual([])
 })
 
 test.each<EditorInput>([
@@ -42,8 +42,8 @@ test.each<EditorInput>([
 ])('preserves typed input %j, including inputs without a uri', async (editorInput) => {
   using mockRpc = RendererWorker.registerMockRpc({ 'ElectronWindow.openNewWithEditorInput': async () => {} })
   const result = await moveIntoNewWindow(createState({ editorInput, uri: undefined }))
-  expect(mockRpc.invocations[0]).toEqual(['ElectronWindow.openNewWithEditorInput', editorInput, -1, false])
-  expect(result.layout.groups).toEqual([])
+  expect(mockRpc.invocations[0]).toStrictEqual(['ElectronWindow.openNewWithEditorInput', editorInput, -1, false])
+  expect(result.layout.groups).toStrictEqual([])
 })
 
 test('retains source when destination initialization fails', async () => {
@@ -73,7 +73,7 @@ test('waits for destination and moves dirty input without a save prompt', async 
   expect(state.layout.groups[0].tabs).toHaveLength(1)
   resolve()
   const result = await moving
-  expect(result.layout.groups).toEqual([])
+  expect(result.layout.groups).toStrictEqual([])
   expect(mockRpc.invocations).toHaveLength(1)
 })
 
@@ -81,7 +81,7 @@ test.each([{ uri: undefined }, { terminal: true }, { editorInput: undefined, uri
   using mockRpc = RendererWorker.registerMockRpc({})
   const state = createState(tab)
   expect(await moveIntoNewWindow(state)).toBe(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('ignores missing active group/tab', async () => {
@@ -93,7 +93,7 @@ test('ignores missing active group/tab', async () => {
   expect(await moveIntoNewWindow(noActiveTab)).toBe(noActiveTab)
   const missingTab = { ...state, layout: { ...state.layout, groups: [{ ...state.layout.groups[0], activeTabId: 100 }] } }
   expect(await moveIntoNewWindow(missingTab)).toBe(missingTab)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('moves the right-clicked tab instead of the active tab', async () => {
@@ -103,9 +103,9 @@ test('moves the right-clicked tab instead of the active tab', async () => {
   const otherTab: Tab = { editorUid: -1, icon: '', id: 2, isDirty: true, isPreview: false, title: 'other.txt', uri: '/workspace/other.txt' }
   const withSecondTab: MainAreaState = { ...state, layout: { ...state.layout, groups: [{ ...group, tabs: [...group.tabs, otherTab] }] } }
   const result = await moveIntoNewWindow(withSecondTab, 1, 2)
-  expect(mockRpc.invocations.filter(([command]) => !command.startsWith('CacheStorage.'))).toEqual([
+  expect(mockRpc.invocations.filter(([command]) => !command.startsWith('CacheStorage.'))).toStrictEqual([
     ['ElectronWindow.openNewWithEditorInput', { type: 'editor', uri: '/workspace/other.txt' }, -1, true],
   ])
-  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toEqual([1])
+  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toStrictEqual([1])
   expect(result.layout.groups[0].activeTabId).toBe(1)
 })

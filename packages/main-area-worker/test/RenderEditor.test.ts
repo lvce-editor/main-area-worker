@@ -7,7 +7,7 @@ import { renderEditor } from '../src/parts/RenderEditor/RenderEditor.ts'
 test('renderEditor should return empty editor container for undefined tab', () => {
   const result = renderEditor(undefined)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'TextEditor',
@@ -34,7 +34,7 @@ test('renderEditor should return custom editor structure', () => {
   const result = renderEditor(tab)
 
   // Custom editors without a loaded loading state render as text content
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'TextEditor',
@@ -60,7 +60,7 @@ test('renderEditor should return text editor structure with content', () => {
   }
   const result = renderEditor(tab)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'TextEditor',
@@ -123,7 +123,7 @@ test.each([
   }
   const result = renderEditor(tab)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'TextEditor TextEditor--loading',
@@ -155,7 +155,7 @@ test('renderEditor should show a binary file placeholder', () => {
     title: 'archive.zip',
   }
 
-  expect(renderEditor(tab)).toEqual([
+  expect(renderEditor(tab)).toStrictEqual([
     {
       childCount: 1,
       className: 'TextEditor TextEditorError TextEditorBinary',
@@ -196,7 +196,7 @@ test('renderEditor should show a large file warning', () => {
   }
 
   const result = renderEditor(tab)
-  expect(result.map((node) => node.text).filter(Boolean)).toEqual([
+  expect(result.map((node) => node.text).filter(Boolean)).toStrictEqual([
     'The file is not displayed in the text editor because it is very large (84.39 MB).',
     'Open Anyway',
     'Configure Limit',
@@ -218,7 +218,7 @@ test('renderEditor should show error state', () => {
   }
   const result = renderEditor(tab)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'TextEditor TextEditorError',
@@ -258,7 +258,7 @@ test('renderEditor should show content when loadingState is loaded', () => {
   }
   const result = renderEditor(tab)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'TextEditor',
@@ -285,7 +285,7 @@ test('renderEditor should show content when loadingState is idle', () => {
   }
   const result = renderEditor(tab)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'TextEditor',
@@ -313,5 +313,5 @@ test('renderEditor should show error state even when content exists', () => {
   }
   const result = renderEditor(tab)
 
-  expect(result[3]).toEqual(text('Error: Permission denied'))
+  expect(result[3]).toStrictEqual(text('Error: Permission denied'))
 })

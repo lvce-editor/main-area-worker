@@ -111,7 +111,7 @@ test('moveTabToGroup should reorder a tab to the start of its group', () => {
 
   const result = MoveTabToGroup.moveTabToGroup(state, 1, 1, 2, 0)
 
-  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toEqual([2, 1, 3])
+  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toStrictEqual([2, 1, 3])
   expect(result.layout.groups[0].activeTabId).toBe(2)
 })
 
@@ -137,7 +137,7 @@ test('moveTabToGroup should reorder a tab to the end of its group', () => {
 
   const result = MoveTabToGroup.moveTabToGroup(state, 1, 1, 1, 3)
 
-  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toEqual([2, 3, 1])
+  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toStrictEqual([2, 3, 1])
   expect(result.layout.groups[0].activeTabId).toBe(1)
 })
 
@@ -163,7 +163,7 @@ test('moveTabToGroup should reorder the last tab into the middle of its group', 
 
   const result = MoveTabToGroup.moveTabToGroup(state, 1, 1, 3, 1)
 
-  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toEqual([1, 3, 2])
+  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toStrictEqual([1, 3, 2])
 })
 
 test('moveTabToGroup should return the same state when a same-group drop keeps the same order', () => {
@@ -221,7 +221,7 @@ test('moveTabToGroup should preserve unrelated groups during a same-group reorde
 
   const result = MoveTabToGroup.moveTabToGroup(state, 1, 1, 2, 0)
 
-  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toEqual([2, 1])
+  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toStrictEqual([2, 1])
   expect(result.layout.groups[1]).toBe(state.layout.groups[1])
 })
 
@@ -249,8 +249,8 @@ test('moveTabToGroup should preserve groups unrelated to a cross-group move', ()
 
   const result = MoveTabToGroup.moveTabToGroup(state, 1, 2, 1, 0)
 
-  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toEqual([4])
-  expect(result.layout.groups[1].tabs.map((tab) => tab.id)).toEqual([1, 2])
+  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toStrictEqual([4])
+  expect(result.layout.groups[1].tabs.map((tab) => tab.id)).toStrictEqual([1, 2])
   expect(result.layout.groups[2]).toBe(state.layout.groups[2])
 })
 
@@ -395,7 +395,7 @@ test('moveTabToGroup should remove the source group when its last tab is moved',
   expect(result.layout.groups).toHaveLength(1)
   expect(result.layout.groups[0].id).toBe(2)
   expect(result.layout.groups[0].size).toBe(100)
-  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toEqual([2, 1])
+  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toStrictEqual([2, 1])
   expect(result.layout.groups[0].activeTabId).toBe(1)
   expect(result.layout.activeGroupId).toBe(2)
 })
@@ -416,10 +416,10 @@ test.each([1, 2] as const)('moveTabToGroup should redistribute group sizes after
 
   const result = MoveTabToGroup.moveTabToGroup(state, 1, 2, 1)
 
-  expect(result.layout.groups.map((group) => group.id)).toEqual([2, 3])
-  expect(result.layout.groups.map((group) => group.size)).toEqual([50, 50])
+  expect(result.layout.groups.map((group) => group.id)).toStrictEqual([2, 3])
+  expect(result.layout.groups.map((group) => group.size)).toStrictEqual([50, 50])
   expect(result.layout.groups.reduce((size, group) => size + group.size, 0)).toBe(100)
-  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toEqual([2, 1])
+  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toStrictEqual([2, 1])
   expect(result.layout.activeGroupId).toBe(2)
 })
 
@@ -441,7 +441,7 @@ test('moveTabToGroup should remove the final group when its last tab moves into 
   expect(result.layout.groups).toHaveLength(1)
   expect(result.layout.groups[0].id).toBe(1)
   expect(result.layout.groups[0].size).toBe(100)
-  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toEqual([1, 2])
+  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toStrictEqual([1, 2])
   expect(result.layout.activeGroupId).toBe(1)
 })
 
@@ -478,7 +478,7 @@ test('moveTabToGroup should insert tab at specific index when targetIndex is pro
 
   expect(result.layout.groups).toHaveLength(1)
   expect(result.layout.groups[0].id).toBe(2)
-  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toEqual([1, 2, 3])
+  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toStrictEqual([1, 2, 3])
 })
 
 test('moveTabToGroup should set active tab in target group to moved tab', () => {

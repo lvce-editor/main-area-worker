@@ -64,8 +64,8 @@ test('getUnchangedDiffTabs returns source control diffs whose file matches the o
 
   const result = await getUnchangedDiffTabs(state, (uri) => uri === '/workspace/file.txt')
 
-  expect(result).toEqual([{ editorInput, editorUid: 42, tabId: 1, uri: '/workspace/file.txt' }])
-  expect(mockRpc.invocations).toEqual([['FileSystem.readFile', '/workspace/file.txt']])
+  expect(result).toStrictEqual([{ editorInput, editorUid: 42, tabId: 1, uri: '/workspace/file.txt' }])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.readFile', '/workspace/file.txt']])
 })
 
 test('getUnchangedDiffTabs ignores diffs that still have changes', async () => {
@@ -76,7 +76,7 @@ test('getUnchangedDiffTabs ignores diffs that still have changes', async () => {
 
   const result = await getUnchangedDiffTabs(state, () => true)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('getUnchangedDiffTabs ignores diffs whose file did not change', async () => {
@@ -87,8 +87,8 @@ test('getUnchangedDiffTabs ignores diffs whose file did not change', async () =>
 
   const result = await getUnchangedDiffTabs(state, () => false)
 
-  expect(result).toEqual([])
-  expect(mockRpc.invocations).toEqual([])
+  expect(result).toStrictEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('getUnchangedDiffTabs ignores comparisons of two files and modified diffs', async () => {
@@ -102,8 +102,8 @@ test('getUnchangedDiffTabs ignores comparisons of two files and modified diffs',
 
   const result = await getUnchangedDiffTabs(state, () => true)
 
-  expect(result).toEqual([])
-  expect(mockRpc.invocations).toEqual([])
+  expect(result).toStrictEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('getUnchangedDiffTabs keeps the diff when the file cannot be read', async () => {
@@ -116,7 +116,7 @@ test('getUnchangedDiffTabs keeps the diff when the file cannot be read', async (
 
   const result = await getUnchangedDiffTabs(state, () => true)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('convertDiffTabToEditor replaces the diff view with a text editor in the same tab', async () => {
@@ -144,7 +144,7 @@ test('convertDiffTabToEditor replaces the diff view with a text editor in the sa
   })
   expect(tab.editorUid).not.toBe(42)
   expect(tab.editorUid).not.toBe(-1)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Layout.getModuleId', '/workspace/file.txt'],
     ['Layout.createViewlet', 'EditorText', tab.editorUid, 7, { height: 565, width: 800, x: 0, y: 35 }, '/workspace/file.txt'],
     ['Viewlet.getTitle', tab.editorUid],
@@ -166,7 +166,7 @@ test('convertDiffTabToEditor updates a tab without a rendered viewlet', async ()
     title: 'file.txt',
     uri: '/workspace/file.txt',
   })
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('convertDiffTabToEditor does nothing when the tab changed in the meantime', async () => {
@@ -178,7 +178,7 @@ test('convertDiffTabToEditor does nothing when the tab changed in the meantime',
   await convertDiffTabToEditor(context, { editorInput, editorUid: 42, tabId: 7, uri: '/workspace/file.txt' })
 
   expect(getState()).toBe(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 const sourceControlDiffUri = 'diff://scm://?provider=git&group=working-tree&ref=HEAD&root=%2Fworkspace&file=src%2Ffile.txt<->/workspace/src/file.txt'
@@ -194,8 +194,8 @@ test('getUnchangedDiffTabs compares source control diffs with the HEAD version f
 
   const result = await getUnchangedDiffTabs(state, (uri) => uri === '/workspace/src/file.txt')
 
-  expect(result).toEqual([{ editorInput, editorUid: 42, tabId: 1, uri: '/workspace/src/file.txt' }])
-  expect(mockRpc.invocations).toEqual([
+  expect(result).toStrictEqual([{ editorInput, editorUid: 42, tabId: 1, uri: '/workspace/src/file.txt' }])
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.readFile', '/workspace/src/file.txt'],
     ['ExtensionHostSourceControl.getFileBefore', 'git', 'src/file.txt'],
   ])
@@ -210,7 +210,7 @@ test('getUnchangedDiffTabs keeps source control diffs whose file still differs f
 
   const result = await getUnchangedDiffTabs(state, () => true)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('getUnchangedDiffTabs keeps source control diffs when the HEAD version cannot be read', async () => {
@@ -224,7 +224,7 @@ test('getUnchangedDiffTabs keeps source control diffs when the HEAD version cann
 
   const result = await getUnchangedDiffTabs(state, () => true)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('getUnchangedDiffTabs does not ask providers for versions other than HEAD', async () => {
@@ -236,6 +236,6 @@ test('getUnchangedDiffTabs does not ask providers for versions other than HEAD',
 
   const result = await getUnchangedDiffTabs(state, () => true)
 
-  expect(result).toEqual([])
-  expect(mockRpc.invocations).toEqual([['FileSystem.readFile', '/workspace/a.txt']])
+  expect(result).toStrictEqual([])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.readFile', '/workspace/a.txt']])
 })

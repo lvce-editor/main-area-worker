@@ -25,8 +25,8 @@ test('copyBreadcrumbsPath should copy the breadcrumbs path to clipboard', async 
   const result = await copyBreadcrumbsPath(state, path)
 
   expect(result).toBe(state)
-  expect(rendererRpc.invocations).toEqual([['Workspace.pathBaseName', path]])
-  expect(clipboardRpc.invocations).toEqual([['ClipBoard.writeText', 'src.test.ts']])
+  expect(rendererRpc.invocations).toStrictEqual([['Workspace.pathBaseName', path]])
+  expect(clipboardRpc.invocations).toStrictEqual([['ClipBoard.writeText', 'src.test.ts']])
 })
 
 test.each([
@@ -70,8 +70,8 @@ test.each([
 
   await copyBreadcrumbsPath(state, path)
 
-  expect(rendererRpc.invocations).toEqual([['Workspace.pathBaseName', path]])
-  expect(clipboardRpc.invocations).toEqual([['ClipBoard.writeText', expectedText]])
+  expect(rendererRpc.invocations).toStrictEqual([['Workspace.pathBaseName', path]])
+  expect(clipboardRpc.invocations).toStrictEqual([['ClipBoard.writeText', expectedText]])
 })
 
 test('copyBreadcrumbsPath should not write to the clipboard when the path is empty', async () => {
@@ -90,8 +90,8 @@ test('copyBreadcrumbsPath should not write to the clipboard when the path is emp
   const result = await copyBreadcrumbsPath(state, '')
 
   expect(result).toBe(state)
-  expect(rendererRpc.invocations).toEqual([['Workspace.pathBaseName', '']])
-  expect(clipboardRpc.invocations).toEqual([])
+  expect(rendererRpc.invocations).toStrictEqual([['Workspace.pathBaseName', '']])
+  expect(clipboardRpc.invocations).toStrictEqual([])
 })
 
 test('copyBreadcrumbsPath should return the same state', async () => {
@@ -132,6 +132,6 @@ test('copyBreadcrumbsPath should return the same state', async () => {
   expect(result).toBe(state)
   expect(result.uid).toBe(456)
   expect(result.layout.activeGroupId).toBe(2)
-  expect(rendererRpc.invocations).toEqual([['Workspace.pathBaseName', path]])
-  expect(clipboardRpc.invocations).toEqual([['ClipBoard.writeText', 'file.ts']])
+  expect(rendererRpc.invocations).toStrictEqual([['Workspace.pathBaseName', path]])
+  expect(clipboardRpc.invocations).toStrictEqual([['ClipBoard.writeText', 'file.ts']])
 })

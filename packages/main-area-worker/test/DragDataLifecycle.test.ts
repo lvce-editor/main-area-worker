@@ -88,7 +88,7 @@ test('resetPointerDown should clear all drag feedback', () => {
     tabDropIndicator: { groupId: 1, index: 0 },
   }
 
-  expect(resetPointerDown(state)).toEqual({
+  expect(resetPointerDown(state)).toStrictEqual({
     ...state,
     dragOverlay: undefined,
     pointerDownGroupIndex: -1,

@@ -44,7 +44,7 @@ test('notifies loaded viewlets when the active file changes', async () => {
     'Layout.handleActiveEditorChange': () => undefined,
   })
   await notifyActiveEditorChange(createState('file:///one.txt'), createState('file:///two.txt'))
-  expect(mockRpc.invocations).toEqual([['Layout.handleActiveEditorChange', 'file:///two.txt', true]])
+  expect(mockRpc.invocations).toStrictEqual([['Layout.handleActiveEditorChange', 'file:///two.txt', true]])
 })
 
 test('notifies loaded viewlets with an empty uri after the last editor closes', async () => {
@@ -52,7 +52,7 @@ test('notifies loaded viewlets with an empty uri after the last editor closes', 
     'Layout.handleActiveEditorChange': () => undefined,
   })
   await notifyActiveEditorChange(createState('file:///one.txt'), createState(''))
-  expect(mockRpc.invocations).toEqual([['Layout.handleActiveEditorChange', '', false]])
+  expect(mockRpc.invocations).toStrictEqual([['Layout.handleActiveEditorChange', '', false]])
 })
 
 test('does not notify viewlets when the active file is unchanged', async () => {
@@ -60,7 +60,7 @@ test('does not notify viewlets when the active file is unchanged', async () => {
     'Layout.handleActiveEditorChange': () => undefined,
   })
   await notifyActiveEditorChange(createState('file:///one.txt'), createState('file:///one.txt'))
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('notifies viewlets when the active editor type changes for the same uri', async () => {
@@ -68,7 +68,7 @@ test('notifies viewlets when the active editor type changes for the same uri', a
     'Layout.handleActiveEditorChange': () => undefined,
   })
   await notifyActiveEditorChange(createState('file:///image.png', 'editor'), createState('file:///image.png', 'image'))
-  expect(mockRpc.invocations).toEqual([['Layout.handleActiveEditorChange', 'file:///image.png', false]])
+  expect(mockRpc.invocations).toStrictEqual([['Layout.handleActiveEditorChange', 'file:///image.png', false]])
 })
 
 test('does not fail the editor command when viewlets cannot receive the notification', async () => {

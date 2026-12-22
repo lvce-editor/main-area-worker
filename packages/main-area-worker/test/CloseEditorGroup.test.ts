@@ -41,7 +41,7 @@ test('closeEditorGroup should return state unchanged when group does not exist',
 
   const result = closeEditorGroup(state, 999)
 
-  expect(result.layout).toEqual(state.layout)
+  expect(result.layout).toStrictEqual(state.layout)
 })
 
 test('closeEditorGroup should return state unchanged when there is only one group', () => {
@@ -66,7 +66,7 @@ test('closeEditorGroup should return state unchanged when there is only one grou
 
   const result = closeEditorGroup(state, 1)
 
-  expect(result.layout).toEqual(state.layout)
+  expect(result.layout).toStrictEqual(state.layout)
 })
 
 test('closeEditorGroup should close non-active group and redistribute sizes', () => {
@@ -116,7 +116,7 @@ test('closeEditorGroup should close non-active group and redistribute sizes', ()
     ],
   }
 
-  expect(result.layout).toEqual(expectedLayout)
+  expect(result.layout).toStrictEqual(expectedLayout)
 })
 
 test('closeEditorGroup should close active group and switch to first remaining group', () => {
@@ -166,7 +166,7 @@ test('closeEditorGroup should close active group and switch to first remaining g
     ],
   }
 
-  expect(result.layout).toEqual(expectedLayout)
+  expect(result.layout).toStrictEqual(expectedLayout)
 })
 
 test('closeEditorGroup should redistribute sizes evenly when closing one of three groups', () => {
@@ -234,7 +234,7 @@ test('closeEditorGroup should redistribute sizes evenly when closing one of thre
     ],
   }
 
-  expect(result.layout).toEqual(expectedLayout)
+  expect(result.layout).toStrictEqual(expectedLayout)
 })
 
 test('closeEditorGroup should redistribute sizes evenly when closing one of four groups', () => {
@@ -320,7 +320,7 @@ test('closeEditorGroup should redistribute sizes evenly when closing one of four
     ],
   }
 
-  expect(result.layout).toEqual(expectedLayout)
+  expect(result.layout).toStrictEqual(expectedLayout)
 })
 
 test('closeEditorGroup should preserve other state properties', () => {
@@ -376,7 +376,7 @@ test('closeEditorGroup should preserve other state properties', () => {
   expect(result.assetDir).toBe('/test')
   expect(result.platform).toBe(1)
   expect(result.uid).toBe(123)
-  expect(result.layout).toEqual(expectedLayout)
+  expect(result.layout).toStrictEqual(expectedLayout)
 })
 
 test('closeEditorGroup should render a remaining nested group in the root layout', () => {
@@ -421,8 +421,8 @@ test('closeEditorGroup should render a remaining nested group in the root layout
 
   const result = closeEditorGroup(state, 3)
 
-  expect(result.layout.groups.map(({ size }) => size)).toEqual([50, 50])
-  expect(getGroupSegments(result.layout.groups, result.layout.direction).map(({ direction }) => direction)).toEqual([undefined, undefined])
+  expect(result.layout.groups.map(({ size }) => size)).toStrictEqual([50, 50])
+  expect(getGroupSegments(result.layout.groups, result.layout.direction).map(({ direction }) => direction)).toStrictEqual([undefined, undefined])
 })
 
 test('closeEditorGroup should handle closing middle group in three groups', () => {
@@ -490,7 +490,7 @@ test('closeEditorGroup should handle closing middle group in three groups', () =
     ],
   }
 
-  expect(result.layout).toEqual(expectedLayout)
+  expect(result.layout).toStrictEqual(expectedLayout)
 })
 
 test('closeEditorGroup should handle closing last group in three groups', () => {
@@ -558,5 +558,5 @@ test('closeEditorGroup should handle closing last group in three groups', () => 
     ],
   }
 
-  expect(result.layout).toEqual(expectedLayout)
+  expect(result.layout).toStrictEqual(expectedLayout)
 })

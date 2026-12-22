@@ -66,7 +66,7 @@ test('saving an untitled file can update its uri before the save command finishe
     title: 'file.c',
     uri: newUri,
   })
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.save', 2],
     ['Editor.handleUriChange', 2, newUri],
     ['Layout.handleActiveEditorChange', newUri, true],

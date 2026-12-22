@@ -32,7 +32,7 @@ test('execute should call the registered listener with arguments', () => {
   }
   const id = Listener.register(argsListener)
   Listener.execute(id, 'arg1', 'arg2', 123)
-  expect(calledWith).toEqual(['arg1', 'arg2', 123])
+  expect(calledWith).toStrictEqual(['arg1', 'arg2', 123])
 })
 
 const resultListener = (): string => {
@@ -114,5 +114,5 @@ test('execute should pass multiple arguments correctly', () => {
   }
   const id = Listener.register(multiArgListener)
   Listener.execute(id, 'hello', 42, true)
-  expect(receivedArgs).toEqual(['hello', 42, true])
+  expect(receivedArgs).toStrictEqual(['hello', 42, true])
 })

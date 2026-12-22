@@ -43,7 +43,7 @@ test('restoreMainAreaState should restore layout from valid saved state', () => 
 
   const result = restoreMainAreaState(savedState, currentState)
 
-  expect(result.layout).toEqual(savedLayout)
+  expect(result.layout).toStrictEqual(savedLayout)
   expect(result.assetDir).toBe('/current/path')
   expect(result.platform).toBe(1)
   expect(result.uid).toBe(100)
@@ -75,7 +75,7 @@ test('restoreMainAreaState should preserve all current state properties except l
   expect(result.disposed).toBe(true)
   expect(result.platform).toBe(5)
   expect(result.uid).toBe(999)
-  expect(result.layout).toEqual(savedLayout)
+  expect(result.layout).toStrictEqual(savedLayout)
 })
 
 test('restoreMainAreaState should return current state for invalid JSON', () => {
@@ -93,7 +93,7 @@ test('restoreMainAreaState should return current state for invalid JSON', () => 
   const result = restoreMainAreaState(invalidJson, currentState)
 
   expect(result).toBe(currentState)
-  expect(result.layout).toEqual(currentState.layout)
+  expect(result.layout).toStrictEqual(currentState.layout)
   expect(consoleErrorSpy).toHaveBeenCalledTimes(1)
 
   consoleErrorSpy.mockRestore()
@@ -196,7 +196,7 @@ test('restoreMainAreaState should handle complex layout with multiple groups', (
 
   const result = restoreMainAreaState(savedState, currentState)
 
-  expect(result.layout).toEqual(savedLayout)
+  expect(result.layout).toStrictEqual(savedLayout)
   expect(result.layout.groups).toHaveLength(2)
   expect(result.layout.groups[0].tabs).toHaveLength(1)
   expect(result.layout.groups[1].tabs).toHaveLength(1)
@@ -242,7 +242,7 @@ test('restoreMainAreaState should handle layout with custom editor tabs', () => 
 
   const result = restoreMainAreaState(savedState, currentState)
 
-  expect(result.layout).toEqual(savedLayout)
+  expect(result.layout).toStrictEqual(savedLayout)
   expect(result.layout.groups[0].tabs[0]).not.toHaveProperty('editorType')
 })
 
@@ -291,7 +291,7 @@ test('restoreMainAreaState should normalize stale extension detail editor inputs
 
   expect(restoredTab.uri).toBe('extension-detail:///chat')
   expect(restoredTab).not.toHaveProperty('editorType')
-  expect(restoredTab.editorInput).toEqual({
+  expect(restoredTab.editorInput).toStrictEqual({
     extensionId: 'chat',
     type: 'extension-detail-view',
   })
@@ -343,7 +343,7 @@ test('restoreMainAreaState should normalize stale process explorer editor inputs
 
   expect(restoredTab.uri).toBe('process-explorer://')
   expect(restoredTab).not.toHaveProperty('editorType')
-  expect(restoredTab.editorInput).toEqual({
+  expect(restoredTab.editorInput).toStrictEqual({
     type: 'process-explorer',
   })
 })
@@ -391,7 +391,7 @@ test('restoreMainAreaState should handle layout with tabs containing paths and l
 
   const result = restoreMainAreaState(savedState, currentState)
 
-  expect(result.layout).toEqual(savedLayout)
+  expect(result.layout).toStrictEqual(savedLayout)
   expect(result.layout.groups[0].tabs[0].uri).toBe('/path/to/script.ts')
   expect(result.layout.groups[0].tabs[0].language).toBe('javascript')
 })
@@ -501,7 +501,7 @@ test('restoreMainAreaState should handle different version strings', () => {
 
   const result = restoreMainAreaState(savedState, currentState)
 
-  expect(result.layout).toEqual(savedLayout)
+  expect(result.layout).toStrictEqual(savedLayout)
 })
 
 test('restoreMainAreaState should return current state for null JSON', () => {
@@ -542,7 +542,7 @@ test('restoreMainAreaState should handle missing version property', () => {
 
   const result = restoreMainAreaState(savedState, currentState)
 
-  expect(result.layout).toEqual(savedLayout)
+  expect(result.layout).toStrictEqual(savedLayout)
 })
 
 test('restoreMainAreaState should handle extra properties in saved state', () => {
@@ -568,7 +568,7 @@ test('restoreMainAreaState should handle extra properties in saved state', () =>
 
   const result = restoreMainAreaState(savedState, currentState)
 
-  expect(result.layout).toEqual(savedLayout)
+  expect(result.layout).toStrictEqual(savedLayout)
 })
 
 test('restoreMainAreaState should handle layout as non-object', () => {
@@ -687,7 +687,7 @@ test('restoreMainAreaState should handle layout with invalid group structure', (
 
   const result = restoreMainAreaState(savedState, currentState)
 
-  expect(result.layout.groups).toEqual(savedLayout.groups)
+  expect(result.layout.groups).toStrictEqual(savedLayout.groups)
 })
 
 test('restoreMainAreaState should handle layout with group having invalid size', () => {
@@ -826,7 +826,7 @@ test('restoreMainAreaState should handle layout with group having invalid tab st
   const result = restoreMainAreaState(savedState, currentState)
 
   // Should normalize editorUid to -1 even for invalid tabs
-  expect(result.layout.groups[0].tabs).toEqual([
+  expect(result.layout.groups[0].tabs).toStrictEqual([
     {
       editorUid: -1,
       invalid: 'tab',
@@ -878,7 +878,7 @@ test('restoreMainAreaState should clear transient loading fields from restored t
 
   const result = restoreMainAreaState(savedState, currentState)
 
-  expect(result.layout.groups[0].tabs).toEqual([
+  expect(result.layout.groups[0].tabs).toStrictEqual([
     {
       editorInput: { type: 'editor', uri: '/path/to/file.ts' },
       editorUid: -1,
@@ -920,7 +920,7 @@ test('restoreMainState should return valid layout', () => {
 
   const result = restoreMainState(validLayout)
 
-  expect(result).toEqual(validLayout)
+  expect(result).toStrictEqual(validLayout)
 })
 
 test('restoreMainState should throw error for invalid layout - null', () => {
@@ -1013,7 +1013,7 @@ test('restoreMainState should normalize a missing activeGroupId to -1', () => {
 
   const result = restoreMainState(validLayout)
 
-  expect(result).toEqual({ ...validLayout, activeGroupId: -1 })
+  expect(result).toStrictEqual({ ...validLayout, activeGroupId: -1 })
 })
 
 test('restoreMainState should throw error for invalid layout - invalid group', () => {
@@ -1041,7 +1041,7 @@ test('restoreMainState should accept layout with empty groups', () => {
 
   const result = restoreMainState(validLayout)
 
-  expect(result).toEqual(validLayout)
+  expect(result).toStrictEqual(validLayout)
 })
 
 test('restoreMainState should add the root direction to legacy groups', () => {
@@ -1111,5 +1111,5 @@ test('restoreMainState should accept layout with valid groups', () => {
 
   const result = restoreMainState(validLayout)
 
-  expect(result).toEqual(validLayout)
+  expect(result).toStrictEqual(validLayout)
 })

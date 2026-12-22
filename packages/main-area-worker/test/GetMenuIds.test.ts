@@ -5,7 +5,7 @@ import { SplitAndMoveMenuId } from '../src/parts/SplitAndMoveMenuId/SplitAndMove
 
 test('getMenuIds - should return array containing main, tab and split and move menu entry ids', () => {
   const result = GetMenuIds.getMenuIds()
-  expect(result).toEqual([MenuEntryId.Main, MenuEntryId.Tab, SplitAndMoveMenuId])
+  expect(result).toStrictEqual([MenuEntryId.Main, MenuEntryId.Tab, SplitAndMoveMenuId])
 })
 
 test('getMenuIds - should return read-only array', () => {
@@ -16,5 +16,5 @@ test('getMenuIds - should return read-only array', () => {
 test('getMenuIds - should return same menu ids on multiple calls', () => {
   const result1 = GetMenuIds.getMenuIds()
   const result2 = GetMenuIds.getMenuIds()
-  expect(result1).toEqual(result2)
+  expect(result1).toStrictEqual(result2)
 })

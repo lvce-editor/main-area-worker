@@ -17,7 +17,7 @@ test('keeps compatibility with renderer versions without assigned ranges', async
 test('allocates only within the assigned range and never wraps on exhaustion', async () => {
   const Id = await import('../src/parts/Id/Id.ts')
   Id.configure(100, 102)
-  expect([Id.create(), Id.create(), Id.create()]).toEqual([100, 101, 102])
+  expect([Id.create(), Id.create(), Id.create()]).toStrictEqual([100, 101, 102])
   expect(() => Id.create()).toThrow('range exhausted')
   expect(() => Id.create()).toThrow('range exhausted')
 })

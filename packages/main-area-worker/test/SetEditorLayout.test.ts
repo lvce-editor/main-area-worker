@@ -59,7 +59,7 @@ test('setEditorLayoutSingle merges all tabs into one group', () => {
 
   expect(result.layout.direction).toBe(LayoutDirection.Horizontal)
   expect(result.layout.groups).toHaveLength(1)
-  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toEqual([1, 2, 3])
+  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toStrictEqual([1, 2, 3])
   expect(result.layout.groups[0].activeTabId).toBe(2)
   expect(result.layout.groups[0].size).toBe(100)
 })
@@ -88,8 +88,8 @@ test('setEditorLayout merges extra groups into the final slot', () => {
   ])
 
   expect(result.layout.groups).toHaveLength(2)
-  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toEqual([1])
-  expect(result.layout.groups[1].tabs.map((tab) => tab.id)).toEqual([2, 3, 4])
+  expect(result.layout.groups[0].tabs.map((tab) => tab.id)).toStrictEqual([1])
+  expect(result.layout.groups[1].tabs.map((tab) => tab.id)).toStrictEqual([2, 3, 4])
   expect(result.layout.groups[1].activeTabId).toBe(4)
 })
 
@@ -100,7 +100,7 @@ test('setEditorLayoutGrid creates two columns with two rows each', () => {
 
   expect(result.layout.direction).toBe(LayoutDirection.Horizontal)
   expect(result.layout.groups).toHaveLength(4)
-  expect(result.layout.groups.map((group) => group.direction)).toEqual([
+  expect(result.layout.groups.map((group) => group.direction)).toStrictEqual([
     LayoutDirection.Vertical,
     LayoutDirection.Vertical,
     LayoutDirection.Vertical,
@@ -109,7 +109,7 @@ test('setEditorLayoutGrid creates two columns with two rows each', () => {
   expect(result.layout.groups[0].segmentId).toBe(result.layout.groups[1].segmentId)
   expect(result.layout.groups[2].segmentId).toBe(result.layout.groups[3].segmentId)
   expect(result.layout.groups[0].segmentId).not.toBe(result.layout.groups[2].segmentId)
-  expect(result.layout.groups.map((group) => group.size)).toEqual([25, 25, 25, 25])
+  expect(result.layout.groups.map((group) => group.size)).toStrictEqual([25, 25, 25, 25])
 })
 
 test('setEditorLayoutTwoRowsRight creates one left column and two rows on the right', () => {
@@ -118,12 +118,12 @@ test('setEditorLayoutTwoRowsRight creates one left column and two rows on the ri
   const result = setEditorLayoutTwoRowsRight(state)
 
   expect(result.layout.direction).toBe(LayoutDirection.Horizontal)
-  expect(result.layout.groups.map((group) => group.direction)).toEqual([
+  expect(result.layout.groups.map((group) => group.direction)).toStrictEqual([
     LayoutDirection.Horizontal,
     LayoutDirection.Vertical,
     LayoutDirection.Vertical,
   ])
-  expect(result.layout.groups.map((group) => group.size)).toEqual([50, 25, 25])
+  expect(result.layout.groups.map((group) => group.size)).toStrictEqual([50, 25, 25])
 })
 
 test('setEditorLayoutTwoColumnsBottom creates one top row and two columns on the bottom', () => {
@@ -132,12 +132,12 @@ test('setEditorLayoutTwoColumnsBottom creates one top row and two columns on the
   const result = setEditorLayoutTwoColumnsBottom(state)
 
   expect(result.layout.direction).toBe(LayoutDirection.Vertical)
-  expect(result.layout.groups.map((group) => group.direction)).toEqual([
+  expect(result.layout.groups.map((group) => group.direction)).toStrictEqual([
     LayoutDirection.Vertical,
     LayoutDirection.Horizontal,
     LayoutDirection.Horizontal,
   ])
-  expect(result.layout.groups.map((group) => group.size)).toEqual([50, 25, 25])
+  expect(result.layout.groups.map((group) => group.size)).toStrictEqual([50, 25, 25])
 })
 
 test('flipLayout flips root and nested directions', () => {
@@ -146,7 +146,7 @@ test('flipLayout flips root and nested directions', () => {
   const result = flipLayout(state)
 
   expect(result.layout.direction).toBe(LayoutDirection.Vertical)
-  expect(result.layout.groups.map((group) => group.direction)).toEqual([LayoutDirection.Horizontal, LayoutDirection.Horizontal])
+  expect(result.layout.groups.map((group) => group.direction)).toStrictEqual([LayoutDirection.Horizontal, LayoutDirection.Horizontal])
 })
 
 test('setEditorLayout uses the isFocused group when the active group id is stale', () => {
@@ -155,7 +155,7 @@ test('setEditorLayout uses the isFocused group when the active group id is stale
   const result = setEditorLayoutTwoColumns(state)
 
   expect(result.layout.activeGroupId).toBe(2)
-  expect(result.layout.groups.map((group) => group.isFocused)).toEqual([false, true])
+  expect(result.layout.groups.map((group) => group.isFocused)).toStrictEqual([false, true])
 })
 
 test('setEditorLayout preserves groups when the slot count already matches', () => {
@@ -210,7 +210,7 @@ test('setEditorLayout supports an empty slot list', () => {
 
   const result = setEditorLayout(state, LayoutDirection.Horizontal, [])
 
-  expect(result.layout.groups).toEqual([])
+  expect(result.layout.groups).toStrictEqual([])
   expect(result.layout.activeGroupId).toBe(-1)
 })
 

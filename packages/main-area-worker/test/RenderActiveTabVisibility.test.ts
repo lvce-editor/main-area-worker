@@ -35,7 +35,7 @@ test('renderActiveTabVisibility reveals the active tab', () => {
     uid: 7,
   }
 
-  expect(renderActiveTabVisibility(oldState, newState)).toEqual([
+  expect(renderActiveTabVisibility(oldState, newState)).toStrictEqual([
     'Viewlet.scrollSelectorIntoView',
     7,
     '.MainTab[data-group-index="0"][data-index="0"]',
@@ -45,7 +45,7 @@ test('renderActiveTabVisibility reveals the active tab', () => {
 test('renderActiveTabVisibility ignores a missing active group', () => {
   const state = createDefaultState()
 
-  expect(renderActiveTabVisibility(state, state)).toEqual([])
+  expect(renderActiveTabVisibility(state, state)).toStrictEqual([])
 })
 
 test('renderActiveTabVisibility ignores a missing active tab', () => {
@@ -69,5 +69,5 @@ test('renderActiveTabVisibility ignores a missing active tab', () => {
     },
   }
 
-  expect(renderActiveTabVisibility(oldState, newState)).toEqual([])
+  expect(renderActiveTabVisibility(oldState, newState)).toStrictEqual([])
 })

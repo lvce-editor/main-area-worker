@@ -135,7 +135,7 @@ test('updateTab returns unchanged state when tab not found', () => {
   const state = createStateWithTabs()
   const result = updateTab(state, 999, { isDirty: true })
 
-  expect(result).toEqual(state)
+  expect(result).toStrictEqual(state)
 })
 
 test('updateTab only updates the specified tab', () => {

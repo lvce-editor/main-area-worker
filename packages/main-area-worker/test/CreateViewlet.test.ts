@@ -9,7 +9,14 @@ test('createViewlet should call Layout.createViewlet with correct parameters', a
 
   await CreateViewlet.createViewlet('test.viewlet', 1, 2, { height: 100, width: 100, x: 0, y: 0 }, 'file:///test.ts')
 
-  expect(mockRpc.invocations[0]).toEqual(['Layout.createViewlet', 'test.viewlet', 1, 2, { height: 100, width: 100, x: 0, y: 0 }, 'file:///test.ts'])
+  expect(mockRpc.invocations[0]).toStrictEqual([
+    'Layout.createViewlet',
+    'test.viewlet',
+    1,
+    2,
+    { height: 100, width: 100, x: 0, y: 0 },
+    'file:///test.ts',
+  ])
 })
 
 test('createViewlet should handle different viewlet module ids', async () => {
@@ -19,7 +26,7 @@ test('createViewlet should handle different viewlet module ids', async () => {
 
   await CreateViewlet.createViewlet('Editor', 5, 10, { height: 200, width: 200, x: 10, y: 10 }, 'file:///path/to/file.ts')
 
-  expect(mockRpc.invocations[0]).toEqual([
+  expect(mockRpc.invocations[0]).toStrictEqual([
     'Layout.createViewlet',
     'Editor',
     5,
@@ -36,7 +43,14 @@ test('createViewlet should handle different editorUids', async () => {
 
   await CreateViewlet.createViewlet('test.viewlet', 42, 1, { height: 100, width: 100, x: 0, y: 0 }, 'file:///test.ts')
 
-  expect(mockRpc.invocations[0]).toEqual(['Layout.createViewlet', 'test.viewlet', 42, 1, { height: 100, width: 100, x: 0, y: 0 }, 'file:///test.ts'])
+  expect(mockRpc.invocations[0]).toStrictEqual([
+    'Layout.createViewlet',
+    'test.viewlet',
+    42,
+    1,
+    { height: 100, width: 100, x: 0, y: 0 },
+    'file:///test.ts',
+  ])
 })
 
 test('createViewlet should handle different tabIds', async () => {
@@ -46,7 +60,14 @@ test('createViewlet should handle different tabIds', async () => {
 
   await CreateViewlet.createViewlet('test.viewlet', 1, 99, { height: 100, width: 100, x: 0, y: 0 }, 'file:///test.ts')
 
-  expect(mockRpc.invocations[0]).toEqual(['Layout.createViewlet', 'test.viewlet', 1, 99, { height: 100, width: 100, x: 0, y: 0 }, 'file:///test.ts'])
+  expect(mockRpc.invocations[0]).toStrictEqual([
+    'Layout.createViewlet',
+    'test.viewlet',
+    1,
+    99,
+    { height: 100, width: 100, x: 0, y: 0 },
+    'file:///test.ts',
+  ])
 })
 
 test('createViewlet should handle different bounds', async () => {
@@ -57,7 +78,7 @@ test('createViewlet should handle different bounds', async () => {
   const bounds = { height: 500, width: 500, x: 50, y: 50 }
   await CreateViewlet.createViewlet('test.viewlet', 1, 2, bounds, 'file:///test.ts')
 
-  expect(mockRpc.invocations[0]).toEqual(['Layout.createViewlet', 'test.viewlet', 1, 2, bounds, 'file:///test.ts'])
+  expect(mockRpc.invocations[0]).toStrictEqual(['Layout.createViewlet', 'test.viewlet', 1, 2, bounds, 'file:///test.ts'])
 })
 
 test('createViewlet should handle different uris', async () => {
@@ -67,7 +88,7 @@ test('createViewlet should handle different uris', async () => {
 
   await CreateViewlet.createViewlet('test.viewlet', 1, 2, { height: 100, width: 100, x: 0, y: 0 }, 'file:///path/to/another/file.js')
 
-  expect(mockRpc.invocations[0]).toEqual([
+  expect(mockRpc.invocations[0]).toStrictEqual([
     'Layout.createViewlet',
     'test.viewlet',
     1,
@@ -84,8 +105,15 @@ test('createViewlet should be awaitable', async () => {
 
   const result = await CreateViewlet.createViewlet('test.viewlet', 1, 2, { height: 100, width: 100, x: 0, y: 0 }, 'file:///test.ts')
 
-  expect(result).toEqual({ actionsUid: 0, title: undefined })
-  expect(mockRpc.invocations[0]).toEqual(['Layout.createViewlet', 'test.viewlet', 1, 2, { height: 100, width: 100, x: 0, y: 0 }, 'file:///test.ts'])
+  expect(result).toStrictEqual({ actionsUid: 0, title: undefined })
+  expect(mockRpc.invocations[0]).toStrictEqual([
+    'Layout.createViewlet',
+    'test.viewlet',
+    1,
+    2,
+    { height: 100, width: 100, x: 0, y: 0 },
+    'file:///test.ts',
+  ])
 })
 
 test('createViewlet should handle empty uri string', async () => {
@@ -95,7 +123,7 @@ test('createViewlet should handle empty uri string', async () => {
 
   await CreateViewlet.createViewlet('test.viewlet', 1, 2, { height: 100, width: 100, x: 0, y: 0 }, '')
 
-  expect(mockRpc.invocations[0]).toEqual(['Layout.createViewlet', 'test.viewlet', 1, 2, { height: 100, width: 100, x: 0, y: 0 }, ''])
+  expect(mockRpc.invocations[0]).toStrictEqual(['Layout.createViewlet', 'test.viewlet', 1, 2, { height: 100, width: 100, x: 0, y: 0 }, ''])
 })
 
 test('createViewlet should handle null bounds', async () => {
@@ -105,7 +133,7 @@ test('createViewlet should handle null bounds', async () => {
 
   await CreateViewlet.createViewlet('test.viewlet', 1, 2, null, 'file:///test.ts')
 
-  expect(mockRpc.invocations[0]).toEqual(['Layout.createViewlet', 'test.viewlet', 1, 2, null, 'file:///test.ts'])
+  expect(mockRpc.invocations[0]).toStrictEqual(['Layout.createViewlet', 'test.viewlet', 1, 2, null, 'file:///test.ts'])
 })
 
 test('createViewlet should return a title rendered by the provider', async () => {
@@ -117,7 +145,7 @@ test('createViewlet should return a title rendered by the provider', async () =>
   const result = await CreateViewlet.createViewlet('ExtensionDetail', 1, 2, null, 'extension-detail:///builtin.theme-atom-one-dark')
 
   expect(result.title).toBe('Atom One Dark Theme')
-  expect(mockRpc.invocations.slice(0, 2)).toEqual([
+  expect(mockRpc.invocations.slice(0, 2)).toStrictEqual([
     ['Layout.createViewlet', 'ExtensionDetail', 1, 2, null, 'extension-detail:///builtin.theme-atom-one-dark'],
     ['Viewlet.getTitle', 1],
   ])
@@ -143,7 +171,7 @@ test('createViewlet should return the actions root of the editor', async () => {
 
   const result = await CreateViewlet.createViewlet('DiffEditor2', 1, 2, null, 'diff://a<->b')
 
-  expect(result).toEqual({ actionsUid: 77, title: undefined })
+  expect(result).toStrictEqual({ actionsUid: 77, title: undefined })
   expect(mockRpc.invocations).toContainEqual(['Viewlet.getActionsUid', 1])
 })
 

@@ -90,7 +90,7 @@ test('direct text-editor reads return the getter value without requesting a rend
   try {
     await expect(client.invoke('MainArea.hasOpenTextEditor', 42)).resolves.toBe(true)
     await expect(client.invoke('MainArea.hasOpenTextEditor', 43)).resolves.toBe(false)
-    expect(getter.mock.calls).toEqual([[42], [43]])
+    expect(getter.mock.calls).toStrictEqual([[42], [43]])
   } finally {
     await client.dispose()
   }

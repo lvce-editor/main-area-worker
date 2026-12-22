@@ -19,7 +19,7 @@ test('handleContextMenu should show main menu with group id', async () => {
   const result = await handleContextMenu(state, '7', 100, 200)
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([['ContextMenu.show2', 123, MenuEntryId.Main, 100, 200, { groupId: 7, menuId: MenuEntryId.Main }]])
+  expect(mockRpc.invocations).toStrictEqual([['ContextMenu.show2', 123, MenuEntryId.Main, 100, 200, { groupId: 7, menuId: MenuEntryId.Main }]])
 })
 
 test('handleContextMenu should ignore missing group id', async () => {
@@ -35,7 +35,7 @@ test('handleContextMenu should ignore missing group id', async () => {
   const result = await handleContextMenu(state, undefined, 10, 20)
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('handleContextMenu should show main menu for empty main area', async () => {
@@ -51,7 +51,7 @@ test('handleContextMenu should show main menu for empty main area', async () => 
   const result = await handleContextMenu(state, '', 30, 40)
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([['ContextMenu.show2', 789, MenuEntryId.Main, 30, 40, { groupId: -1, menuId: MenuEntryId.Main }]])
+  expect(mockRpc.invocations).toStrictEqual([['ContextMenu.show2', 789, MenuEntryId.Main, 30, 40, { groupId: -1, menuId: MenuEntryId.Main }]])
 })
 
 test('handleContextMenu should ignore a non-numeric group id', async () => {
@@ -61,7 +61,7 @@ test('handleContextMenu should ignore a non-numeric group id', async () => {
   const result = await handleContextMenu(state, 'invalid', 10, 20)
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('handleContextMenu should wait for the renderer worker command for a direct connection', async () => {
@@ -84,7 +84,7 @@ test('handleContextMenu should wait for the renderer worker command for a direct
   await showStarted
   const pending = Symbol('pending')
   await expect(Promise.race([handling, Promise.resolve(pending)])).resolves.toBe(pending)
-  expect(mockRpc.invocations).toEqual([['ContextMenu.show2', 321, MenuEntryId.Main, 50, 60, { groupId: -1, menuId: MenuEntryId.Main }]])
+  expect(mockRpc.invocations).toStrictEqual([['ContextMenu.show2', 321, MenuEntryId.Main, 50, 60, { groupId: -1, menuId: MenuEntryId.Main }]])
   resolveFinishShow()
   await expect(handling).resolves.toBe(state)
   await RendererProcessRegistry.dispose()

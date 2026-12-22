@@ -41,7 +41,7 @@ test('restoreClosedTab returns unchanged state when cache storage is empty', asy
   const state = createDefaultState()
 
   await expect(restoreClosedTab(state)).resolves.toBe(state)
-  expect(mockRpc.invocations.map(([command]) => command)).toEqual(['Cache.getCacheStorageItem', 'Cache.removeCacheStorageItem'])
+  expect(mockRpc.invocations.map(([command]) => command)).toStrictEqual(['Cache.getCacheStorageItem', 'Cache.removeCacheStorageItem'])
 })
 
 test('restoreClosedTab focuses an already open tab returned from cache storage', async () => {
@@ -60,7 +60,7 @@ test('restoreClosedTab focuses an already open tab returned from cache storage',
 
   const result = await restoreClosedTab(state)
 
-  expect(mockRpc.invocations.map(([command]) => command)).toEqual(['Cache.getCacheStorageItem', 'Cache.removeCacheStorageItem'])
+  expect(mockRpc.invocations.map(([command]) => command)).toStrictEqual(['Cache.getCacheStorageItem', 'Cache.removeCacheStorageItem'])
   expect(result.layout.activeGroupId).toBe(1)
   expect(result.layout.groups[0].activeTabId).toBe(1)
 })
@@ -102,7 +102,7 @@ test('restoreClosedTab recreates an active process explorer viewlet', async () =
 
   const restoredTab = result.layout.groups[0].tabs[0]
   expect(restoredTab.editorUid).not.toBe(-1)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Layout.createViewlet', 'ProcessExplorer', restoredTab.editorUid, 1, { height: -35, width: 0, x: 0, y: 35 }, 'process-explorer://'],
     ['Viewlet.getTitle', restoredTab.editorUid],
     ['Viewlet.getActionsUid', restoredTab.editorUid],

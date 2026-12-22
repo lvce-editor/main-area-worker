@@ -355,9 +355,9 @@ test('switchViewlet requests blur before the outgoing editor reference is detach
 
   const result = await ViewletLifecycle.switchViewlet(state, 1, 2)
 
-  expect(mockRpc.invocations).toEqual([['Viewlet.executeViewletCommand', 42, 'handleBlur']])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.executeViewletCommand', 42, 'handleBlur']])
   expect(result.newState).toBe(state)
-  expect(result.commands).toEqual([])
+  expect(result.commands).toStrictEqual([])
 })
 
 test('switchViewlet does not blur the editor when the active tab is unchanged', async () => {
@@ -366,7 +366,7 @@ test('switchViewlet does not blur the editor when the active tab is unchanged', 
 
   await ViewletLifecycle.switchViewlet(state, 1, 1)
 
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('switchViewlet does not blur an editor that is still being created', async () => {
@@ -375,7 +375,7 @@ test('switchViewlet does not blur an editor that is still being created', async 
 
   await ViewletLifecycle.switchViewlet(state, 1, 2)
 
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('switchViewlet completes while blur waits for the outgoing navigation command', async () => {
@@ -392,7 +392,7 @@ test('switchViewlet completes while blur waits for the outgoing navigation comma
   try {
     const result = await ViewletLifecycle.switchViewlet(state, 1, 2, false)
     expect(result.newState).toBe(state)
-    expect(mockRpc.invocations).toEqual([['Application.execute', 'test-application', 'Viewlet.executeViewletCommand', 42, 'handleBlur']])
+    expect(mockRpc.invocations).toStrictEqual([['Application.execute', 'test-application', 'Viewlet.executeViewletCommand', 42, 'handleBlur']])
   } finally {
     resolve()
   }
@@ -470,7 +470,7 @@ test('handleViewletReady stores the actions root of the editor', () => {
 
   const result = ViewletLifecycle.handleViewletReady(state, 100, undefined, 77)
 
-  expect(result.layout.groups[0].tabs[0].editorActions).toEqual({ editorUid: 100, uid: 77 })
+  expect(result.layout.groups[0].tabs[0].editorActions).toStrictEqual({ editorUid: 100, uid: 77 })
 })
 
 test('handleViewletReady does not store actions when the editor has none', () => {

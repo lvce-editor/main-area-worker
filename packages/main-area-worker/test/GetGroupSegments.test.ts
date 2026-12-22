@@ -19,7 +19,7 @@ test('returns root groups as standalone segments', () => {
 
   const result = getGroupSegments(groups, LayoutDirection.Horizontal)
 
-  expect(result.map((segment) => segment.direction)).toEqual([undefined, undefined])
+  expect(result.map((segment) => segment.direction)).toStrictEqual([undefined, undefined])
 })
 
 test('returns multiple nested groups as a nested segment', () => {
@@ -31,8 +31,8 @@ test('returns multiple nested groups as a nested segment', () => {
 
   const result = getGroupSegments(groups, LayoutDirection.Horizontal)
 
-  expect(result.map((segment) => segment.direction)).toEqual([undefined, LayoutDirection.Vertical])
-  expect(result[1].groups).toEqual([groups[1], groups[2]])
+  expect(result.map((segment) => segment.direction)).toStrictEqual([undefined, LayoutDirection.Vertical])
+  expect(result[1].groups).toStrictEqual([groups[1], groups[2]])
 })
 
 test('returns a single nested group as a standalone segment', () => {
@@ -40,5 +40,5 @@ test('returns a single nested group as a standalone segment', () => {
 
   const result = getGroupSegments(groups, LayoutDirection.Horizontal)
 
-  expect(result.map((segment) => segment.direction)).toEqual([undefined, undefined])
+  expect(result.map((segment) => segment.direction)).toStrictEqual([undefined, undefined])
 })

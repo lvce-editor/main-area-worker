@@ -26,7 +26,7 @@ test('renderTabBar should return correct structure for single tab', () => {
   }
   const result = renderTabBar(group, 0)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       childCount: 1,
       className: 'MainTabs',

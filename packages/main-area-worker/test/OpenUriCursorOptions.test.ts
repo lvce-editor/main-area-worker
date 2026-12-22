@@ -32,7 +32,7 @@ test.each([true, false])('opens at the requested position with shouldFocus=%s', 
   const focusIndex = rpc.invocations.findIndex(([method]) => method === 'Viewlet.focusSelector')
   expect(focusIndex > cursorIndex).toBe(shouldFocus)
   // Cursor navigation options stay in the main area, while focus reaches the viewlet load context.
-  expect(rpc.invocations.find(([method]) => method === 'Layout.createViewlet')).toEqual([
+  expect(rpc.invocations.find(([method]) => method === 'Layout.createViewlet')).toStrictEqual([
     'Layout.createViewlet',
     'editor.text',
     expect.any(Number),
@@ -124,7 +124,7 @@ test('highlights problems in the exact new or reused tab without focusing it', a
   const other = await openUri(first, { shouldFocus: false, uri: 'file:///workspace/other.txt' })
   const result = await openUri(other, options)
   expect(result.layout.groups[0].activeTabId).toBe(tab.id)
-  expect(rpc.invocations.filter(([method]) => method === 'Viewlet.executeViewletCommand')).toEqual([
+  expect(rpc.invocations.filter(([method]) => method === 'Viewlet.executeViewletCommand')).toStrictEqual([
     ['Viewlet.executeViewletCommand', tab.editorUid, 'revealProblem', 4, 2],
     ['Viewlet.executeViewletCommand', tab.editorUid, 'handleBlur'],
     ['Viewlet.executeViewletCommand', tab.editorUid, 'revealProblem', 4, 2],

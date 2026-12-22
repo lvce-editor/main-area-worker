@@ -8,7 +8,7 @@ test('diff should return empty array when states are equal', () => {
   const oldState: MainAreaState = createDefaultState()
   const newState: MainAreaState = oldState
   const result = Diff.diff(oldState, newState)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('diff should return RenderItems when left items differ', () => {
@@ -31,7 +31,7 @@ test('diff should return RenderItems when left items differ', () => {
     },
   }
   const result = Diff.diff(oldState, newState)
-  expect(result).toEqual([DiffType.RenderIncremental, DiffType.RenderCss, DiffType.RenderActiveTabVisibility])
+  expect(result).toStrictEqual([DiffType.RenderIncremental, DiffType.RenderCss, DiffType.RenderActiveTabVisibility])
 })
 
 test('diff should return RenderItems when right items differ', () => {
@@ -54,7 +54,7 @@ test('diff should return RenderItems when right items differ', () => {
     },
   }
   const result = Diff.diff(oldState, newState)
-  expect(result).toEqual([DiffType.RenderIncremental, DiffType.RenderCss, DiffType.RenderActiveTabVisibility])
+  expect(result).toStrictEqual([DiffType.RenderIncremental, DiffType.RenderCss, DiffType.RenderActiveTabVisibility])
 })
 
 test('diff should return RenderItems when both left and right items differ', () => {
@@ -93,7 +93,7 @@ test('diff should return RenderItems when both left and right items differ', () 
     },
   }
   const result = Diff.diff(oldState, newState)
-  expect(result).toEqual([DiffType.RenderIncremental, DiffType.RenderCss, DiffType.RenderActiveTabVisibility])
+  expect(result).toStrictEqual([DiffType.RenderIncremental, DiffType.RenderCss, DiffType.RenderActiveTabVisibility])
 })
 
 test('diff should return RenderItems when left array length differs', () => {
@@ -116,7 +116,7 @@ test('diff should return RenderItems when left array length differs', () => {
     },
   }
   const result = Diff.diff(oldState, newState)
-  expect(result).toEqual([DiffType.RenderIncremental, DiffType.RenderCss, DiffType.RenderActiveTabVisibility])
+  expect(result).toStrictEqual([DiffType.RenderIncremental, DiffType.RenderCss, DiffType.RenderActiveTabVisibility])
 })
 
 test('diff should return RenderItems when right array length differs', () => {
@@ -139,7 +139,7 @@ test('diff should return RenderItems when right array length differs', () => {
     },
   }
   const result = Diff.diff(oldState, newState)
-  expect(result).toEqual([DiffType.RenderIncremental, DiffType.RenderCss, DiffType.RenderActiveTabVisibility])
+  expect(result).toStrictEqual([DiffType.RenderIncremental, DiffType.RenderCss, DiffType.RenderActiveTabVisibility])
 })
 
 test('diff should ignore uid when comparing', () => {
@@ -152,13 +152,13 @@ test('diff should ignore uid when comparing', () => {
     uid: 2,
   }
   const result = Diff.diff(oldState, newState)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('a final active tab visibility refresh scrolls without replacing the tab DOM', () => {
   const oldState = createDefaultState()
   const newState = { ...oldState, activeTabVisibilityVersion: 1 }
 
-  expect(Diff.diff(oldState, newState)).toEqual([DiffType.RenderActiveTabVisibility])
-  expect(Diff.diff(newState, newState)).toEqual([])
+  expect(Diff.diff(oldState, newState)).toStrictEqual([DiffType.RenderActiveTabVisibility])
+  expect(Diff.diff(newState, newState)).toStrictEqual([])
 })

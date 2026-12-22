@@ -58,26 +58,26 @@ test('getMenuEntries returns main menu entries when menuId is Main', async () =>
   expect(result).toBeDefined()
   expect(Array.isArray(result)).toBe(true)
   expect(result.length).toBeGreaterThan(0)
-  expect(result.find((entry) => entry.id === 'newTextFile')).toEqual({
+  expect(result.find((entry) => entry.id === 'newTextFile')).toStrictEqual({
     command: 'Main.newFile',
     flags: 0,
     id: 'newTextFile',
     label: 'New Text File',
   })
-  expect(result.find((entry) => entry.id === 'splitRight')).toEqual({
+  expect(result.find((entry) => entry.id === 'splitRight')).toStrictEqual({
     args: [7],
     command: 'Main.splitRight',
     flags: 0,
     id: 'splitRight',
     label: 'Split Right',
   })
-  expect(result.filter((entry) => String(entry.id).startsWith('split')).map((entry) => entry.command)).toEqual([
+  expect(result.filter((entry) => String(entry.id).startsWith('split')).map((entry) => entry.command)).toStrictEqual([
     'Main.splitUp',
     'Main.splitDown',
     'Main.splitLeft',
     'Main.splitRight',
   ])
-  expect(result.find((entry) => entry.id === 'closeGroup')).toEqual({
+  expect(result.find((entry) => entry.id === 'closeGroup')).toStrictEqual({
     args: [7],
     command: 'MainArea.closeEditorGroup',
     flags: 0,
@@ -97,20 +97,20 @@ test('getMenuEntries omits group-specific entries for empty main area sentinel',
 
   const result = await MenuEntries.getMenuEntries(state, props)
 
-  expect(result.find((entry) => entry.id === 'newTextFile')).toEqual({
+  expect(result.find((entry) => entry.id === 'newTextFile')).toStrictEqual({
     command: 'Main.newFile',
     flags: 0,
     id: 'newTextFile',
     label: 'New Text File',
   })
-  expect(result.find((entry) => entry.id === 'splitRight')).toEqual({
+  expect(result.find((entry) => entry.id === 'splitRight')).toStrictEqual({
     args: undefined,
     command: 'Main.splitRight',
     flags: 0,
     id: 'splitRight',
     label: 'Split Right',
   })
-  expect(result.filter((entry) => String(entry.id).startsWith('split')).map((entry) => entry.command)).toEqual([
+  expect(result.filter((entry) => String(entry.id).startsWith('split')).map((entry) => entry.command)).toStrictEqual([
     'Main.splitUp',
     'Main.splitDown',
     'Main.splitLeft',
@@ -133,13 +133,13 @@ test('getMenuEntries includes new window for electron', async () => {
 
   const result = await MenuEntries.getMenuEntries(state, props)
 
-  expect(result.find((entry) => entry.id === 'newTextFile')).toEqual({
+  expect(result.find((entry) => entry.id === 'newTextFile')).toStrictEqual({
     command: 'Main.newFile',
     flags: 0,
     id: 'newTextFile',
     label: 'New Text File',
   })
-  expect(result.find((entry) => entry.id === 'newWindow')).toEqual({
+  expect(result.find((entry) => entry.id === 'newWindow')).toStrictEqual({
     command: 'MainArea.newWindow',
     flags: 0,
     id: 'newWindow',
@@ -155,7 +155,7 @@ test('getMenuEntries returns empty array for unknown menuId', async () => {
   } as unknown as ContextMenuProps
 
   const result = await MenuEntries.getMenuEntries(state, props)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('getMenuEntries handles state with no tabs', async () => {
@@ -183,7 +183,7 @@ test('getMenuEntries handles state with no tabs', async () => {
   }
 
   const result = await MenuEntries.getMenuEntries(state, props)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('getMenuEntries handles state with multiple tabs', async () => {
@@ -330,7 +330,7 @@ test('getMenuEntries returns consistent result for same input', async () => {
 
   const result1 = await MenuEntries.getMenuEntries(state, props)
   const result2 = await MenuEntries.getMenuEntries(state, props)
-  expect(result1).toEqual(result2)
+  expect(result1).toStrictEqual(result2)
 })
 
 test('getMenuEntries handles tab without uri', async () => {
@@ -399,7 +399,7 @@ test('getMenuEntries returns split and move submenu entries for the given tab', 
     tabId: 4,
   }
   const result = await MenuEntries.getMenuEntries(state, props)
-  expect(result.find((entry) => entry.label === 'Move Below')).toEqual({
+  expect(result.find((entry) => entry.label === 'Move Below')).toStrictEqual({
     args: [3, 4],
     command: 'Main.moveEditorBelow',
     flags: 0,

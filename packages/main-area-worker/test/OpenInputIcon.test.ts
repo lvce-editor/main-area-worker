@@ -64,7 +64,7 @@ test('cached icons are present in the first published state without another requ
   published.length = 0
   await openInputWithContext(context, options('a'))
   expect(published.find((state) => state.layout.groups.length > 0)?.layout.groups[0].tabs[0].icon).toBe('python.svg')
-  expect(_iconRpc.invocations).toEqual([])
+  expect(_iconRpc.invocations).toStrictEqual([])
 })
 
 test('failed icon resolution still opens a usable tab with a stable icon slot', async () => {
@@ -126,7 +126,7 @@ test('concurrent opens preserve both tabs and resolve icons against the current 
   await openInputWithContext(context, { ...options('b'), preview: false })
   icons.resolve(['python.svg'])
   await opening
-  expect(context.getState().layout.groups[0].tabs.map((tab) => tab.title)).toEqual(['b.py', 'a.py'])
+  expect(context.getState().layout.groups[0].tabs.map((tab) => tab.title)).toStrictEqual(['b.py', 'a.py'])
 })
 
 test('a delayed preview open cannot replace a newer preview selection', async () => {
@@ -154,7 +154,7 @@ test('a delayed preview open cannot replace a newer preview selection', async ()
   await openInputWithContext(context, previewOptions('b'))
   icons.resolve(['python.svg'])
   await opening
-  expect(context.getState().layout.groups[0].tabs.map((tab) => tab.title)).toEqual(['b.py'])
+  expect(context.getState().layout.groups[0].tabs.map((tab) => tab.title)).toStrictEqual(['b.py'])
 })
 
 test('closing the previous preview while its replacement waits does not reopen a tab', async () => {
@@ -176,5 +176,5 @@ test('closing the previous preview while its replacement waits does not reopen a
   await context.updateState((state) => closeTab(state, group.id, group.activeTabId))
   icons.resolve(['python.svg'])
   await opening
-  expect(context.getState().layout.groups).toEqual([])
+  expect(context.getState().layout.groups).toStrictEqual([])
 })

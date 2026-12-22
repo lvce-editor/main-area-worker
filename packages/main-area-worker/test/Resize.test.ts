@@ -48,7 +48,7 @@ test('resize should handle empty dimensions', () => {
   const state: MainAreaState = { ...createDefaultState(), uid: 1 }
   const dimensions = {}
   const result = Resize.resize(state, dimensions)
-  expect(result).toEqual(state)
+  expect(result).toStrictEqual(state)
   expect(result.uid).toBe(1)
 })
 

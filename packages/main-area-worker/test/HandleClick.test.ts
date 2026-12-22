@@ -111,7 +111,7 @@ test('handleClick should focus a non-empty editor group', () => {
   const result = HandleClick.handleClick(state, '2')
 
   expect(result.layout.activeGroupId).toBe(2)
-  expect(result.layout.groups.map((group) => group.isFocused)).toEqual([false, true])
+  expect(result.layout.groups.map((group) => group.isFocused)).toStrictEqual([false, true])
 })
 
 test('handleClick should return the same state when the group does not exist', () => {
@@ -144,7 +144,7 @@ test('handleGroupMouseDown publishes the focused group before returning', async 
   }
   await HandleClick.handleGroupMouseDown(context, '2')
   expect(currentState.layout.activeGroupId).toBe(2)
-  expect(currentState.layout.groups.map((group) => group.isFocused)).toEqual([false, true])
+  expect(currentState.layout.groups.map((group) => group.isFocused)).toStrictEqual([false, true])
   const focusedState = currentState
   await HandleClick.handleGroupMouseDown(context, '2')
   expect(currentState).toBe(focusedState)

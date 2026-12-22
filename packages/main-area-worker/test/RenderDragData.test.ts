@@ -40,7 +40,7 @@ const createState = (uri?: string): MainAreaState => {
 test('renderDragData should render file drag data for the pointed tab', () => {
   const state = createState('/workspace/file.txt')
 
-  expect(renderDragData(createDefaultState(), state)).toEqual([
+  expect(renderDragData(createDefaultState(), state)).toStrictEqual([
     'Viewlet.setDragData',
     42,
     {
@@ -62,13 +62,13 @@ test('renderDragData should preserve an existing uri scheme', () => {
 test('renderDragData should return no command without a pointed tab', () => {
   const state = createDefaultState()
 
-  expect(renderDragData(state, state)).toEqual([])
+  expect(renderDragData(state, state)).toStrictEqual([])
 })
 
 test('renderDragData should return no command when the pointed tab has no uri', () => {
   const state = createState()
 
-  expect(renderDragData(createDefaultState(), state)).toEqual([])
+  expect(renderDragData(createDefaultState(), state)).toStrictEqual([])
 })
 
 test('renderDragData should return no command when the pointed group does not exist', () => {
@@ -77,5 +77,5 @@ test('renderDragData should return no command when the pointed group does not ex
     pointerDownGroupIndex: 1,
   }
 
-  expect(renderDragData(createDefaultState(), state)).toEqual([])
+  expect(renderDragData(createDefaultState(), state)).toStrictEqual([])
 })

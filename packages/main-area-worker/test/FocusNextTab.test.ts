@@ -192,7 +192,7 @@ test.each([
   const result = await focusNextTab(state)
 
   expect(result.layout.groups[0].activeTabId).toBe(expectedTabId)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test.each([

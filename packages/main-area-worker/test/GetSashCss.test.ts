@@ -22,7 +22,7 @@ test('getSashCss should return no rules when layout has one group', () => {
 
   const result = getSashCss(layout)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('getSashCss should use left positions for horizontal layouts', () => {
@@ -62,7 +62,7 @@ test('getSashCss should use left positions for horizontal layouts', () => {
 
   const result = getSashCss(layout, 0)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     `[data-sash-id="1:2"] {
   left: 25%;
 }`,
@@ -100,7 +100,7 @@ test('getSashCss should use top positions for vertical layouts', () => {
 
   const result = getSashCss(layout, 0)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     `[data-sash-id="1:2"] {
   top: 45%;
 }`,
@@ -144,7 +144,7 @@ test('getSashCss should use pixel left positions for horizontal layouts with ove
 
   const result = getSashCss(layout, 600)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     `[data-sash-id="1:2"] {
   left: 250px;
 }`,
@@ -191,7 +191,7 @@ test('getSashCss should use percentage offsets for nested segments and nested sa
 
   const result = getSashCss(layout, 600)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     `[data-sash-id="1:2"] {
   left: 30%;
 }`,

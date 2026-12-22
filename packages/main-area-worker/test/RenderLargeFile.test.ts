@@ -16,7 +16,7 @@ test('renders kilobyte sizes', () => {
 
 test('renders megabyte sizes and actions', () => {
   const rendered = renderLargeFile(2 * 1024 * 1024)
-  expect(getText(2 * 1024 * 1024)).toEqual([
+  expect(getText(2 * 1024 * 1024)).toStrictEqual([
     'The file is not displayed in the text editor because it is very large (2.00 MB).',
     'Open Anyway',
     'Configure Limit',
@@ -31,6 +31,6 @@ test('renders megabyte sizes and actions', () => {
 test('renders the viewer warning with Open Anyway as its only action', () => {
   const mb = 1024 * 1024
   const rendered = renderLargeFile(751 * mb, 750 * mb)
-  expect(rendered.map((node) => node.text).filter(Boolean)).toEqual(['The file exceeds the viewer’s size limit (751.00 MB).', 'Open Anyway'])
+  expect(rendered.map((node) => node.text).filter(Boolean)).toStrictEqual(['The file exceeds the viewer’s size limit (751.00 MB).', 'Open Anyway'])
   expect(rendered[5].childCount).toBe(1)
 })

@@ -118,8 +118,8 @@ test('tryRestoreLayout should handle multiple groups', () => {
   expect(result).toBeDefined()
   expect(result?.groups).toHaveLength(2)
   expect(result?.groups[0].activeTabId).toBe(-1)
-  expect(result?.groups.map((group) => group.direction)).toEqual([1, 1])
-  expect(result?.groups.map((group) => group.isFocused)).toEqual([true, false])
+  expect(result?.groups.map((group) => group.direction)).toStrictEqual([1, 1])
+  expect(result?.groups.map((group) => group.isFocused)).toStrictEqual([true, false])
   expect(result?.groups[0]).not.toHaveProperty('focused')
 })
 
@@ -228,5 +228,5 @@ test('tryRestoreLayout keeps the pinned state of restored tabs', () => {
     },
   })
 
-  expect(result?.groups[0].tabs.map((tab) => tab.isPinned)).toEqual([true, undefined])
+  expect(result?.groups[0].tabs.map((tab) => tab.isPinned)).toStrictEqual([true, undefined])
 })

@@ -49,7 +49,7 @@ test('concurrent file openings keep their application through asynchronous modul
   const previewTab = openedPreview.layout.groups[0].tabs[0]
   expect(sourceTab.editorUid).not.toBe(previewTab.editorUid)
   const creations = rpc.invocations.filter(([method, , command]) => method === 'Application.execute' && command === 'Layout.createViewlet')
-  expect(creations.map((call) => [call[1], call[4]])).toEqual([
+  expect(creations.map((call) => [call[1], call[4]])).toStrictEqual([
     ['preview', previewTab.editorUid],
     ['source', sourceTab.editorUid],
   ])
@@ -64,7 +64,7 @@ test('viewlet creation carries extension arguments and application ownership sep
   using rpc = RendererWorker.registerMockRpc({ 'Application.execute': async () => {} })
   const bounds = { height: 600, width: 400, x: 0, y: 0 }
   await createViewlet('ExtensionView', 100, 200, bounds, 'memfs:///extension.json', [{ viewId: 'test' }], 'preview')
-  expect(rpc.invocations[0]).toEqual([
+  expect(rpc.invocations[0]).toStrictEqual([
     'Application.execute',
     'preview',
     'Layout.createViewlet',

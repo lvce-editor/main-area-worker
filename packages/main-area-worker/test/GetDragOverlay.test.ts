@@ -13,7 +13,7 @@ const state = {
 }
 
 test('getDragOverlay should cover the main area when dragging over the center', () => {
-  expect(getDragOverlay(state, 500, 350)).toEqual({
+  expect(getDragOverlay(state, 500, 350)).toStrictEqual({
     height: 600,
     splitDirection: EditorSplitDirection.None,
     width: 800,
@@ -23,7 +23,7 @@ test('getDragOverlay should cover the main area when dragging over the center', 
 })
 
 test('getDragOverlay should cover the left half when dragging over the left edge', () => {
-  expect(getDragOverlay(state, 150, 350)).toEqual({
+  expect(getDragOverlay(state, 150, 350)).toStrictEqual({
     height: 600,
     splitDirection: EditorSplitDirection.Left,
     width: 400,
@@ -33,7 +33,7 @@ test('getDragOverlay should cover the left half when dragging over the left edge
 })
 
 test('getDragOverlay should cover the right half when dragging over the right edge', () => {
-  expect(getDragOverlay(state, 850, 350)).toEqual({
+  expect(getDragOverlay(state, 850, 350)).toStrictEqual({
     height: 600,
     splitDirection: EditorSplitDirection.Right,
     width: 400,
@@ -43,7 +43,7 @@ test('getDragOverlay should cover the right half when dragging over the right ed
 })
 
 test('getDragOverlay should cover the top half when dragging over the top edge', () => {
-  expect(getDragOverlay(state, 500, 100)).toEqual({
+  expect(getDragOverlay(state, 500, 100)).toStrictEqual({
     height: 300,
     splitDirection: EditorSplitDirection.Up,
     width: 800,
@@ -53,7 +53,7 @@ test('getDragOverlay should cover the top half when dragging over the top edge',
 })
 
 test('getDragOverlay should cover the bottom half when dragging over the bottom edge', () => {
-  expect(getDragOverlay(state, 500, 600)).toEqual({
+  expect(getDragOverlay(state, 500, 600)).toStrictEqual({
     height: 300,
     splitDirection: EditorSplitDirection.Down,
     width: 800,
@@ -80,7 +80,7 @@ test('getDragOverlay should exclude the tab bar when an editor is open', () => {
       ],
     },
   }
-  expect(getDragOverlay(stateWithEditor, 500, 350)).toEqual({
+  expect(getDragOverlay(stateWithEditor, 500, 350)).toStrictEqual({
     height: 565,
     splitDirection: EditorSplitDirection.None,
     targetGroupId: 1,
@@ -118,5 +118,5 @@ test.each([
   ['at the top-left corner', 100, 50, { height: 600, splitDirection: EditorSplitDirection.Left, width: 400, x: 0, y: 0 }],
   ['at the bottom-right corner', 900, 650, { height: 600, splitDirection: EditorSplitDirection.Right, width: 400, x: 400, y: 0 }],
 ])('getDragOverlay should position the overlay %s', (_name, eventX, eventY, expected) => {
-  expect(getDragOverlay(state, eventX, eventY)).toEqual(expected)
+  expect(getDragOverlay(state, eventX, eventY)).toStrictEqual(expected)
 })

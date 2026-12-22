@@ -44,7 +44,7 @@ test('focus focuses via the renderer worker without a direct renderer connection
   const state = createState()
 
   await expect(focus(state)).resolves.toBe(state)
-  expect(mockRpc.invocations).toEqual([['Viewlet.focusSelector', 42, '[name="editor"]']])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.focusSelector', 42, '[name="editor"]']])
 })
 
 test('focus targets the search input without a direct renderer connection', async () => {
@@ -68,7 +68,7 @@ test('focus targets the search input without a direct renderer connection', asyn
   }
 
   await expect(focus(searchState)).resolves.toBe(searchState)
-  expect(mockRpc.invocations).toEqual([['Viewlet.focusSelector', 42, '[name="SearchValue"]']])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.focusSelector', 42, '[name="SearchValue"]']])
 })
 
 test('focus targets the search input after pending layout renders', async () => {
@@ -95,7 +95,7 @@ test('focus targets the search input after pending layout renders', async () => 
   }
 
   await expect(focus(searchState)).resolves.toBe(searchState)
-  expect(mockRpc.invocations).toEqual([['Layout.renderMainAreaPending', state.uid]])
+  expect(mockRpc.invocations).toStrictEqual([['Layout.renderMainAreaPending', state.uid]])
   expect(viewletFocus).toHaveBeenCalledWith(42, '[name="SearchValue"]')
   expect(focusAfterRender).toHaveBeenCalledWith(42, '[name="SearchValue"]')
 })
@@ -105,7 +105,7 @@ test('focus commits the selected editor before focusing when a direct renderer i
     'Layout.renderMainAreaPending'() {},
   })
   const focusSelector = jest.fn<(id: number, selector: string) => void>(() => {
-    expect(renderRpc.invocations).toEqual([['Layout.renderMainAreaPending', state.uid]])
+    expect(renderRpc.invocations).toStrictEqual([['Layout.renderMainAreaPending', state.uid]])
   })
   const focusSelectorAfterRender = jest.fn()
   RendererProcess.set(
@@ -125,7 +125,7 @@ test('focus does nothing when there is no active tab', async () => {
   const state = createDefaultState()
 
   await expect(focus(state)).resolves.toBe(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('focus does nothing while the active editor is loading', async () => {
@@ -145,5 +145,5 @@ test('focus does nothing while the active editor is loading', async () => {
   }
 
   await expect(focus(loadingState)).resolves.toBe(loadingState)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })

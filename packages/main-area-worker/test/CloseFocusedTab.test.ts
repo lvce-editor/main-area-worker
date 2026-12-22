@@ -67,7 +67,7 @@ test('closeFocusedTab should close the isFocused tab', async () => {
     ],
   }
 
-  expect(result.layout).toEqual(expectedLayout)
+  expect(result.layout).toStrictEqual(expectedLayout)
   expect(result).not.toBe(state)
 })
 
@@ -191,7 +191,7 @@ test('closeFocusedTab should remove group when closing the last tab in isFocused
     groups: [],
   }
 
-  expect(result.layout).toEqual(expectedLayout)
+  expect(result.layout).toStrictEqual(expectedLayout)
   expect(result).not.toBe(state)
 })
 
@@ -295,7 +295,7 @@ test('closeFocusedTab should close tab in isFocused group when multiple groups e
     ],
   }
 
-  expect(result.layout).toEqual(expectedLayout)
+  expect(result.layout).toStrictEqual(expectedLayout)
   expect(result).not.toBe(state)
 })
 
@@ -373,6 +373,6 @@ test('closeFocusedTab should remove group when closing last tab with multiple gr
     ],
   }
 
-  expect(result.layout).toEqual(expectedLayout)
+  expect(result.layout).toStrictEqual(expectedLayout)
   expect(result).not.toBe(state)
 })

@@ -19,12 +19,12 @@ const createStateWithTabs = (tabs: Tab[]): MainAreaState => ({
   layout: {
     activeGroupId: 1,
     direction: 1,
-    groups: [{ activeTabId: tabs[0].id, direction: 1, id: 1, isEmpty: false, isFocused: true, size: 100, tabs }],
+    groups: [{ activeTabId: tabs[0].id, direction: 1, id: 1, isEmpty: false, isFocused: true, size: 100, tabs: [...tabs] }],
   },
   uid: 1,
 })
 
-const getTabs = (state: MainAreaState): Tab[] => state.layout.groups[0].tabs
+const getTabs = (state: MainAreaState): readonly Tab[] => state.layout.groups[0].tabs
 
 test('updates the title of the tab owning the editor', () => {
   const state = createStateWithTabs([createTab({ editorUid: 7, id: 1 })])

@@ -38,6 +38,7 @@ import { handleDragLeave } from '../HandleDragLeave/HandleDragLeave.ts'
 import { handleDragOver } from '../HandleDragOver/HandleDragOver.ts'
 import { handleDragStart } from '../HandleDragStart/HandleDragStart.ts'
 import { handleDrop } from '../HandleDrop/HandleDrop.ts'
+import { handleEditorTitleChangeWithContext } from '../HandleEditorTitleChange/HandleEditorTitleChange.ts'
 import { handleHeaderDoubleClick } from '../HandleHeaderDoubleClick/HandleHeaderDoubleClick.ts'
 import { handleIconThemeChange } from '../HandleIconThemeChange/HandleIconThemeChange.ts'
 import * as HandleMessagePort from '../HandleMessagePort/HandleMessagePort.ts'
@@ -184,6 +185,7 @@ export const commandMap = {
   'Main.focusNextTab': wrapSerialCommand(focusNextTab),
   'Main.focusPrevious': wrapSerialCommand(focusPreviousTab),
   'Main.focusPreviousTab': wrapSerialCommand(focusPreviousTab),
+  'Main.handleEditorTitleChange': wrapAsyncCommand(handleEditorTitleChangeWithContext),
   'Main.handleModifiedStatusChange': wrapAsyncCommand(handleModifiedStatusChangeWithContext),
   'Main.handleTabContextMenu': wrapSerialCommand(handleTabContextMenu),
   'Main.handleUriChange': wrapAsyncCommand(handleUriChangeWithContext),
@@ -244,6 +246,7 @@ export const commandMap = {
   'MainArea.handleDragOver': wrapSerialCommand(handleDragOver),
   'MainArea.handleDragStart': wrapSerialCommand(handleDragStart),
   'MainArea.handleDrop': wrapSerialAsyncCommand(handleDrop),
+  'MainArea.handleEditorTitleChange': wrapAsyncCommand(handleEditorTitleChangeWithContext),
   'MainArea.handleGroupMouseDown': wrapSerialAsyncCommand(HandleClick.handleGroupMouseDown),
   'MainArea.handleHeaderDoubleClick': wrapSerialCommand(handleHeaderDoubleClick),
   'MainArea.handleIconThemeChange': wrapSerialCommand(handleIconThemeChange),

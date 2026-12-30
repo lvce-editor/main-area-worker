@@ -87,7 +87,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: lvce-editor/lvce-editor
-          ref: 9838e9b5c62cfb055eaaf7e9d5d87c23fb0d222a
+          ref: 2a5f858d57d8fdcc27fc7a7d3903260ee7d60362
           path: .tmp/electron-application
       - name: Install matching application runtime
         working-directory: .tmp/electron-application

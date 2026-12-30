@@ -15,10 +15,11 @@ import { updateTab } from '../UpdateTab/UpdateTab.ts'
 const filePrefix = 'file://'
 
 // File system events can use encoded file uris (for example after a git discard),
-// while tabs often use plain paths.
+// while tabs often use plain paths, on Windows with a drive letter and backslashes.
 const toComparableUri = (uri: string): string => {
   if (!uri.startsWith(filePrefix)) {
-    return uri
+    const fileUri = toFileUri(uri)
+    return fileUri.startsWith(filePrefix) ? fileUri.slice(filePrefix.length) : uri
   }
   const path = uri.slice(filePrefix.length)
   try {

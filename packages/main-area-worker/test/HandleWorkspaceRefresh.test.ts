@@ -631,6 +631,41 @@ test('matches encoded file uris of changed files with plain diff paths', async (
   ])
 })
 
+test('matches file uris of changed files with plain windows diff paths', async () => {
+  using mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.exists'(_uri: string) {
+      return true
+    },
+    'Viewlet.reload'(_editorUid: number) {},
+  })
+  const uri = String.raw`diff://data://before<->D:\workspace/src/my file.txt`
+  const state: MainAreaState = {
+    ...createDefaultState(),
+    layout: {
+      activeGroupId: 1,
+      direction: 1,
+      groups: [
+        {
+          activeTabId: 1,
+          direction: 1,
+          id: 1,
+          isEmpty: false,
+          isFocused: true,
+          size: 100,
+          tabs: [createTab(1, { type: 'editor', uri }, uri, 41)],
+        },
+      ],
+    },
+  }
+
+  await handleWorkspaceRefresh(state, { changed: ['file:///D:/workspace/src/my%20file.txt'] })
+
+  expect(mockRpc.invocations).toStrictEqual([
+    ['FileSystem.exists', 'file:///D:/workspace/src/my file.txt'],
+    ['Viewlet.reload', 41],
+  ])
+})
+
 test('keeps source control diffs as deleted instead of reloading them when their working tree file is gone', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'FileSystem.exists'(_uri: string) {

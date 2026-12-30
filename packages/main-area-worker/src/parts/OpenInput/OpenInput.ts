@@ -176,6 +176,10 @@ const findReusableTab = (state: MainAreaState, options: OpenInputOptions, uri: s
   return options.reuseExisting === false ? undefined : findTabByUri(state, uri)
 }
 
+const setCustomIcon = (state: MainAreaState, tabId: number, customIcon: string | undefined): MainAreaState => {
+  return customIcon ? updateTab(state, tabId, { customIcon }) : state
+}
+
 const getStateWithIcon = (state: MainAreaState, tabId: number, uri: string, icon: string): MainAreaState => {
   const stateWithIcon = updateTab(state, tabId, { icon })
   return {
@@ -237,7 +241,7 @@ export const openInputWithContext = async (context: AsyncCommandContext<MainArea
     return openInputWithContext(context, options)
   }
   if (existingTab && !shouldRetry) {
-    const switchedState = getExistingTabState(currentState, existingTab, preview)
+    const switchedState = setCustomIcon(getExistingTabState(currentState, existingTab, preview), existingTab.tab.id, options.icon)
     await context.updateState(() => switchedState)
     await applyInitialCursorPosition(switchedState, existingTab.tab.id, options.initialCursorPosition)
     await applyReusedSelection(context.getState(), existingTab.tab.id, options.args)
@@ -247,7 +251,7 @@ export const openInputWithContext = async (context: AsyncCommandContext<MainArea
   const { previousTabId, replacedEditorUid, stateForOpen } = getTabOpenState(currentState, existingTab, preview)
   const { stateWithTab, tabId } = getStateWithTab(stateForOpen, editorInput, existingTab, shouldRetry, uri, preview, title)
 
-  await context.updateState(() => getStateWithIcon(stateWithTab, tabId, uri, icon))
+  await context.updateState(() => setCustomIcon(getStateWithIcon(stateWithTab, tabId, uri, icon), tabId, options.icon))
   await disposePreviewEditor(replacedEditorUid)
 
   if (await isDirectoryEditorInput(editorInput, state.applicationId)) {

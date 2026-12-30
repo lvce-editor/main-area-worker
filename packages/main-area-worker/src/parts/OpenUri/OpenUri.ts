@@ -11,7 +11,9 @@ const getViewletContext = (options: OpenUriOptions | string, viewletContext?: un
     return viewletContext
   }
   const context = Object.fromEntries(
-    Object.entries(options).filter(([key]) => !['focus', 'initialCursorPosition', 'shouldFocus', 'preview', 'reuseExisting', 'uri'].includes(key)),
+    Object.entries(options).filter(
+      ([key]) => !['focus', 'icon', 'initialCursorPosition', 'shouldFocus', 'preview', 'reuseExisting', 'uri'].includes(key),
+    ),
   )
   return Object.keys(context).length === 0 ? undefined : context
 }
@@ -25,6 +27,7 @@ const getOpenInputOptions = (options: OpenUriOptions | string, focus = true, vie
     ...(context !== undefined && { args: [context] }),
     editorInput: getNormalizedOpenEditorInput(uri),
     focus: typeof options === 'string' ? focus : (options.shouldFocus ?? options.focus ?? true),
+    ...(typeof options !== 'string' && options.icon && { icon: options.icon }),
     ...(typeof options !== 'string' && options.initialCursorPosition && { initialCursorPosition: options.initialCursorPosition }),
     preview,
     reuseExisting,

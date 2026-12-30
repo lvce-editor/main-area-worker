@@ -104,6 +104,9 @@ export const renderTab = (
   if (tab.isDirty) {
     className = mergeClassNames(className, ClassNames.MainTabModified)
   }
+  if (tab.isDeleted) {
+    className = mergeClassNames(className, ClassNames.MainTabDeleted)
+  }
   if (tab.isPreview) {
     className = mergeClassNames(className, ClassNames.MainTabPreview)
   }
@@ -135,7 +138,7 @@ export const renderTab = (
     },
     ...tabIconNodes,
     tabTitleNode,
-    text(tab.title),
+    text(tab.isDeleted ? `${tab.title} (Deleted)` : tab.title),
     ...closeButtonNodes,
   ]
 }

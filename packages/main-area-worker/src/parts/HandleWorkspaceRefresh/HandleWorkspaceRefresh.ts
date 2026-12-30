@@ -1,13 +1,15 @@
 import type { AsyncCommandContext } from '@lvce-editor/viewlet-registry'
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 import type { EditorInput } from '../EditorInput/EditorInput.ts'
-import type { MainAreaState } from '../MainAreaState/MainAreaState.ts'
+import type { MainAreaState, Tab } from '../MainAreaState/MainAreaState.ts'
 import type { WorkspaceChanges, WorkspaceRefresh } from '../WorkspaceChanges/WorkspaceChanges.ts'
+import * as ApplicationRpc from '../ApplicationRpc/ApplicationRpc.ts'
 import * as ClosedTabsStorage from '../ClosedTabsStorage/ClosedTabsStorage.ts'
 import { closeTabWithViewlet } from '../CloseTabWithViewlet/CloseTabWithViewlet.ts'
 import { convertDiffTabToEditor, getUnchangedDiffTabs } from '../ConvertUnchangedDiffTabs/ConvertUnchangedDiffTabs.ts'
 import { getDiffEditorUris } from '../GetDiffEditorUris/GetDiffEditorUris.ts'
 import { handleUriChange } from '../HandleUriChange/HandleUriChange.ts'
+import { updateTab } from '../UpdateTab/UpdateTab.ts'
 
 const filePrefix = 'file://'
 
@@ -62,26 +64,80 @@ const getChangedEditorUid = (
   return undefined
 }
 
+const getEditorTabsToReload = (
+  state: MainAreaState,
+  changed: readonly string[],
+  reloadAll: boolean,
+  skippedEditorUids: ReadonlySet<number>,
+): readonly Tab[] => {
+  if (!reloadAll && changed.length === 0) {
+    return []
+  }
+  const changedUris = new Set(changed.map(toComparableUri))
+  const tabs: Tab[] = []
+  const editorUids = new Set<number>()
+  for (const group of state.layout.groups) {
+    for (const tab of group.tabs) {
+      const editorUid = getChangedEditorUid(tab.editorUid, tab.editorInput, tab.uri, changedUris, reloadAll)
+      if (editorUid === undefined || skippedEditorUids.has(editorUid) || editorUids.has(editorUid)) {
+        continue
+      }
+      editorUids.add(editorUid)
+      tabs.push(tab)
+    }
+  }
+  return tabs
+}
+
+// Only real files can be missing. Diff and other virtual uris (for example diff:// or data://) always
+// have an editor input of type editor, but do not name a file on disk.
+const isFileUri = (uri: string): boolean => {
+  return !uri.includes('://') || uri.startsWith(filePrefix) || uri.startsWith('remote-ssh://')
+}
+
+// A file that was removed, for example by discarding an untracked file, must not be reloaded:
+// the read fails and replaces the content. Keep the tab and its last content, marked as deleted.
+// When the check itself fails, reload as before.
+const isMissingFile = async (applicationId: string | undefined, uri: string): Promise<boolean> => {
+  try {
+    const exists = await ApplicationRpc.invoke<boolean>(applicationId, 'FileSystem.exists', uri)
+    return exists === false
+  } catch {
+    return false
+  }
+}
+
 const reloadChangedEditors = async (
   state: MainAreaState,
   changed: readonly string[],
   reloadAll: boolean,
   skippedEditorUids: ReadonlySet<number>,
-): Promise<void> => {
-  if (!reloadAll && changed.length === 0) {
-    return
+): Promise<MainAreaState> => {
+  const tabs = getEditorTabsToReload(state, changed, reloadAll, skippedEditorUids)
+  if (tabs.length === 0) {
+    return state
   }
-  const changedUris = new Set(changed.map(toComparableUri))
-  const editorUids = new Set<number>()
-  for (const group of state.layout.groups) {
-    for (const tab of group.tabs) {
-      const editorUid = getChangedEditorUid(tab.editorUid, tab.editorInput, tab.uri, changedUris, reloadAll)
-      if (editorUid !== undefined && !skippedEditorUids.has(editorUid)) {
-        editorUids.add(editorUid)
-      }
+  const missing = await Promise.all(
+    tabs.map((tab) =>
+      tab.editorInput?.type === 'editor' && isFileUri(tab.editorInput.uri)
+        ? isMissingFile(state.applicationId, tab.editorInput.uri)
+        : Promise.resolve(false),
+    ),
+  )
+  let newState = state
+  const reloadUids: number[] = []
+  for (const [index, tab] of tabs.entries()) {
+    const isDeleted = missing[index]
+    if (Boolean(tab.isDeleted) !== isDeleted && tab.editorInput?.type === 'editor' && isFileUri(tab.editorInput.uri)) {
+      newState = updateTab(newState, tab.id, { isDeleted })
     }
+    if (isDeleted) {
+      continue
+    }
+    reloadUids.push(tab.editorUid)
   }
-  await Promise.allSettled(Array.from(editorUids, (editorUid) => RendererWorker.invoke('Viewlet.reload', editorUid)))
+  await Promise.allSettled(reloadUids.map((editorUid) => RendererWorker.invoke('Viewlet.reload', editorUid)))
+  return newState
 }
 
 const getChanges = (refresh: WorkspaceRefresh): WorkspaceChanges => {
@@ -109,8 +165,7 @@ const refreshWorkspace = async (state: MainAreaState, refresh: WorkspaceRefresh,
   // Closed tab storage operations are serialized, so this runs after those additions and before
   // any later restore, without delaying the file operation on cache storage.
   void ClosedTabsStorage.removeUris(state.uid, deleted)
-  await reloadChangedEditors(newState, changed, reloadAll, skippedEditorUids)
-  return newState
+  return reloadChangedEditors(newState, changed, reloadAll, skippedEditorUids)
 }
 
 export const handleWorkspaceRefresh = async (state: MainAreaState, refresh: WorkspaceRefresh = {}): Promise<MainAreaState> => {

@@ -153,6 +153,9 @@ test('preserves text file tabs when no files were deleted', async () => {
 
 test('reloads all open editors when the changed files are unknown', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.exists'(_uri: string) {
+      return true
+    },
     'Viewlet.reload'(_editorUid: number) {},
   })
   const state: MainAreaState = {
@@ -181,6 +184,7 @@ test('reloads all open editors when the changed files are unknown', async () => 
   await handleWorkspaceRefresh(state, { reloadAll: true })
 
   expect(mockRpc.invocations).toStrictEqual([
+    ['FileSystem.exists', '/workspace/one.ts'],
     ['Viewlet.reload', 41],
     ['Viewlet.reload', 42],
   ])
@@ -290,6 +294,9 @@ test('retargets open files below a renamed folder', async () => {
 
 test('reloads matching text, diff, image, video, and webview editors', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.exists'(_uri: string) {
+      return true
+    },
     'Viewlet.reload'() {},
   })
   const state: MainAreaState = {
@@ -324,6 +331,7 @@ test('reloads matching text, diff, image, video, and webview editors', async () 
 
   expect(result).toBe(state)
   expect(mockRpc.invocations).toStrictEqual([
+    ['FileSystem.exists', '/workspace/file.ts'],
     ['Viewlet.reload', 1],
     ['Viewlet.reload', 2],
     ['Viewlet.reload', 3],
@@ -614,4 +622,108 @@ test('matches encoded file uris of changed files with plain diff paths', async (
   })
 
   expect(mockRpc.invocations).toStrictEqual([['Viewlet.reload', 1]])
+})
+
+test('keeps an open file tab as deleted instead of reloading it when the file is gone', async () => {
+  using mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.exists'(_uri: string) {
+      return false
+    },
+    'Viewlet.reload'(_editorUid: number) {},
+  })
+  const state: MainAreaState = {
+    ...createDefaultState(),
+    layout: {
+      activeGroupId: 1,
+      direction: 1,
+      groups: [
+        {
+          activeTabId: 1,
+          direction: 1,
+          id: 1,
+          isEmpty: false,
+          isFocused: true,
+          size: 100,
+          tabs: [createTab(1, { type: 'editor', uri: '/workspace/my file.ts' }, '/workspace/my file.ts', 41)],
+        },
+      ],
+    },
+  }
+
+  const result = await handleWorkspaceRefresh(state, { changed: ['file:///workspace/my%20file.ts'] })
+
+  expect(result.layout.groups[0].tabs).toHaveLength(1)
+  expect(result.layout.groups[0].tabs[0].isDeleted).toBe(true)
+  expect(result.layout.groups[0].tabs[0].title).toBe('/workspace/my file.ts')
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.exists', '/workspace/my file.ts']])
+})
+
+test('reloads an open file that exists again and clears its deleted state', async () => {
+  using mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.exists'(_uri: string) {
+      return true
+    },
+    'Viewlet.reload'(_editorUid: number) {},
+  })
+  const state: MainAreaState = {
+    ...createDefaultState(),
+    layout: {
+      activeGroupId: 1,
+      direction: 1,
+      groups: [
+        {
+          activeTabId: 1,
+          direction: 1,
+          id: 1,
+          isEmpty: false,
+          isFocused: true,
+          size: 100,
+          tabs: [{ ...createTab(1, { type: 'editor', uri: '/workspace/back.ts' }, '/workspace/back.ts', 41), isDeleted: true }],
+        },
+      ],
+    },
+  }
+
+  const result = await handleWorkspaceRefresh(state, { changed: ['/workspace/back.ts'] })
+
+  expect(result.layout.groups[0].tabs[0].isDeleted).toBe(false)
+  expect(mockRpc.invocations).toStrictEqual([
+    ['FileSystem.exists', '/workspace/back.ts'],
+    ['Viewlet.reload', 41],
+  ])
+})
+
+test('reloads an open file when checking whether it exists fails', async () => {
+  using mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.exists'(_uri: string) {
+      throw new Error('unavailable')
+    },
+    'Viewlet.reload'(_editorUid: number) {},
+  })
+  const state: MainAreaState = {
+    ...createDefaultState(),
+    layout: {
+      activeGroupId: 1,
+      direction: 1,
+      groups: [
+        {
+          activeTabId: 1,
+          direction: 1,
+          id: 1,
+          isEmpty: false,
+          isFocused: true,
+          size: 100,
+          tabs: [createTab(1, { type: 'editor', uri: '/workspace/file.ts' }, '/workspace/file.ts', 41)],
+        },
+      ],
+    },
+  }
+
+  const result = await handleWorkspaceRefresh(state, { changed: ['/workspace/file.ts'] })
+
+  expect(result.layout.groups[0].tabs[0].isDeleted).toBeUndefined()
+  expect(mockRpc.invocations).toStrictEqual([
+    ['FileSystem.exists', '/workspace/file.ts'],
+    ['Viewlet.reload', 41],
+  ])
 })

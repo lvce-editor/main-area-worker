@@ -446,3 +446,21 @@ test('renderTab should use the built-in extensions icon for extension detail tab
     type: VirtualDomElements.Div,
   })
 })
+
+test('renderTab should strike through and label tabs whose file was deleted', () => {
+  const tab: Tab = {
+    editorUid: 41,
+    icon: '',
+    id: 1,
+    isDeleted: true,
+    isDirty: false,
+    isPreview: false,
+    loadingState: 3,
+    title: 'deleted.ts',
+    uri: '/workspace/deleted.ts',
+  }
+  const result = renderTab(tab, false, 0, 0)
+
+  expect(result[0]).toMatchObject({ className: 'MainTab MainTabDeleted', title: '/workspace/deleted.ts' })
+  expect(result[3]).toStrictEqual(text('deleted.ts (Deleted)'))
+})

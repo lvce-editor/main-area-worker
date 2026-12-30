@@ -50,6 +50,11 @@ export const test: Test = async ({ Command, Editor, expect, Explorer, FileSystem
   await expect(loading).toHaveCount(2)
   await expect(loading.nth(0)).toHaveText('Loading...')
   await expect(loading.nth(1)).toHaveText('Loading...')
+  // The spinner must be painted in the same first frame as the text, without waiting for an external icon request.
+  const loadingIcons = Locator('.EditorLoadingIcon')
+  await expect(loadingIcons).toHaveCount(2)
+  await expect(loadingIcons.nth(0)).toBeVisible()
+  await expect(loadingIcons.nth(1)).toBeVisible()
 
   await Explorer.handleClick(0)
   await Editor.shouldHaveText('explorer file')

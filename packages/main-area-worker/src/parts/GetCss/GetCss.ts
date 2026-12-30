@@ -33,6 +33,11 @@ export const getCss = (layout?: MainAreaLayout, width: number = 0, dragOverlay?:
   flex: none;
   width: 16px;
   height: 16px;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 2 14 14'%3E%3Cpath d='M9 16c-3.86 0-7-3.14-7-7s3.14-7 7-7c3.859 0 7 3.141 7 7s-3.141 7-7 7zm0-12.6c-3.088 0-5.6 2.513-5.6 5.6s2.512 5.6 5.6 5.6 5.6-2.512 5.6-5.6-2.512-5.6-5.6-5.6zm3.86 7.1l-3.16-1.896v-3.804h-1.4v4.596l3.84 2.305.72-1.201z'/%3E%3C/svg%3E");
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  background: currentColor;
   animation: EditorLoadingSpin 1s linear infinite;
 }
 @keyframes EditorLoadingSpin {

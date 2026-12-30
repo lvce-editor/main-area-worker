@@ -137,7 +137,7 @@ test.each([
     {
       ariaHidden: true,
       childCount: 0,
-      className: 'MaskIcon MaskIconProgress EditorLoadingIcon',
+      className: 'MaskIcon EditorLoadingIcon',
       type: VirtualDomElements.Div,
     },
     text(message),

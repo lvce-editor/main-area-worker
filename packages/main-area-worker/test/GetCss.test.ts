@@ -91,3 +91,11 @@ test('getCss should position the drag overlay', () => {
   --DragOverlayHeight: 300px;
 }`)
 })
+
+test('getCss should paint the loading spinner from an embedded mask instead of the external progress icon', () => {
+  const result = getCss()
+
+  expect(result).toContain('.EditorLoadingIcon {')
+  expect(result).toContain('data:image/svg+xml')
+  expect(result).not.toContain('progress.svg')
+})

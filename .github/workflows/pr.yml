@@ -87,7 +87,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: lvce-editor/lvce-editor
-          ref: c97b9e509450980769dd6e25756dcf69cf17d508
+          ref: 9838e9b5c62cfb055eaaf7e9d5d87c23fb0d222a
           path: .tmp/electron-application
       - name: Install matching application runtime
         working-directory: .tmp/electron-application
@@ -119,6 +119,17 @@ jobs:
         run: node packages/e2e-integration/scripts/test-restored-file-opening.mjs .tmp/electron-application
         env:
           LVCE_RESTORE_EVIDENCE_DIR: .tmp/electron-restore-evidence
+      # Discarding uses the desktop trash, which needs a session bus on Linux.
+      - name: Test discarding open files (Linux)
+        if: runner.os == 'Linux'
+        run: dbus-run-session -- xvfb-run -a node packages/e2e-integration/scripts/test-discard-open-file.mjs .tmp/electron-application
+        env:
+          LVCE_DISCARD_EVIDENCE_DIR: .tmp/electron-discard-evidence
+      - name: Test discarding open files
+        if: runner.os != 'Linux'
+        run: node packages/e2e-integration/scripts/test-discard-open-file.mjs .tmp/electron-application
+        env:
+          LVCE_DISCARD_EVIDENCE_DIR: .tmp/electron-discard-evidence
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -130,4 +141,10 @@ jobs:
         with:
           name: electron-restore-${{ matrix.os }}
           path: .tmp/electron-restore-evidence
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: electron-discard-${{ matrix.os }}
+          path: .tmp/electron-discard-evidence
           if-no-files-found: error

@@ -64,8 +64,8 @@ test('getUnchangedDiffTabs returns source control diffs whose file matches the o
 
   const result = await getUnchangedDiffTabs(state, (uri) => uri === '/workspace/file.txt')
 
-  expect(result).toStrictEqual([{ editorInput, editorUid: 42, tabId: 1, uri: '/workspace/file.txt' }])
-  expect(mockRpc.invocations).toStrictEqual([['FileSystem.readFile', '/workspace/file.txt']])
+  expect(result).toStrictEqual([{ editorInput, editorUid: 42, tabId: 1, uri: 'file:///workspace/file.txt' }])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.readFile', 'file:///workspace/file.txt']])
 })
 
 test('getUnchangedDiffTabs ignores diffs that still have changes', async () => {
@@ -194,9 +194,9 @@ test('getUnchangedDiffTabs compares source control diffs with the HEAD version f
 
   const result = await getUnchangedDiffTabs(state, (uri) => uri === '/workspace/src/file.txt')
 
-  expect(result).toStrictEqual([{ editorInput, editorUid: 42, tabId: 1, uri: '/workspace/src/file.txt' }])
+  expect(result).toStrictEqual([{ editorInput, editorUid: 42, tabId: 1, uri: 'file:///workspace/src/file.txt' }])
   expect(mockRpc.invocations).toStrictEqual([
-    ['FileSystem.readFile', '/workspace/src/file.txt'],
+    ['FileSystem.readFile', 'file:///workspace/src/file.txt'],
     ['ExtensionHostSourceControl.getFileBefore', 'git', 'src/file.txt'],
   ])
 })
@@ -237,5 +237,5 @@ test('getUnchangedDiffTabs does not ask providers for versions other than HEAD',
   const result = await getUnchangedDiffTabs(state, () => true)
 
   expect(result).toStrictEqual([])
-  expect(mockRpc.invocations).toStrictEqual([['FileSystem.readFile', '/workspace/a.txt']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.readFile', 'file:///workspace/a.txt']])
 })

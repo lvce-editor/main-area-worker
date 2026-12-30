@@ -9,6 +9,7 @@ import { closeTabWithViewlet } from '../CloseTabWithViewlet/CloseTabWithViewlet.
 import { convertDiffTabToEditor, getUnchangedDiffTabs } from '../ConvertUnchangedDiffTabs/ConvertUnchangedDiffTabs.ts'
 import { getDiffEditorUris } from '../GetDiffEditorUris/GetDiffEditorUris.ts'
 import { handleUriChange } from '../HandleUriChange/HandleUriChange.ts'
+import { toFileUri } from '../ToFileUri/ToFileUri.ts'
 import { updateTab } from '../UpdateTab/UpdateTab.ts'
 
 const filePrefix = 'file://'
@@ -89,10 +90,22 @@ const getEditorTabsToReload = (
   return tabs
 }
 
-// Only real files can be missing. Diff and other virtual uris (for example diff:// or data://) always
-// have an editor input of type editor, but do not name a file on disk.
 const isFileUri = (uri: string): boolean => {
   return !uri.includes('://') || uri.startsWith(filePrefix) || uri.startsWith('remote-ssh://')
+}
+
+// Returns the file on disk shown by a tab, which for a diff is the changed file on the right side.
+// Virtual uris (for example data://) also have an editor input of type editor, but can not be missing.
+const getFileUri = (editorInput: EditorInput | undefined): string | undefined => {
+  const diffUris = getDiffEditorUris(editorInput)
+  if (diffUris) {
+    const uriRight = toFileUri(diffUris[1])
+    return uriRight && isFileUri(uriRight) ? uriRight : undefined
+  }
+  if (editorInput?.type === 'editor' && isFileUri(editorInput.uri)) {
+    return editorInput.uri
+  }
+  return undefined
 }
 
 // A file that was removed, for example by discarding an untracked file, must not be reloaded:
@@ -117,18 +130,13 @@ const reloadChangedEditors = async (
   if (tabs.length === 0) {
     return state
   }
-  const missing = await Promise.all(
-    tabs.map((tab) =>
-      tab.editorInput?.type === 'editor' && isFileUri(tab.editorInput.uri)
-        ? isMissingFile(state.applicationId, tab.editorInput.uri)
-        : Promise.resolve(false),
-    ),
-  )
+  const fileUris = tabs.map((tab) => getFileUri(tab.editorInput))
+  const missing = await Promise.all(fileUris.map((uri) => (uri === undefined ? Promise.resolve(false) : isMissingFile(state.applicationId, uri))))
   let newState = state
   const reloadUids: number[] = []
   for (const [index, tab] of tabs.entries()) {
     const isDeleted = missing[index]
-    if (Boolean(tab.isDeleted) !== isDeleted && tab.editorInput?.type === 'editor' && isFileUri(tab.editorInput.uri)) {
+    if (Boolean(tab.isDeleted) !== isDeleted && fileUris[index] !== undefined) {
       newState = updateTab(newState, tab.id, { isDeleted })
     }
     if (isDeleted) {

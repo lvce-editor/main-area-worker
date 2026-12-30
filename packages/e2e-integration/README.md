@@ -24,3 +24,11 @@ xvfb-run -a node packages/e2e-integration/scripts/test-move-to-new-window.mjs /p
 ```
 
 The script overlays the local worker build by default. Set `LVCE_MOVE_USE_PUBLISHED_WORKER=1` to validate the application's installed dependency instead. Every launch uses an isolated Chromium and XDG profile, and optional `LVCE_MOVE_EVIDENCE_DIR` saves screenshots.
+
+`scripts/test-discard-open-file.mjs` runs in the same job. It clicks the real Discard button in a temporary git repository and checks that the diff of a modified file becomes an editor with the committed content, and that the editor and diff of an untracked file stay open, marked as deleted. On Linux, moving files to the trash needs a session bus:
+
+```sh
+dbus-run-session -- xvfb-run -a node packages/e2e-integration/scripts/test-discard-open-file.mjs /path/to/disposable/lvce-editor
+```
+
+Set `LVCE_DISCARD_USE_PUBLISHED_WORKER=1` to test the application's installed worker, and `LVCE_DISCARD_EVIDENCE_DIR` to save screenshots.

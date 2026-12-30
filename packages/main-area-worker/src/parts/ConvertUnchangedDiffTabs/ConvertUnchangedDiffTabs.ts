@@ -10,6 +10,7 @@ import { getViewletModuleIdForEditorInput } from '../GetViewletModuleIdForEditor
 import * as PathDisplay from '../PathDisplay/PathDisplay.ts'
 import { getSelectedTabBounds } from '../SelectTab/GetSelectedTabBounds/GetSelectedTabBounds.ts'
 import { isSourceControlUri, parseSourceControlUri } from '../SourceControlDiffUri/SourceControlDiffUri.ts'
+import { toFileUri } from '../ToFileUri/ToFileUri.ts'
 import { updateTab } from '../UpdateTab/UpdateTab.ts'
 import { getUriTitle } from '../UpdateTabUriTitles/UpdateTabUriTitles.ts'
 import * as ViewletLifecycle from '../ViewletLifecycle/ViewletLifecycle.ts'
@@ -80,7 +81,7 @@ const getCandidates = (state: MainAreaState, isChanged: (uri: string) => boolean
         editorInput: tab.editorInput,
         editorUid: tab.editorUid,
         tabId: tab.id,
-        uri: uriRight,
+        uri: toFileUri(uriRight),
         uriBefore: uriLeft,
       })
     }
@@ -137,6 +138,7 @@ export const convertDiffTabToEditor = async (context: AsyncCommandContext<MainAr
     errorMessage: undefined,
     fileSize: undefined,
     icon: PathDisplay.getFileIcon(item.uri) || fileIconCache[item.uri] || tab.icon,
+    isDeleted: undefined,
     largeFileLimit: undefined,
     title: PathDisplay.getLabel(item.uri),
     uri: item.uri,

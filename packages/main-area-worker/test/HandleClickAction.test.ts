@@ -42,7 +42,7 @@ test.each([
   expect(result).toBe(state)
 })
 
-test('handleClickAction should open settings with the canonical URI when configuring the large file limit', async () => {
+test('handleClickAction should open settings JSON when configuring the large file limit', async () => {
   const state: MainAreaState = {
     ...createDefaultState(),
     layout: {
@@ -73,7 +73,7 @@ test('handleClickAction should open settings with the canonical URI when configu
 
   const result = await handleClickAction(state, 'configure-large-file-limit')
 
-  expect(result.layout.groups[0].tabs.map((tab) => tab.uri)).toContain('settings:///')
+  expect(result.layout.groups[0].tabs.map((tab) => tab.uri)).toContain('app:///settings.json')
 })
 
 test.each([

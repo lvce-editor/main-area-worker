@@ -4,7 +4,7 @@ export const name = 'viewlet.main-area-editor-layout-menu-two-rows-right'
 // The WebKit run skips this editor group and tab interaction.
 export const skip = ['webkit'] as const
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, TitleBarMenuBar }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Main, TitleBarMenuBar }) => {
   await Main.closeAllEditors()
   const tmpDir = await FileSystem.getTmpDir()
   const file = `${tmpDir}/two-rows-right.txt`
@@ -20,10 +20,10 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, T
   await TitleBarMenuBar.handleKeyArrowDown()
   const editorLayoutMenuItem = Locator('#Menu-0 .MenuItem', { hasText: 'Editor Layout' })
   await expect(editorLayoutMenuItem).toBeVisible()
-  await Command.execute('TitleBar.handleMenuClick', 0, 4)
+  await TitleBarMenuBar.handleMenuClick(0, 4)
   const menuItem = Locator('#Menu-1 .MenuItem', { hasText: 'Two Rows Right' })
   await expect(menuItem).toBeVisible()
-  await Command.execute('TitleBar.handleMenuClick', 1, 14)
+  await TitleBarMenuBar.handleMenuClick(1, 14)
 
   const groups = Locator('.EditorGroup')
   const firstGroup = groups.nth(0)

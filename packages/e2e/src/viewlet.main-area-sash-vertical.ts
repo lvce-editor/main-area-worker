@@ -31,12 +31,22 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   const editorGroups = Locator('.EditorGroup')
   const firstGroup = editorGroups.nth(0)
   const secondGroup = editorGroups.nth(1)
-  const { actual: initialFirstGroupHeight } = await Command.execute('TestFrameWork.checkConditionError', 'toHaveJSProperty', firstGroup, {
-    key: 'clientHeight',
-  })
-  const { actual: initialSecondGroupHeight } = await Command.execute('TestFrameWork.checkConditionError', 'toHaveJSProperty', secondGroup, {
-    key: 'clientHeight',
-  })
+  const { actual: initialFirstGroupHeight } = await Command.execute<{ readonly actual: number }>(
+    'TestFrameWork.checkConditionError',
+    'toHaveJSProperty',
+    firstGroup,
+    {
+      key: 'clientHeight',
+    },
+  )
+  const { actual: initialSecondGroupHeight } = await Command.execute<{ readonly actual: number }>(
+    'TestFrameWork.checkConditionError',
+    'toHaveJSProperty',
+    secondGroup,
+    {
+      key: 'clientHeight',
+    },
+  )
 
   await Command.execute('PointerCapture.mock')
   await Command.execute('TestFrameWork.performAction', border, 'dispatchEvent', { init: pointerDown, type: 'pointerdown' })
@@ -56,12 +66,22 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   // Wait until the shrinking group reached its minimum height; both groups change in the same render.
   await expect(secondGroup).toHaveJSProperty('clientHeight', minGroupHeightPx)
 
-  const { actual: resizedFirstGroupHeight } = await Command.execute('TestFrameWork.checkConditionError', 'toHaveJSProperty', firstGroup, {
-    key: 'clientHeight',
-  })
-  const { actual: resizedSecondGroupHeight } = await Command.execute('TestFrameWork.checkConditionError', 'toHaveJSProperty', secondGroup, {
-    key: 'clientHeight',
-  })
+  const { actual: resizedFirstGroupHeight } = await Command.execute<{ readonly actual: number }>(
+    'TestFrameWork.checkConditionError',
+    'toHaveJSProperty',
+    firstGroup,
+    {
+      key: 'clientHeight',
+    },
+  )
+  const { actual: resizedSecondGroupHeight } = await Command.execute<{ readonly actual: number }>(
+    'TestFrameWork.checkConditionError',
+    'toHaveJSProperty',
+    secondGroup,
+    {
+      key: 'clientHeight',
+    },
+  )
   if (resizedFirstGroupHeight === initialFirstGroupHeight || resizedSecondGroupHeight === initialSecondGroupHeight) {
     throw new Error(
       `Expected dragging the sash border to resize both editor groups: ${initialFirstGroupHeight} -> ${resizedFirstGroupHeight}, ${initialSecondGroupHeight} -> ${resizedSecondGroupHeight}`,
@@ -83,9 +103,14 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   await waitForNextFrame()
   await expect(firstGroup).toHaveJSProperty('clientHeight', minGroupHeightPx)
 
-  const { actual: restoredFirstGroupHeight } = await Command.execute('TestFrameWork.checkConditionError', 'toHaveJSProperty', firstGroup, {
-    key: 'clientHeight',
-  })
+  const { actual: restoredFirstGroupHeight } = await Command.execute<{ readonly actual: number }>(
+    'TestFrameWork.checkConditionError',
+    'toHaveJSProperty',
+    firstGroup,
+    {
+      key: 'clientHeight',
+    },
+  )
   if (restoredFirstGroupHeight === resizedFirstGroupHeight) {
     throw new Error('Expected a second sash border drag to resize the editor groups again')
   }

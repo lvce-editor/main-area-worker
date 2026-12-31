@@ -19,10 +19,10 @@ export const test: Test = async ({ Command, DragAndDrop, Workspace }) => {
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Main.handleDrop', dropId)
 
-  let workspacePath = await Command.execute('Workspace.getPath')
+  let workspacePath = await Command.execute<string>('Workspace.getPath')
   for (let attempt = 0; !nativeFolderWorkspaceRegex.test(workspacePath) && attempt < 60; attempt++) {
     await new Promise(requestAnimationFrame)
-    workspacePath = await Command.execute('Workspace.getPath')
+    workspacePath = await Command.execute<string>('Workspace.getPath')
   }
   assert(nativeFolderWorkspaceRegex.test(workspacePath), `Expected native folder workspace path, got ${workspacePath}`)
 }

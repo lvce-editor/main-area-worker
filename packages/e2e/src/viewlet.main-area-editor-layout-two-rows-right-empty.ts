@@ -1,5 +1,28 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
+interface SavedTab {
+  readonly id: number
+  readonly uri?: string
+}
+
+interface SavedGroup {
+  readonly activeTabId?: number
+  readonly direction?: number
+  readonly id: number
+  readonly isEmpty: boolean
+  readonly isFocused: boolean
+  readonly size: number
+  readonly tabs: readonly SavedTab[]
+}
+
+interface SavedState {
+  readonly layout: {
+    readonly activeGroupId: number
+    readonly direction: number
+    readonly groups: readonly SavedGroup[]
+  }
+}
+
 export const name = 'viewlet.main-area-editor-layout-two-rows-right-empty'
 // The scenario requires the full editor layout and its editor groups.
 export const skip = 1
@@ -15,7 +38,7 @@ export const test: Test = async ({ Command, FileSystem }) => {
   const uid = 9007
   await Command.execute('MainArea.create', uid, '', 0, 0, 800, 600, 0, tmpDir)
   await Command.execute('MainArea.setEditorLayoutTwoRowsRight', uid)
-  const savedState = await Command.execute('MainArea.saveState', uid)
+  const savedState = await Command.execute<SavedState>('MainArea.saveState', uid)
 
   assert(savedState.layout.direction === 1, `Expected horizontal layout, got ${savedState.layout.direction}`)
   assert(savedState.layout.groups.length === 3, `Expected 3 groups, got ${savedState.layout.groups.length}`)

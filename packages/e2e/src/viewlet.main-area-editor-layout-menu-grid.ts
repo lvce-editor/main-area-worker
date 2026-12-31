@@ -20,10 +20,12 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, T
   await TitleBarMenuBar.handleKeyArrowDown()
   const editorLayoutMenuItem = Locator('#Menu-0 .MenuItem', { hasText: 'Editor Layout' })
   await expect(editorLayoutMenuItem).toBeVisible()
-  await TitleBarMenuBar.handleMenuClick(0, 4)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright TitleBarMenuBar does not provide handleMenuClick at runtime
+  await Command.execute('TitleBar.handleMenuClick', 0, 4)
   const menuItem = Locator('#Menu-1 .MenuItem', { hasText: 'Grid (2x2)' })
   await expect(menuItem).toBeVisible()
-  await TitleBarMenuBar.handleMenuClick(1, 13)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright TitleBarMenuBar does not provide handleMenuClick at runtime
+  await Command.execute('TitleBar.handleMenuClick', 1, 13)
 
   const { actual: height } = await Command.execute<{ readonly actual: number }>(
     'TestFrameWork.checkConditionError',

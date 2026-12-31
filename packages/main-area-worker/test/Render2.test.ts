@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
 import { createMockRpc } from '@lvce-editor/rpc'
 import { RendererWorker, RendererProcess } from '@lvce-editor/rpc-registry'
+import type { MainAreaState } from '../src/parts/MainAreaState/MainAreaState.ts'
 import * as ApplyRender from '../src/parts/ApplyRender/ApplyRender.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { diff2 } from '../src/parts/Diff2/Diff2.ts'
 import * as Diff from '../src/parts/Diff/Diff.ts'
 import * as DiffType from '../src/parts/DiffType/DiffType.ts'
 import { ensureActiveGroup } from '../src/parts/EnsureActiveGroup/EnsureActiveGroup.ts'
+import * as LoadingState from '../src/parts/LoadingState/LoadingState.ts'
 import * as MainAreaStates from '../src/parts/MainAreaStates/MainAreaStates.ts'
 import * as Render2 from '../src/parts/Render2/Render2.ts'
 
@@ -51,17 +53,17 @@ test('render2 does not repeat a pending viewlet update that was already consumed
 })
 
 test('render2 queues renderer commands and returns a lightweight commit marker', async () => {
-  const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[]) => 17)
+  const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[], _applyIfMounted: boolean) => 17)
   RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': queueCommands } }))
   const uid = 2
-  const oldState = createDefaultState()
-  const newState = ensureActiveGroup({ ...oldState, uid }, 'file:///test.txt')
+  const oldState = { ...createDefaultState(), initial: true }
+  const newState = ensureActiveGroup({ ...oldState, initial: false, uid }, 'file:///test.txt')
   const expectedCommands = ApplyRender.applyRender(oldState, newState, Diff.diff(oldState, newState))
   MainAreaStates.set(uid, oldState, newState)
 
   const result = await Render2.render2(uid, [DiffType.RenderItems])
 
-  expect(queueCommands).toHaveBeenCalledWith(uid, expectedCommands)
+  expect(queueCommands).toHaveBeenCalledWith(uid, expectedCommands, false)
   expect(result).toStrictEqual([['Viewlet.commitPending', uid, 17]])
 })
 
@@ -70,7 +72,7 @@ test('render2 returns focus commands to the renderer worker when rendering direc
   using mockRpc = RendererWorker.registerMockRpc({
     'Viewlet.dispose': async () => undefined,
   })
-  const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[]) => 17)
+  const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[], _applyIfMounted: boolean) => 17)
   RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': queueCommands } }))
   const uid = 3
   const oldState = createDefaultState()
@@ -86,7 +88,7 @@ test('render2 returns focus commands to the renderer worker when rendering direc
 
   const result = await Render2.render2(uid, [DiffType.RenderPendingViewletUpdate])
 
-  expect(queueCommands).toHaveBeenCalledWith(uid, [])
+  expect(queueCommands).toHaveBeenCalledWith(uid, [], false)
   expect(result).toStrictEqual([
     ['Viewlet.setFocusContext', 5, 12, 0, 5, 'Editor'],
     ['Viewlet.commitPending', uid, 17],
@@ -106,7 +108,7 @@ test('unchanged active group render does not queue an empty renderer transaction
 })
 
 test('render2 applies pending editor commands outside of the main area transaction', async () => {
-  const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[]) => 21)
+  const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[], _applyIfMounted: boolean) => 21)
   RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': queueCommands } }))
   const uid = 1002
   const oldState = createDefaultState()
@@ -117,7 +119,7 @@ test('render2 applies pending editor commands outside of the main area transacti
 
   const result = await Render2.render2(uid, [DiffType.RenderItems, DiffType.RenderPendingEditorCommands])
 
-  expect(queueCommands).toHaveBeenCalledWith(uid, expectedCommands)
+  expect(queueCommands).toHaveBeenCalledWith(uid, expectedCommands, false)
   expect(result).toStrictEqual([
     ['Viewlet.commitPending', 11, 3],
     ['Viewlet.commitPending', uid, 21],
@@ -137,4 +139,87 @@ test('render2 applies pending editor commands without queueing an empty main are
   expect(await Render2.render2(uid, [DiffType.RenderPendingEditorCommands])).toStrictEqual([['Viewlet.commitPending', 11, 4]])
   expect(queueCommands).not.toHaveBeenCalled()
   expect(diff2(uid)).toStrictEqual([])
+})
+
+test('render2 applies a content update of a mounted main area directly when no embedded viewlet changes', async () => {
+  const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[], _applyIfMounted: boolean) => 0)
+  RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': queueCommands } }))
+  const uid = 1004
+  const oldState = ensureActiveGroup({ ...createDefaultState(), initial: false, uid }, 'file:///test.txt')
+  const newState = { ...oldState, width: oldState.width + 10 }
+  const expectedCommands = ApplyRender.applyRender(oldState, newState, Diff.diff(oldState, newState))
+  MainAreaStates.set(uid, oldState, newState)
+
+  const result = await Render2.render2(uid, [DiffType.RenderCss])
+
+  expect(expectedCommands.length).toBeGreaterThan(0)
+  expect(queueCommands).toHaveBeenCalledWith(uid, expectedCommands, true)
+  expect(result).toStrictEqual([])
+})
+
+const withEditorUid = (state: MainAreaState, editorUid: number): MainAreaState => ({
+  ...state,
+  layout: {
+    ...state.layout,
+    groups: state.layout.groups.map((group) => ({
+      ...group,
+      tabs: group.tabs.map((tab) => ({ ...tab, editorUid, loadingState: LoadingState.Loaded })),
+    })),
+  },
+})
+
+test('render2 applies a content update directly when the embedded viewlet is unchanged', async () => {
+  const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[], _applyIfMounted: boolean) => 0)
+  RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': queueCommands } }))
+  const uid = 1005
+  const oldState = withEditorUid(ensureActiveGroup({ ...createDefaultState(), initial: false, uid }, 'file:///test.txt'), 42)
+  const newState = { ...oldState, width: oldState.width + 10 }
+  MainAreaStates.set(uid, oldState, newState)
+
+  const result = await Render2.render2(uid, [DiffType.RenderCss])
+
+  expect(queueCommands).toHaveBeenCalledWith(uid, expect.any(Array), true)
+  expect(result).toStrictEqual([])
+})
+
+test('render2 commits a main area update that adds an embedded viewlet', async () => {
+  const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[], _applyIfMounted: boolean) => 23)
+  RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': queueCommands } }))
+  const uid = 1006
+  const oldState = ensureActiveGroup({ ...createDefaultState(), initial: false, uid }, 'file:///test.txt')
+  const newState = withEditorUid(oldState, 42)
+  MainAreaStates.set(uid, oldState, newState)
+
+  const result = await Render2.render2(uid, [DiffType.RenderIncremental])
+
+  expect(queueCommands).toHaveBeenCalledWith(uid, expect.any(Array), false)
+  expect(result).toStrictEqual([['Viewlet.commitPending', uid, 23]])
+})
+
+test('render2 commits a main area update that replaces an embedded viewlet', async () => {
+  const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[], _applyIfMounted: boolean) => 31)
+  RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': queueCommands } }))
+  const uid = 1007
+  const oldState = withEditorUid(ensureActiveGroup({ ...createDefaultState(), initial: false, uid }, 'file:///test.txt'), 42)
+  const newState = withEditorUid(oldState, 43)
+  MainAreaStates.set(uid, oldState, newState)
+
+  const result = await Render2.render2(uid, [DiffType.RenderIncremental])
+
+  expect(queueCommands).toHaveBeenCalledWith(uid, expect.any(Array), false)
+  expect(result).toStrictEqual([['Viewlet.commitPending', uid, 31]])
+})
+
+test('render2 commits the first render of a main area even when it is mounted', async () => {
+  const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[], _applyIfMounted: boolean) => 29)
+  RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': queueCommands } }))
+  const uid = 1006
+  const oldState = { ...createDefaultState(), initial: true, uid }
+  const newState = ensureActiveGroup({ ...oldState, initial: false }, 'file:///test.txt')
+  MainAreaStates.set(uid, oldState, newState)
+
+  const result = await Render2.render2(uid, [DiffType.RenderIncremental])
+
+  expect(queueCommands).toHaveBeenCalledWith(uid, expect.any(Array), false)
+  expect(result).toStrictEqual([['Viewlet.commitPending', uid, 29]])
 })

@@ -1,28 +1,25 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-interface MainAreaTab {
-  readonly errorMessage?: string
+interface SavedTab {
   readonly id: number
-  readonly loadingState?: string
-  readonly path: string
-  readonly uri: string
+  readonly uri?: string
 }
 
-interface MainAreaGroup {
+interface SavedGroup {
   readonly activeTabId?: number
-  readonly direction?: number | string
+  readonly direction?: number
   readonly id: number
-  readonly isEmpty?: boolean
+  readonly isEmpty: boolean
   readonly isFocused: boolean
   readonly size: number
-  readonly tabs: readonly MainAreaTab[]
+  readonly tabs: readonly SavedTab[]
 }
 
-interface MainAreaState {
+interface SavedState {
   readonly layout: {
-    readonly direction: number | string
-    readonly activeGroupId?: number
-    readonly groups: readonly MainAreaGroup[]
+    readonly activeGroupId: number
+    readonly direction: number
+    readonly groups: readonly SavedGroup[]
   }
 }
 
@@ -41,9 +38,9 @@ export const test: Test = async ({ Command, FileSystem }) => {
   const uid = 9026
   await Command.execute('MainArea.create', uid, '', 0, 0, 800, 600, 0, tmpDir)
   await Command.execute('MainArea.splitRight', uid)
-  const before = await Command.execute<MainAreaState>('MainArea.saveState', uid)
+  const before = await Command.execute<SavedState>('MainArea.saveState', uid)
   await Command.execute('MainArea.setEditorLayoutTwoColumns', uid)
-  const after = await Command.execute<MainAreaState>('MainArea.saveState', uid)
+  const after = await Command.execute<SavedState>('MainArea.saveState', uid)
 
   assert(after.layout.activeGroupId === before.layout.activeGroupId, 'Expected active group to be preserved')
   assert(after.layout.groups.filter((group) => group.isFocused).length === 1, 'Expected one focused group')

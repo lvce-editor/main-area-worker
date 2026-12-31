@@ -24,6 +24,7 @@ import { isDirectoryEditorInput } from '../IsDirectoryEditorInput/IsDirectoryEdi
 import * as LoadingState from '../LoadingState/LoadingState.ts'
 import { get, set } from '../MainAreaStates/MainAreaStates.ts'
 import { hasBinaryFileSuffix } from '../NormalizeTabEditorInput/NormalizeTabEditorInput.ts'
+import { notifyPendingEditor } from '../NotifyPendingEditor/NotifyPendingEditor.ts'
 import * as PathDisplay from '../PathDisplay/PathDisplay.ts'
 import { prepareTabIcon } from '../PrepareTabIcon/PrepareTabIcon.ts'
 import { getSelectedTabBounds } from '../SelectTab/GetSelectedTabBounds/GetSelectedTabBounds.ts'
@@ -188,6 +189,28 @@ const getStateWithIcon = (state: MainAreaState, tabId: number, uri: string, icon
   }
 }
 
+const isPaintHeld = (state: MainAreaState, tabId: number): boolean => {
+  return state.layout.groups.some((group) => group.activeTabId === tabId && group.paintHold)
+}
+
+// Stores the viewlet of the loading tab, so that the status bar and other views can follow it before it is ready.
+const applyResolvedViewlet = async (
+  context: AsyncCommandContext<MainAreaState>,
+  tabId: number,
+  editorViewlet: ReturnType<typeof resolveEditorViewlet>,
+): ReturnType<typeof resolveEditorViewlet> => {
+  const viewlet = await editorViewlet
+  const { moduleId } = viewlet
+  if (moduleId) {
+    const newState = await context.updateState((state) => updateTab(state, tabId, { viewletModuleId: moduleId }))
+    // While the outgoing editor is still painted, the end of its paint hold sends the notification.
+    if (!isPaintHeld(newState, tabId)) {
+      void notifyPendingEditor(newState, tabId)
+    }
+  }
+  return viewlet
+}
+
 const disposePreviewEditor = async (editorUid: number): Promise<void> => {
   if (editorUid !== -1) {
     await disposeEditors([editorUid])
@@ -217,7 +240,7 @@ export const openInputWithContext = async (context: AsyncCommandContext<MainArea
   const { editorInput } = options
   const preview = options.preview ?? false
   const uri = getEditorInputUri(editorInput)
-  const title = getEditorInputTitle(editorInput)
+  const title = options.title || getEditorInputTitle(editorInput)
   let currentState = state
   let existingTab = findReusableTab(currentState, options, uri)
   let shouldRetry = shouldRetryExistingTab(existingTab, editorInput, options.forceOpen === true)
@@ -278,7 +301,7 @@ export const openInputWithContext = async (context: AsyncCommandContext<MainArea
   const editorViewlet = resolveEditorViewlet(editorInput, state.applicationId)
   const [fileSize, { largeFileLimit, moduleId: viewletModuleId }] = await Promise.all([
     getLargeFileSize(editorInput, options.forceOpen === true, state.applicationId, editorViewlet),
-    editorViewlet,
+    applyResolvedViewlet(context, tabId, editorViewlet),
   ])
   if (fileSize !== undefined) {
     const latestState = context.getState()

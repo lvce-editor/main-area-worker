@@ -12,7 +12,7 @@ const getViewletContext = (options: OpenUriOptions | string, viewletContext?: un
   }
   const context = Object.fromEntries(
     Object.entries(options).filter(
-      ([key]) => !['focus', 'icon', 'initialCursorPosition', 'shouldFocus', 'preview', 'reuseExisting', 'uri'].includes(key),
+      ([key]) => !['focus', 'icon', 'initialCursorPosition', 'shouldFocus', 'preview', 'reuseExisting', 'title', 'uri'].includes(key),
     ),
   )
   return Object.keys(context).length === 0 ? undefined : context
@@ -29,6 +29,7 @@ const getOpenInputOptions = (options: OpenUriOptions | string, focus = true, vie
     focus: typeof options === 'string' ? focus : (options.shouldFocus ?? options.focus ?? true),
     ...(typeof options !== 'string' && options.icon && { icon: options.icon }),
     ...(typeof options !== 'string' && options.initialCursorPosition && { initialCursorPosition: options.initialCursorPosition }),
+    ...(typeof options !== 'string' && options.title && { title: options.title }),
     preview,
     reuseExisting,
   }

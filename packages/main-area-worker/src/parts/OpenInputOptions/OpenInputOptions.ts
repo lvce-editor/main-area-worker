@@ -10,4 +10,6 @@ export interface OpenInputOptions {
   readonly initialCursorPosition?: CursorPosition
   readonly preview?: boolean
   readonly reuseExisting?: boolean
+  // Tab label. Without it, the label is derived from the editor input.
+  readonly title?: string
 }

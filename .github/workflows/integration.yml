@@ -37,7 +37,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: lvce-editor/lvce-editor
-          ref: 0b6a4938baca785ba74969648272e6d720ff46b5
+          ref: b8f23643a157a56b1157504b0aa07e84f19dd2fe
           path: .tmp/lvce-integration
       - uses: actions/setup-node@v6
         with:
@@ -55,18 +55,7 @@ jobs:
         run: node packages/e2e-integration/prepare.mjs .tmp/lvce-integration "$TEST_FILTER"
       - name: Run owned integration tests
         working-directory: .tmp/lvce-integration/packages/extension-host-worker-tests
-        shell: bash
-        env:
-          TEST_NAME_PREFIX: ${{ github.event_name == 'pull_request' && 'viewlet.main-editor-cursor-after-split' || '' }}
-        run: npm run e2e:headless -- "--test-name-prefix=$TEST_NAME_PREFIX"
-      - name: Test JSON diagnostics after creating a file
-        if: github.event_name == 'pull_request'
-        working-directory: .tmp/lvce-integration/packages/extension-host-worker-tests
-        run: npm run e2e:headless -- --test-name-prefix=viewlet.main-explorer-create-json
-      - name: Test opening missing files
-        if: github.event_name == 'pull_request'
-        working-directory: .tmp/lvce-integration/packages/extension-host-worker-tests
-        run: npm run e2e:headless -- --test-name-prefix=viewlet.main-open-not-found
+        run: npm run e2e:headless
       - name: Stage owned split cursor regressions
         run: node packages/e2e-integration/stage-cursor-tests.mjs .tmp/lvce-integration
       - name: Test split cursor positioning with published packages

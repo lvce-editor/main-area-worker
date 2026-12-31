@@ -28,6 +28,7 @@ export const getStateWithTab = (
         title,
         uri,
         uriTitle: getUriTitle(uri, currentState.homeDirUri || ''),
+        viewletModuleId: undefined,
       }),
       tabId: existingTab.tab.id,
     }

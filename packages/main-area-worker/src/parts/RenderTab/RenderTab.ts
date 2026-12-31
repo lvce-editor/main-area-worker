@@ -43,21 +43,19 @@ const renderMaskIcon = (className: string): readonly VirtualDomNode[] => {
   ]
 }
 
-const renderImageIcon = (src: string): readonly VirtualDomNode[] => {
-  return [
-    {
-      childCount: 0,
-      className: ClassNames.TabIcon,
-      role: AriaRoles.None,
-      src,
-      type: VirtualDomElements.Img,
-    },
-  ]
+export const getTabImageNode = (src: string): VirtualDomNode => {
+  return {
+    childCount: 0,
+    className: ClassNames.TabIcon,
+    role: AriaRoles.None,
+    src,
+    type: VirtualDomElements.Img,
+  }
 }
 
 const renderTabIcon = (tab: Tab): readonly VirtualDomNode[] => {
   if (tab.customIcon) {
-    return renderImageIcon(tab.customIcon)
+    return [getTabImageNode(tab.customIcon)]
   }
   if (tab.uri === KeyBindingsUri) {
     return renderMaskIcon(ClassNames.MaskIconRecordKey)
@@ -80,7 +78,7 @@ const renderTabIcon = (tab: Tab): readonly VirtualDomNode[] => {
   if (!tab.icon) {
     return [emptyTabIconNode]
   }
-  return renderImageIcon(tab.icon)
+  return [getTabImageNode(tab.icon)]
 }
 
 type DropIndicatorPosition = 'after' | 'before' | undefined

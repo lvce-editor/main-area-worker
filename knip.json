@@ -9,8 +9,8 @@
       "ignoreDependencies": ["@lvce-editor/verror", "esbuild", "playwright"]
     },
     "packages/e2e": {
-      "entry": ["src/**/*.ts"],
-      "project": ["src/**/*.ts"],
+      "entry": ["src/**/*.ts", "fixtures/slow-view/main.js"],
+      "project": ["src/**/*.ts", "fixtures/slow-view/main.js"],
       "ignoreDependencies": ["playwright-core"]
     },
     "packages/main-area-worker": {

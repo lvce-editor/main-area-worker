@@ -18,12 +18,10 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, T
   await TitleBarMenuBar.handleKeyArrowDown()
   const editorLayoutMenuItem = Locator('#Menu-0 .MenuItem', { hasText: 'Editor Layout' })
   await expect(editorLayoutMenuItem).toBeVisible()
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright TitleBarMenuBar does not provide handleMenuClick at runtime
-  await Command.execute('TitleBar.handleMenuClick', 0, 4)
+  await TitleBarMenuBar.handleMenuClick(0, 4)
   const splitUpMenuItem = Locator('#Menu-1 .MenuItem', { hasText: 'Split Up' })
   await expect(splitUpMenuItem).toBeVisible()
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright TitleBarMenuBar does not provide handleMenuClick at runtime
-  await Command.execute('TitleBar.handleMenuClick', 1, 0)
+  await TitleBarMenuBar.handleMenuClick(1, 0)
 
   const editorGroups = Locator('.EditorGroup')
   const closeButtons = Locator('.EmptyGroupCloseButton')

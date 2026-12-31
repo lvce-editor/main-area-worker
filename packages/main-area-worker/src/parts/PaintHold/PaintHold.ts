@@ -4,6 +4,7 @@ import { flushDeferredDisposals } from '../DisposeEditors/DisposeEditors.ts'
 import * as LoadingState from '../LoadingState/LoadingState.ts'
 import { registry } from '../MainAreaRegistry/MainAreaRegistry.ts'
 import { notifyMountedViewlets } from '../NotifyMountedViewlets/NotifyMountedViewlets.ts'
+import { notifyPendingEditor } from '../NotifyPendingEditor/NotifyPendingEditor.ts'
 
 const timers = new Map<object, { uid: number; timer: ReturnType<typeof setTimeout> }>()
 
@@ -27,6 +28,9 @@ const expire = async (uid: number, groupId: number, token: object): Promise<void
   const next = { ...state, layout: { ...state.layout, groups } }
   registry.set(uid, instance.oldState, next)
   await notifyMountedViewlets(state, next)
+  const activeTabId = groups.find((group) => group.id === groupId)?.activeTabId ?? -1
+  // The loading tab is painted now, so other views must stop describing the outgoing editor. Do not wait for them.
+  void notifyPendingEditor(next, activeTabId)
   await ApplicationRpc.invoke(state.applicationId, 'Layout.renderMainAreaPending', uid)
   await flushDeferredDisposals()
 }

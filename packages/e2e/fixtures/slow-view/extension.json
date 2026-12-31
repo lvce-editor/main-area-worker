@@ -1,0 +1,16 @@
+{
+  "id": "test.slow-view",
+  "name": "Slow View",
+  "activation": ["onView:test.slow-view"],
+  "browser": "dist/main.js",
+  "isolated": true,
+  "views": [
+    {
+      "id": "test.slow-view",
+      "kind": "virtualDom",
+      "selector": [".slow-view"],
+      "title": "Slow View",
+      "type": "preview"
+    }
+  ]
+}

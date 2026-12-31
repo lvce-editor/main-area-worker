@@ -12,9 +12,10 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await Main.openUri(otherUri)
   await Command.execute('Main.newGroupRight')
   await Main.openUri(uri)
+  // The layout has two levels, so add all columns before splitting one of them into rows.
+  await Main.splitRight()
   await Main.splitDown()
   await Main.openUri({ reuseExisting: false, uri })
-  await Main.splitRight()
   const editors = Locator('.Editor')
   const sameFileEditors = Locator('.Editor', { hasText: 'abc' })
   const otherFileEditor = Locator('.Editor', { hasText: 'other' })

@@ -6,6 +6,7 @@ import type { RenderCommand } from '../RenderCommand/RenderCommand.ts'
 import * as ApplyRender from '../ApplyRender/ApplyRender.ts'
 import * as Diff from '../Diff/Diff.ts'
 import * as MainAreaStates from '../MainAreaStates/MainAreaStates.ts'
+import { normalizeMainAreaCommands } from '../NormalizeMainAreaCommands/NormalizeMainAreaCommands.ts'
 import { renderItems } from '../RenderItems/RenderItems.ts'
 import { takePendingEditorRenderCommands } from '../RenderPendingEditorCommands/RenderPendingEditorCommands.ts'
 
@@ -55,22 +56,27 @@ export const render2 = (uid: number, _diffResult: readonly number[]): readonly R
   // Child editor commands (for example from resizing) are not part of the main area transaction.
   const editorCommands = takePendingEditorRenderCommands(newState)
   MainAreaStates.set(uid, newState, newState)
-  const commands = ApplyRender.applyRender(oldState, newState, diffResult)
+  const commands = normalizeMainAreaCommands(oldState, ApplyRender.applyRender(oldState, newState, diffResult))
   if (commands.length === 0 || !RendererProcess.isConnected()) {
     return [...editorCommands, ...commands]
   }
-  const applyIfMounted = canApplyIfMounted(oldState, newState, editorCommands, commands)
-  return renderDirect(uid, commands, editorCommands, applyIfMounted)
+  return renderDirect(uid, oldState, newState, commands, editorCommands)
 }
 
 const renderDirect = async (
   uid: number,
+  oldState: MainAreaState,
+  newState: MainAreaState,
   commands: readonly RenderCommand[],
   editorCommands: readonly RenderCommand[],
-  applyIfMounted: boolean,
 ): Promise<readonly RenderCommand[]> => {
   const rendererWorkerCommands = commands.filter((command) => command[0] === ViewletCommand.SetFocusContext)
   const rendererProcessCommands = commands.filter((command) => command[0] !== ViewletCommand.SetFocusContext)
+  if (rendererProcessCommands.length === 0) {
+    // Nothing for renderer process: no transaction to queue or commit.
+    return [...editorCommands, ...rendererWorkerCommands]
+  }
+  const applyIfMounted = canApplyIfMounted(oldState, newState, editorCommands, commands)
   const transactionId = await RendererProcess.invoke('Viewlet.queueCommands', uid, rendererProcessCommands, applyIfMounted)
   if (transactionId === 0) {
     // Already applied, or applied together with an earlier batch that is waiting for its commit.

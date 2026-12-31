@@ -1,28 +1,27 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-interface MainAreaTab {
+interface SavedTab {
   readonly errorMessage?: string
   readonly id: number
   readonly loadingState?: string
-  readonly path: string
-  readonly uri: string
+  readonly uri?: string
 }
 
-interface MainAreaGroup {
+interface SavedGroup {
   readonly activeTabId?: number
-  readonly direction?: number | string
+  readonly direction?: number
   readonly id: number
-  readonly isEmpty?: boolean
+  readonly isEmpty: boolean
   readonly isFocused: boolean
   readonly size: number
-  readonly tabs: readonly MainAreaTab[]
+  readonly tabs: readonly SavedTab[]
 }
 
-interface MainAreaState {
+interface SavedState {
   readonly layout: {
-    readonly direction: number | string
-    readonly activeGroupId?: number
-    readonly groups: readonly MainAreaGroup[]
+    readonly activeGroupId: number
+    readonly direction: number
+    readonly groups: readonly SavedGroup[]
   }
 }
 
@@ -50,7 +49,7 @@ export const test: Test = async ({ Command, FileSystem, Workspace }) => {
     uri: folderPath,
   })
 
-  const savedState = await Command.execute<MainAreaState>('MainArea.saveState', uid)
+  const savedState = await Command.execute<SavedState>('MainArea.saveState', uid)
   const { groups } = savedState.layout
   assert(groups.length === 1, `Expected 1 group, got ${groups.length}`)
 

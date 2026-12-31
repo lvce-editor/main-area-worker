@@ -1,28 +1,25 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-interface MainAreaTab {
-  readonly errorMessage?: string
+interface SavedTab {
   readonly id: number
-  readonly loadingState?: string
-  readonly path: string
-  readonly uri: string
+  readonly uri?: string
 }
 
-interface MainAreaGroup {
+interface SavedGroup {
   readonly activeTabId?: number
-  readonly direction?: number | string
+  readonly direction?: number
   readonly id: number
-  readonly isEmpty?: boolean
+  readonly isEmpty: boolean
   readonly isFocused: boolean
   readonly size: number
-  readonly tabs: readonly MainAreaTab[]
+  readonly tabs: readonly SavedTab[]
 }
 
-interface MainAreaState {
+interface SavedState {
   readonly layout: {
-    readonly direction: number | string
-    readonly activeGroupId?: number
-    readonly groups: readonly MainAreaGroup[]
+    readonly activeGroupId: number
+    readonly direction: number
+    readonly groups: readonly SavedGroup[]
   }
 }
 
@@ -74,19 +71,19 @@ export const test: Test = async ({ Command, FileSystem }) => {
     uri: file3,
   })
 
-  const savedState1 = await Command.execute<MainAreaState>('MainArea.saveState', uid)
+  const savedState1 = await Command.execute<SavedState>('MainArea.saveState', uid)
   const groupId1 = savedState1.layout.groups[0].id
 
   await Command.execute('MainArea.handleClick', uid, 'split-right', { groupId: String(groupId1) })
-  const savedState2 = await Command.execute<MainAreaState>('MainArea.saveState', uid)
+  const savedState2 = await Command.execute<SavedState>('MainArea.saveState', uid)
   assert(savedState2.layout.groups.length === 2, `Expected 2 groups, got ${savedState2.layout.groups.length}`)
 
   await Command.execute('MainArea.selectTab', uid, 0, 1)
-  const savedState3 = await Command.execute<MainAreaState>('MainArea.saveState', uid)
+  const savedState3 = await Command.execute<SavedState>('MainArea.saveState', uid)
   assert(savedState3.layout.groups[0].activeTabId === savedState3.layout.groups[0].tabs[1].id, 'Active tab should be second tab')
 
   await Command.execute('MainArea.handleClickCloseTab', uid, '0', '1')
-  const savedState4 = await Command.execute<MainAreaState>('MainArea.saveState', uid)
+  const savedState4 = await Command.execute<SavedState>('MainArea.saveState', uid)
   assert(savedState4.layout.groups[0].tabs.length === 2, `Expected 2 tabs, got ${savedState4.layout.groups[0].tabs.length}`)
   assert(savedState4.layout.groups[0].activeTabId === savedState4.layout.groups[0].tabs[1].id, 'Active tab should be second tab')
 
@@ -102,7 +99,7 @@ export const test: Test = async ({ Command, FileSystem }) => {
     uri: file5,
   })
 
-  const savedState5 = await Command.execute<MainAreaState>('MainArea.saveState', uid)
+  const savedState5 = await Command.execute<SavedState>('MainArea.saveState', uid)
   const focusedGroup = savedState5.layout.groups.find((g) => g.isFocused)
   if (focusedGroup === undefined) {
     throw new Error('Focused group should exist')
@@ -110,11 +107,11 @@ export const test: Test = async ({ Command, FileSystem }) => {
   assert(focusedGroup.tabs.length > 0, 'Focused group should have tabs')
 
   await Command.execute('MainArea.selectTab', uid, 1, 0)
-  const savedState6 = await Command.execute<MainAreaState>('MainArea.saveState', uid)
+  const savedState6 = await Command.execute<SavedState>('MainArea.saveState', uid)
   assert(savedState6.layout.groups[1].isFocused === true, 'Second group should be focused')
 
   await Command.execute('MainArea.handleClickCloseTab', uid, '1', '0')
-  const savedState7 = await Command.execute<MainAreaState>('MainArea.saveState', uid)
+  const savedState7 = await Command.execute<SavedState>('MainArea.saveState', uid)
   assert(savedState7.layout.groups[1] !== undefined, 'Second group should exist')
 
   await Command.execute('MainArea.openUri', uid, {
@@ -123,12 +120,12 @@ export const test: Test = async ({ Command, FileSystem }) => {
     uri: file1,
   })
 
-  const savedState8 = await Command.execute<MainAreaState>('MainArea.saveState', uid)
-  const groupWithFile1 = savedState8.layout.groups.find((g) => g.tabs.some((t) => t.path === file1))
+  const savedState8 = await Command.execute<SavedState>('MainArea.saveState', uid)
+  const groupWithFile1 = savedState8.layout.groups.find((g) => g.tabs.some((t) => t.uri === file1))
   if (groupWithFile1 === undefined) {
     throw new Error('Group with file1 should exist')
   }
-  const tab1 = groupWithFile1.tabs.find((t) => t.path === file1)
+  const tab1 = groupWithFile1.tabs.find((t) => t.uri === file1)
   if (tab1 === undefined) {
     throw new Error('Tab with file1 should exist')
   }

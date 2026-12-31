@@ -1,28 +1,25 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-interface MainAreaTab {
-  readonly errorMessage?: string
+interface SavedTab {
   readonly id: number
-  readonly loadingState?: string
-  readonly path: string
-  readonly uri: string
+  readonly uri?: string
 }
 
-interface MainAreaGroup {
+interface SavedGroup {
   readonly activeTabId?: number
-  readonly direction?: number | string
+  readonly direction?: number
   readonly id: number
-  readonly isEmpty?: boolean
+  readonly isEmpty: boolean
   readonly isFocused: boolean
   readonly size: number
-  readonly tabs: readonly MainAreaTab[]
+  readonly tabs: readonly SavedTab[]
 }
 
-interface MainAreaState {
+interface SavedState {
   readonly layout: {
-    readonly direction: number | string
-    readonly activeGroupId?: number
-    readonly groups: readonly MainAreaGroup[]
+    readonly activeGroupId: number
+    readonly direction: number
+    readonly groups: readonly SavedGroup[]
   }
 }
 
@@ -42,7 +39,7 @@ export const test: Test = async ({ Command, FileSystem }) => {
   await Command.execute('MainArea.create', uid, '', 0, 0, 800, 600, 0, tmpDir)
   await Command.execute('MainArea.setEditorLayoutTwoRows', uid)
   await Command.execute('MainArea.setEditorLayoutGrid', uid)
-  const savedState = await Command.execute<MainAreaState>('MainArea.saveState', uid)
+  const savedState = await Command.execute<SavedState>('MainArea.saveState', uid)
 
   assert(savedState.layout.direction === 1, `Expected horizontal layout, got ${savedState.layout.direction}`)
   assert(savedState.layout.groups.length === 4, `Expected 4 groups, got ${savedState.layout.groups.length}`)

@@ -1,28 +1,25 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-interface MainAreaTab {
-  readonly errorMessage?: string
+interface SavedTab {
   readonly id: number
-  readonly loadingState?: string
-  readonly path: string
-  readonly uri: string
+  readonly uri?: string
 }
 
-interface MainAreaGroup {
+interface SavedGroup {
   readonly activeTabId?: number
-  readonly direction?: number | string
+  readonly direction?: number
   readonly id: number
-  readonly isEmpty?: boolean
+  readonly isEmpty: boolean
   readonly isFocused: boolean
   readonly size: number
-  readonly tabs: readonly MainAreaTab[]
+  readonly tabs: readonly SavedTab[]
 }
 
-interface MainAreaState {
+interface SavedState {
   readonly layout: {
-    readonly direction: number | string
-    readonly activeGroupId?: number
-    readonly groups: readonly MainAreaGroup[]
+    readonly activeGroupId: number
+    readonly direction: number
+    readonly groups: readonly SavedGroup[]
   }
 }
 
@@ -66,16 +63,16 @@ export const test: Test = async ({ Command, FileSystem }) => {
     uri: file2,
   })
 
-  const savedState1 = await Command.execute<MainAreaState>('MainArea.saveState', uid)
+  const savedState1 = await Command.execute<SavedState>('MainArea.saveState', uid)
   assert(savedState1.layout.groups.length === 1, `Expected 1 group, got ${savedState1.layout.groups.length}`)
   assert(savedState1.layout.groups[0].tabs.length === 2, `Expected 2 tabs, got ${savedState1.layout.groups[0].tabs.length}`)
 
   const groupId = savedState1.layout.groups[0].id
 
   await Command.execute('MainArea.handleClick', uid, 'split-right', { groupId: String(groupId) })
-  const savedState2 = await Command.execute<MainAreaState>('MainArea.saveState', uid)
+  const savedState2 = await Command.execute<SavedState>('MainArea.saveState', uid)
   assert(savedState2.layout.groups.length === 2, `Expected 2 groups, got ${savedState2.layout.groups.length}`)
-  assert(savedState2.layout.direction === 'horizontal', `Expected horizontal direction, got ${savedState2.layout.direction}`)
+  assert(savedState2.layout.direction === 1, `Expected horizontal direction, got ${savedState2.layout.direction}`)
 
   await Command.execute('MainArea.openUri', uid, {
     focus: false,
@@ -83,23 +80,23 @@ export const test: Test = async ({ Command, FileSystem }) => {
     uri: file3,
   })
 
-  const savedState3 = await Command.execute<MainAreaState>('MainArea.saveState', uid)
+  const savedState3 = await Command.execute<SavedState>('MainArea.saveState', uid)
   const focusedGroup = savedState3.layout.groups.find((g) => g.isFocused)
   if (focusedGroup === undefined) {
     throw new Error('Focused group should exist')
   }
   assert(
-    focusedGroup.tabs.some((t) => t.path === file3),
+    focusedGroup.tabs.some((t) => t.uri === file3),
     'Focused group should contain file3',
   )
 
   await Command.execute('MainArea.selectTab', uid, 0, 0)
-  const savedState4 = await Command.execute<MainAreaState>('MainArea.saveState', uid)
+  const savedState4 = await Command.execute<SavedState>('MainArea.saveState', uid)
   assert(savedState4.layout.groups[0].isFocused === true, 'First group should be focused')
   assert(savedState4.layout.groups[1].isFocused === false, 'Second group should not be focused')
 
   await Command.execute('MainArea.selectTab', uid, 1, 0)
-  const savedState5 = await Command.execute<MainAreaState>('MainArea.saveState', uid)
+  const savedState5 = await Command.execute<SavedState>('MainArea.saveState', uid)
   assert(savedState5.layout.groups[1].isFocused === true, 'Second group should be focused')
   assert(savedState5.layout.groups[0].isFocused === false, 'First group should not be focused')
 
@@ -109,13 +106,13 @@ export const test: Test = async ({ Command, FileSystem }) => {
     uri: file4,
   })
 
-  const savedState6 = await Command.execute<MainAreaState>('MainArea.saveState', uid)
+  const savedState6 = await Command.execute<SavedState>('MainArea.saveState', uid)
   const focusedGroup2 = savedState6.layout.groups.find((g) => g.isFocused)
   if (focusedGroup2 === undefined) {
     throw new Error('Focused group should exist')
   }
   assert(
-    focusedGroup2.tabs.some((t) => t.path === file4),
+    focusedGroup2.tabs.some((t) => t.uri === file4),
     'Focused group should contain file4',
   )
 }

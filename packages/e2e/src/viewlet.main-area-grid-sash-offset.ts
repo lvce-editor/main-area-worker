@@ -12,7 +12,7 @@ const assertClose = (actual: number, expected: number, message: string): void =>
   }
 }
 
-export const test: Test = async ({ Command, expect, FileSystem, Locator, Main }) => {
+export const test: Test = async ({ Command, Dom, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
   const file1 = `${tmpDir}/file1.ts`
   await FileSystem.setFiles([{ content: 'content1', uri: file1 }])
@@ -29,11 +29,6 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   const sashCorner = Locator('.Main .SashCorner')
   await expect(sashCorner).toHaveCount(1)
 
-  const getProperty = async (locator: unknown, key: string): Promise<number> => {
-    const { actual } = await Command.execute<{ readonly actual: number }>('TestFrameWork.checkConditionError', 'toHaveJSProperty', locator, { key })
-    return actual
-  }
-
   const drag = async (sash: unknown, start: { clientX: number; clientY: number }, end: { clientX: number; clientY: number }): Promise<void> => {
     const border = (sash as { locator: (selector: string) => unknown }).locator('.SashBorder')
     const pointerDown = { bubbles: true, button: 0, buttons: 1, pointerId: 1, pointerType: 'mouse', ...start }
@@ -46,8 +41,10 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
     await waitForNextFrame()
   }
 
-  const leftColumn = Locator('.Main > .EditorGroupsContainer > .EditorGroupsContainer').nth(0)
-  const rightColumn = Locator('.Main > .EditorGroupsContainer > .EditorGroupsContainer').nth(1)
+  const editorColumns = Locator('.Main > .EditorGroupsContainer > .EditorGroupsContainer')
+  await expect(editorColumns).toHaveCount(2)
+  const leftColumn = editorColumns.nth(0)
+  const rightColumn = editorColumns.nth(1)
   const rootSash = Locator('.Main > .EditorGroupsContainer > .SashVertical')
   const leftNestedSash = leftColumn.locator('.SashHorizontal')
   const topLeftGroup = editorGroups.nth(0)
@@ -57,29 +54,29 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   await Command.execute('PointerCapture.mock')
 
   // Dragging the column sash resizes the columns, keeping them aligned with the sash.
-  const initialRootSashLeft = await getProperty(rootSash, 'offsetLeft')
+  const initialRootSashLeft = await Dom.getElementX(rootSash)
   await drag(rootSash, { clientX: initialRootSashLeft, clientY: 100 }, { clientX: initialRootSashLeft - 80, clientY: 100 })
   // The drag is rendered after a worker round trip, which can take more than one frame.
   // Wait until the sash follows the pointer; the groups are updated in the same render.
   await expect(rootSash).toHaveJSProperty('offsetLeft', initialRootSashLeft - 80)
-  const rootSashLeft = await getProperty(rootSash, 'offsetLeft')
+  const rootSashLeft = await Dom.getElementX(rootSash)
   assertClose(rootSashLeft, initialRootSashLeft - 80, 'root sash offset after drag')
-  assertClose(await getProperty(leftColumn, 'offsetWidth'), rootSashLeft, 'left column width')
-  assertClose(await getProperty(rightColumn, 'offsetLeft'), rootSashLeft, 'right column offset')
+  assertClose(await Dom.getElementWidth(leftColumn), rootSashLeft, 'left column width')
+  assertClose(await Dom.getElementX(rightColumn), rootSashLeft, 'right column offset')
 
   // Dragging the left row sash down grows the top left group and shrinks the bottom left group.
-  const initialTopLeftHeight = await getProperty(topLeftGroup, 'offsetHeight')
-  const initialBottomLeftHeight = await getProperty(bottomLeftGroup, 'offsetHeight')
-  const initialTopRightHeight = await getProperty(topRightGroup, 'offsetHeight')
-  const initialNestedSashTop = await getProperty(leftNestedSash, 'offsetTop')
+  const initialTopLeftHeight = await Dom.getElementHeight(topLeftGroup)
+  const initialBottomLeftHeight = await Dom.getElementHeight(bottomLeftGroup)
+  const initialTopRightHeight = await Dom.getElementHeight(topRightGroup)
+  const initialNestedSashTop = await Dom.getElementY(leftNestedSash)
   await drag(leftNestedSash, { clientX: 100, clientY: initialNestedSashTop }, { clientX: 100, clientY: initialNestedSashTop + 100 })
   // Group sizes are rounded percentages: the shrinking group lands exactly on the drag distance,
   // while the growing group and the sash can be one pixel off, which assertClose tolerates.
   await expect(bottomLeftGroup).toHaveJSProperty('offsetHeight', initialBottomLeftHeight - 100)
-  assertClose(await getProperty(topLeftGroup, 'offsetHeight'), initialTopLeftHeight + 100, 'top left group height')
-  assertClose(await getProperty(bottomLeftGroup, 'offsetHeight'), initialBottomLeftHeight - 100, 'bottom left group height')
-  assertClose(await getProperty(topRightGroup, 'offsetHeight'), initialTopRightHeight, 'top right group height')
-  assertClose(await getProperty(leftNestedSash, 'offsetTop'), initialNestedSashTop + 100, 'left row sash offset')
+  assertClose(await Dom.getElementHeight(topLeftGroup), initialTopLeftHeight + 100, 'top left group height')
+  assertClose(await Dom.getElementHeight(bottomLeftGroup), initialBottomLeftHeight - 100, 'bottom left group height')
+  assertClose(await Dom.getElementHeight(topRightGroup), initialTopRightHeight, 'top right group height')
+  assertClose(await Dom.getElementY(leftNestedSash), initialNestedSashTop + 100, 'left row sash offset')
 
   await Command.execute('PointerCapture.unmock')
 }

@@ -217,7 +217,7 @@ export const openInputWithContext = async (context: AsyncCommandContext<MainArea
   const { editorInput } = options
   const preview = options.preview ?? false
   const uri = getEditorInputUri(editorInput)
-  const title = getEditorInputTitle(editorInput)
+  const title = options.title || getEditorInputTitle(editorInput)
   let currentState = state
   let existingTab = findReusableTab(currentState, options, uri)
   let shouldRetry = shouldRetryExistingTab(existingTab, editorInput, options.forceOpen === true)

@@ -8,5 +8,7 @@ export interface OpenUriOptions {
   readonly reuseExisting?: boolean
   readonly selections?: ArrayLike<number>
   readonly shouldFocus?: boolean
+  // Tab label. Without it, the label is derived from the uri.
+  readonly title?: string
   readonly uri: string
 }

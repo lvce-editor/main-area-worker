@@ -3,6 +3,8 @@ import type { EditorInput } from '../EditorInput/EditorInput.ts'
 import type { LoadingState } from '../LoadingState/LoadingState.ts'
 
 export interface Tab {
+  // Set by the opener of the tab (openUri, setTabIcon). It takes precedence over the icon of the icon theme.
+  readonly customIcon?: string
   readonly editorActions?: EditorActions
   readonly editorInput?: EditorInput
   readonly editorUid: number

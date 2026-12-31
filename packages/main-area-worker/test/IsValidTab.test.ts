@@ -166,3 +166,11 @@ test('isValidTab should return false for invalid icon type', () => {
 test.each([null, {}, { type: 1 }, { type: 'unknown' }])('isValidTab rejects malformed editor inputs: %j', (editorInput) => {
   expect(isValidTab({ editorInput, editorUid: -1, icon: '', id: 1, isDirty: false, isPreview: false, title: 'File' })).toBe(false)
 })
+
+test.each([
+  ['data:image/png;base64,AAAA', true],
+  [1, false],
+])('isValidTab checks the custom icon %p', (customIcon, expected) => {
+  const tab = { customIcon, editorUid: -1, icon: '', id: 1, isDirty: false, isPreview: false, title: 'File' }
+  expect(isValidTab(tab)).toBe(expected)
+})

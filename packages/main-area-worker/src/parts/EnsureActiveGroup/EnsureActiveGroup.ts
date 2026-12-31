@@ -43,6 +43,7 @@ export const ensureActiveGroup = (
           }
           return {
             ...tab,
+            customIcon: undefined,
             editorInput: resolvedEditorInput,
             editorUid: Id.create(),
             errorMessage: '',

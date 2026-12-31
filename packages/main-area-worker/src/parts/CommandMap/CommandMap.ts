@@ -96,6 +96,7 @@ import {
   setEditorLayoutTwoRows,
   setEditorLayoutTwoRowsRight,
 } from '../SetEditorLayout/SetEditorLayout.ts'
+import { setTabIcon } from '../SetTabIcon/SetTabIcon.ts'
 import { setTabPinned } from '../SetTabPinned/SetTabPinned.ts'
 import { splitDown } from '../SplitDown/SplitDown.ts'
 import { splitEditorGroupAndResize } from '../SplitEditorGroupAndResize/SplitEditorGroupAndResize.ts'
@@ -200,6 +201,7 @@ export const commandMap = {
   'Main.save': wrapSerialCommand(Save.save),
   'Main.saveAll': wrapAsyncCommand(Save.saveAll),
   'Main.saveState': wrapGetter(saveState),
+  'Main.setTabIcon': wrapSerialCommand(setTabIcon),
   'Main.splitRight': splitRightAndCopyTab,
   'Main.unpinTab': wrapSerialCommand((state: MainAreaState, groupId: number, tabId: number) => setTabPinned(state, groupId, tabId, false)),
   'MainArea.closeActiveEditor': wrapSerialCommand(closeActiveEditor),
@@ -314,6 +316,7 @@ export const commandMap = {
   'MainArea.setEditorLayoutTwoColumnsBottom': wrapSerialCommand(setEditorLayoutTwoColumnsBottom),
   'MainArea.setEditorLayoutTwoRows': wrapSerialCommand(setEditorLayoutTwoRows),
   'MainArea.setEditorLayoutTwoRowsRight': wrapSerialCommand(setEditorLayoutTwoRowsRight),
+  'MainArea.setTabIcon': wrapSerialCommand(setTabIcon),
   'MainArea.splitDown': splitDownAndResize,
   'MainArea.splitEditorDown': splitEditor('down'),
   'MainArea.splitEditorLeft': splitEditor('left'),

@@ -12,6 +12,7 @@ export const isValidTab = (value: unknown): value is Tab => {
     typeof tab.isPreview === 'boolean' &&
     typeof tab.editorUid === 'number' &&
     typeof tab.icon === 'string' &&
+    (tab.customIcon === undefined || typeof tab.customIcon === 'string') &&
     (tab.editorInput === undefined ||
       ['binary', 'diff-editor', 'editor', 'extension-detail-view', 'image', 'process-explorer', 'running-extensions', 'video', 'webview'].includes(
         tab.editorInput?.type ?? '',

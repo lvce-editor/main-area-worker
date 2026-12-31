@@ -133,6 +133,7 @@ export const convertDiffTabToEditor = async (context: AsyncCommandContext<MainAr
   }
   const { groupId, tab } = found
   const resetState = updateTab(latestState, item.tabId, {
+    customIcon: undefined,
     editorInput,
     editorUid: -1,
     errorMessage: undefined,

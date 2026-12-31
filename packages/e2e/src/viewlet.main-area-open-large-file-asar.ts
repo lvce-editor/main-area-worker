@@ -30,5 +30,5 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, S
 
   await Command.execute('Main.handleClickAction', 'configure-large-file-limit')
   const selectedTab = Locator('.MainTabSelected')
-  await expect(selectedTab).toContainText('Settings')
+  await expect(selectedTab).toContainText('settings.json')
 }

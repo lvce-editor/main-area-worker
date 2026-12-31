@@ -3,6 +3,7 @@ import { createMockRpc } from '@lvce-editor/rpc'
 import { RendererWorker, RendererProcess } from '@lvce-editor/rpc-registry'
 import type { MainAreaState } from '../src/parts/MainAreaState/MainAreaState.ts'
 import * as ApplyRender from '../src/parts/ApplyRender/ApplyRender.ts'
+import * as Create from '../src/parts/Create/Create.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { diff2 } from '../src/parts/Diff2/Diff2.ts'
 import * as Diff from '../src/parts/Diff/Diff.ts'
@@ -88,11 +89,8 @@ test('render2 returns focus commands to the renderer worker when rendering direc
 
   const result = await Render2.render2(uid, [DiffType.RenderPendingViewletUpdate])
 
-  expect(queueCommands).toHaveBeenCalledWith(uid, [], false)
-  expect(result).toStrictEqual([
-    ['Viewlet.setFocusContext', 5, 12, 0, 5, 'Editor'],
-    ['Viewlet.commitPending', uid, 17],
-  ])
+  expect(queueCommands).not.toHaveBeenCalled()
+  expect(result).toStrictEqual([['Viewlet.setFocusContext', 5, 12, 0, 5, 'Editor']])
   await jest.advanceTimersByTimeAsync(60)
   expect(mockRpc.invocations).toStrictEqual([['Viewlet.dispose', 4]])
 })
@@ -146,7 +144,7 @@ test('render2 applies a content update of a mounted main area directly when no e
   RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': queueCommands } }))
   const uid = 1004
   const oldState = ensureActiveGroup({ ...createDefaultState(), initial: false, uid }, 'file:///test.txt')
-  const newState = { ...oldState, width: oldState.width + 10 }
+  const newState = { ...oldState, tabHeight: oldState.tabHeight + 10 }
   const expectedCommands = ApplyRender.applyRender(oldState, newState, Diff.diff(oldState, newState))
   MainAreaStates.set(uid, oldState, newState)
 
@@ -222,4 +220,54 @@ test('render2 commits the first render of a main area even when it is mounted', 
 
   expect(queueCommands).toHaveBeenCalledWith(uid, expect.any(Array), false)
   expect(result).toStrictEqual([['Viewlet.commitPending', uid, 29]])
+})
+
+test('render2 does not queue a transaction for a new layout object that renders the same', async () => {
+  const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[], _applyIfMounted: boolean) => 1)
+  RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': queueCommands } }))
+  const uid = 1008
+  const oldState = ensureActiveGroup({ ...createDefaultState(), initial: false, uid }, 'file:///test.txt')
+  const newState = { ...oldState, layout: { ...oldState.layout } }
+  MainAreaStates.set(uid, oldState, newState)
+
+  await Render2.render2(uid, [DiffType.RenderCss, DiffType.RenderIncremental])
+
+  const queuedTypes = queueCommands.mock.calls.flatMap(([, commands]) => (commands as readonly (readonly unknown[])[]).map((command) => command[0]))
+  expect(queuedTypes).not.toContain('Viewlet.setCss')
+  expect(queuedTypes).not.toContain('Viewlet.setPatches')
+})
+
+test('render2 sends css again when the css of a mounted main area changes', async () => {
+  const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[], _applyIfMounted: boolean) => 1)
+  RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': queueCommands } }))
+  const uid = 1009
+  const oldState = ensureActiveGroup({ ...createDefaultState(), initial: false, uid }, 'file:///test.txt')
+  const newState = { ...oldState, dragOverlay: { height: 10, width: 10, x: 0, y: 0 } }
+  MainAreaStates.set(uid, oldState, newState)
+
+  await Render2.render2(uid, [DiffType.RenderCss])
+
+  expect(queueCommands.mock.calls[0]?.[1]).toContainEqual(expect.arrayContaining(['Viewlet.setCss', uid]))
+  expect(queueCommands.mock.calls[0]?.[2]).toBe(true)
+})
+
+test('render2 sends css on the first render of a view that is disposed and created again', async () => {
+  const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[], _applyIfMounted: boolean) => 1)
+  RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': queueCommands } }))
+  const uid = 1010
+  const renderFirstTime = async (): Promise<readonly unknown[]> => {
+    const { newState } = MainAreaStates.get(uid)
+    MainAreaStates.set(uid, newState, ensureActiveGroup({ ...newState, initial: false }, 'file:///test.txt'))
+    return Render2.render2(uid, [])
+  }
+  Create.create(uid, 'file:///workspace', 0, 0, 800, 600, 0, '', 35)
+  await renderFirstTime()
+  expect(queueCommands.mock.calls[0]?.[1]).toContainEqual(expect.arrayContaining(['Viewlet.setCss', uid]))
+
+  MainAreaStates.dispose(uid)
+  Create.create(uid, 'file:///workspace', 0, 0, 800, 600, 0, '', 35)
+  queueCommands.mockClear()
+  await renderFirstTime()
+  expect(queueCommands).toHaveBeenCalledTimes(1)
+  expect(queueCommands.mock.calls[0]?.[1]).toContainEqual(expect.arrayContaining(['Viewlet.setCss', uid]))
 })

@@ -7,7 +7,7 @@ export const skip = 1
 export const test: Test = async ({ Command, Editor, expect, Extension, Locator, Main, Workspace }) => {
   // arrange
   const extensionUri = import.meta.resolve('../fixtures/read-file-error')
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
   const prefix = 'extension-host://xyz://'
   await Workspace.setUri(prefix)
   await Main.openUri(`${prefix}/test.txt`)

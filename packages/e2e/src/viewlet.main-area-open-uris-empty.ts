@@ -1,5 +1,31 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
+interface MainAreaTab {
+  readonly errorMessage?: string
+  readonly id: number
+  readonly loadingState?: string
+  readonly path: string
+  readonly uri: string
+}
+
+interface MainAreaGroup {
+  readonly activeTabId?: number
+  readonly direction?: number | string
+  readonly id: number
+  readonly isEmpty?: boolean
+  readonly isFocused: boolean
+  readonly size: number
+  readonly tabs: readonly MainAreaTab[]
+}
+
+interface MainAreaState {
+  readonly layout: {
+    readonly direction: number | string
+    readonly activeGroupId?: number
+    readonly groups: readonly MainAreaGroup[]
+  }
+}
+
 export const name = 'viewlet.main-area-open-uris-empty'
 
 const assert = (condition: boolean, message: string): void => {
@@ -18,11 +44,7 @@ export const test: Test = async ({ Command, FileSystem }) => {
   await Command.execute('MainArea.create', uid, '', 0, 0, 800, 600, 0, tmpDir)
   await Command.execute('MainArea.openUris', uid, [])
 
-  const savedState: {
-    readonly layout: {
-      readonly groups: readonly { readonly activeTabId: number; readonly tabs: readonly { readonly id: number; readonly uri: string }[] }[]
-    }
-  } = await Command.execute('MainArea.saveState', uid)
+  const savedState: MainAreaState = await Command.execute<MainAreaState>('MainArea.saveState', uid)
   const groupCount = savedState.layout.groups.length
   const tabCount = savedState.layout.groups.reduce((sum, group) => sum + group.tabs.length, 0)
 

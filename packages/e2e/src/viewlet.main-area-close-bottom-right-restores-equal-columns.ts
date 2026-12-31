@@ -22,7 +22,12 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, W
   await Main.openUri(rightFile)
   await Main.splitDown()
 
-  const { actual: width } = await Command.execute('TestFrameWork.checkConditionError', 'toHaveJSProperty', Locator('.Main'), { key: 'clientWidth' })
+  const { actual: width } = await Command.execute<{ readonly actual: number }>(
+    'TestFrameWork.checkConditionError',
+    'toHaveJSProperty',
+    Locator('.Main'),
+    { key: 'clientWidth' },
+  )
   const groups = Locator('.EditorGroup')
   const firstGroup = groups.nth(0)
   const secondGroup = groups.nth(1)

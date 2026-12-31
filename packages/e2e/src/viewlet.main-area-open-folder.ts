@@ -1,5 +1,31 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
+interface MainAreaTab {
+  readonly errorMessage?: string
+  readonly id: number
+  readonly loadingState?: string
+  readonly path: string
+  readonly uri: string
+}
+
+interface MainAreaGroup {
+  readonly activeTabId?: number
+  readonly direction?: number | string
+  readonly id: number
+  readonly isEmpty?: boolean
+  readonly isFocused: boolean
+  readonly size: number
+  readonly tabs: readonly MainAreaTab[]
+}
+
+interface MainAreaState {
+  readonly layout: {
+    readonly direction: number | string
+    readonly activeGroupId?: number
+    readonly groups: readonly MainAreaGroup[]
+  }
+}
+
 export const name = 'viewlet.main-area-open-folder'
 // The scenario requires the integrated editor and workspace fixture.
 export const skip = 1
@@ -24,7 +50,7 @@ export const test: Test = async ({ Command, FileSystem, Workspace }) => {
     uri: folderPath,
   })
 
-  const savedState = await Command.execute('MainArea.saveState', uid)
+  const savedState = await Command.execute<MainAreaState>('MainArea.saveState', uid)
   const { groups } = savedState.layout
   assert(groups.length === 1, `Expected 1 group, got ${groups.length}`)
 

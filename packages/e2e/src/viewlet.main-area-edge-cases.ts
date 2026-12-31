@@ -1,5 +1,31 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
+interface MainAreaTab {
+  readonly errorMessage?: string
+  readonly id: number
+  readonly loadingState?: string
+  readonly path: string
+  readonly uri: string
+}
+
+interface MainAreaGroup {
+  readonly activeTabId?: number
+  readonly direction?: number | string
+  readonly id: number
+  readonly isEmpty?: boolean
+  readonly isFocused: boolean
+  readonly size: number
+  readonly tabs: readonly MainAreaTab[]
+}
+
+interface MainAreaState {
+  readonly layout: {
+    readonly direction: number | string
+    readonly activeGroupId?: number
+    readonly groups: readonly MainAreaGroup[]
+  }
+}
+
 export const name = 'viewlet.main-area-edge-cases'
 // The scenario requires the integrated editor and workspace fixture.
 export const skip = true
@@ -30,12 +56,12 @@ export const test: Test = async ({ Command, FileSystem }) => {
     uri: file1,
   })
 
-  const savedState1 = await Command.execute('MainArea.saveState', uid)
+  const savedState1 = await Command.execute<MainAreaState>('MainArea.saveState', uid)
   assert(savedState1.layout.groups.length === 1, `Expected 1 group, got ${savedState1.layout.groups.length}`)
   assert(savedState1.layout.groups[0].tabs.length === 1, `Expected 1 tab, got ${savedState1.layout.groups[0].tabs.length}`)
 
   await Command.execute('MainArea.handleClickCloseTab', uid, '0', '0')
-  const savedState2 = await Command.execute('MainArea.saveState', uid)
+  const savedState2 = await Command.execute<MainAreaState>('MainArea.saveState', uid)
   assert(savedState2.layout.groups[0].tabs.length === 0, `Expected 0 tabs, got ${savedState2.layout.groups[0].tabs.length}`)
   assert(savedState2.layout.groups[0].activeTabId === undefined, 'Active tab should be undefined when no tabs')
 
@@ -45,7 +71,7 @@ export const test: Test = async ({ Command, FileSystem }) => {
     uri: file2,
   })
 
-  const savedState3 = await Command.execute('MainArea.saveState', uid)
+  const savedState3 = await Command.execute<MainAreaState>('MainArea.saveState', uid)
   assert(savedState3.layout.groups[0].tabs.length === 1, `Expected 1 tab, got ${savedState3.layout.groups[0].tabs.length}`)
   assert(savedState3.layout.groups[0].activeTabId === savedState3.layout.groups[0].tabs[0].id, 'Active tab should be first tab')
 
@@ -61,15 +87,17 @@ export const test: Test = async ({ Command, FileSystem }) => {
     uri: file2,
   })
 
-  const savedState4 = await Command.execute('MainArea.saveState', uid)
+  const savedState4 = await Command.execute<MainAreaState>('MainArea.saveState', uid)
   assert(savedState4.layout.groups[0].tabs.length === 2, `Expected 2 tabs, got ${savedState4.layout.groups[0].tabs.length}`)
   const tab2 = savedState4.layout.groups[0].tabs.find((t) => t.path === file2)
-  assert(tab2 !== undefined, 'Tab with file2 should exist')
+  if (tab2 === undefined) {
+    throw new Error('Tab with file2 should exist')
+  }
   assert(savedState4.layout.groups[0].activeTabId === tab2.id, 'Active tab should be file2')
 
   await Command.execute('MainArea.handleClickCloseTab', uid, '0', '0')
   await Command.execute('MainArea.handleClickCloseTab', uid, '0', '0')
-  const savedState5 = await Command.execute('MainArea.saveState', uid)
+  const savedState5 = await Command.execute<MainAreaState>('MainArea.saveState', uid)
   assert(savedState5.layout.groups[0].tabs.length === 0, `Expected 0 tabs, got ${savedState5.layout.groups[0].tabs.length}`)
 
   await Command.execute('MainArea.openUri', uid, {
@@ -78,7 +106,7 @@ export const test: Test = async ({ Command, FileSystem }) => {
     uri: file1,
   })
 
-  const savedState6 = await Command.execute('MainArea.saveState', uid)
+  const savedState6 = await Command.execute<MainAreaState>('MainArea.saveState', uid)
   assert(savedState6.layout.groups[0].tabs.length === 1, `Expected 1 tab, got ${savedState6.layout.groups[0].tabs.length}`)
   assert(savedState6.layout.groups[0].activeTabId === savedState6.layout.groups[0].tabs[0].id, 'Active tab should be first tab')
 }

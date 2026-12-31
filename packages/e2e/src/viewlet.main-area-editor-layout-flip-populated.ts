@@ -23,10 +23,20 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, S
     await expect(firstEditor).toBeVisible()
     const secondEditor = groups.nth(1).locator('.Editor')
     await expect(secondEditor).toBeVisible()
-    const { actual: width } = await Command.execute('TestFrameWork.checkConditionError', 'toHaveJSProperty', Locator('.Main'), { key: 'clientWidth' })
-    const { actual: height } = await Command.execute('TestFrameWork.checkConditionError', 'toHaveJSProperty', Locator('.Main'), {
-      key: 'clientHeight',
-    })
+    const { actual: width } = await Command.execute<{ readonly actual: number }>(
+      'TestFrameWork.checkConditionError',
+      'toHaveJSProperty',
+      Locator('.Main'),
+      { key: 'clientWidth' },
+    )
+    const { actual: height } = await Command.execute<{ readonly actual: number }>(
+      'TestFrameWork.checkConditionError',
+      'toHaveJSProperty',
+      Locator('.Main'),
+      {
+        key: 'clientHeight',
+      },
+    )
     for (let flip = 0; flip < 4; flip++) {
       await Command.execute('Main.flipEditorLayout')
       const horizontal = flip % 2 === 1

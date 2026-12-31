@@ -30,7 +30,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main })
   await expect(sashCorner).toHaveCount(1)
 
   const getProperty = async (locator: unknown, key: string): Promise<number> => {
-    const { actual } = await Command.execute('TestFrameWork.checkConditionError', 'toHaveJSProperty', locator, { key })
+    const { actual } = await Command.execute<{ readonly actual: number }>('TestFrameWork.checkConditionError', 'toHaveJSProperty', locator, { key })
     return actual
   }
 

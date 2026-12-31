@@ -14,7 +14,7 @@ const webviewUri = 'file:///tmp/lvce-vscode-webviews/1/Claude Code.vscode-webvie
 test('openUri uses the explicit title as the tab label instead of the uri label', async () => {
   using rpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
     'Viewlet.focusSelector': async () => {},
   })
   const state = await openUri(createDefaultState(), {
@@ -40,7 +40,7 @@ test('openUri derives the tab label from the uri without an explicit title', asy
 test('reopening a tab keeps its explicit title', async () => {
   using rpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
     'Viewlet.focusSelector': async () => {},
   })
   const first = await openUri(createDefaultState(), {

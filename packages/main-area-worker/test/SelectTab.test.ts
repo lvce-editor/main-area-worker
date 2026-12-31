@@ -1084,6 +1084,7 @@ test('selectTab should handle tabs with paths and languages', async () => {
             loadingState: 3,
             title: 'index.html',
             uri: '/path/to/index.html',
+            viewletModuleId: 'Editor',
           },
         ],
       },

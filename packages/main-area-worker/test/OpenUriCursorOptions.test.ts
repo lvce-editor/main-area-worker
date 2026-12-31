@@ -12,7 +12,7 @@ afterEach(() => {
 test.each([true, false])('opens at the requested position with shouldFocus=%s', async (shouldFocus) => {
   using rpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
     'Viewlet.executeViewletCommand': async () => {},
     'Viewlet.focusSelector': async () => {},
   })
@@ -34,7 +34,7 @@ test.each([true, false])('opens at the requested position with shouldFocus=%s', 
   // Cursor navigation options stay in the main area, while focus reaches the viewlet load context.
   expect(rpc.invocations.find(([method]) => method === 'Layout.createViewlet')).toStrictEqual([
     'Layout.createViewlet',
-    'editor.text',
+    'Editor',
     expect.any(Number),
     expect.any(Number),
     expect.any(Object),
@@ -46,7 +46,7 @@ test.each([true, false])('opens at the requested position with shouldFocus=%s', 
 test('moves the cursor in a reused tab without creating another editor', async () => {
   using rpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
     'Viewlet.executeViewletCommand': async () => {},
     'Viewlet.focusSelector': async () => {},
   })
@@ -68,7 +68,7 @@ test('moves the cursor in a reused tab without creating another editor', async (
 test('defaults object options to focus and lets shouldFocus override legacy focus', async () => {
   using rpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
     'Viewlet.focusSelector': async () => {},
   })
   const first = await openUri(createDefaultState(), { uri: 'file:///workspace/first.txt' })
@@ -95,7 +95,7 @@ test('does not position an editor when opening fails', async () => {
     'Layout.createViewlet': async () => {
       throw new Error('load failed')
     },
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
   })
   const state = await openUri(createDefaultState(), {
     initialCursorPosition: { columnIndex: 0, rowIndex: 1 },
@@ -109,7 +109,7 @@ test('does not position an editor when opening fails', async () => {
 test('highlights problems in the exact new or reused tab without focusing it', async () => {
   using rpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
     'Viewlet.executeViewletCommand': async () => {},
     'Viewlet.focusSelector': async () => {},
   })
@@ -135,7 +135,7 @@ test('highlights problems in the exact new or reused tab without focusing it', a
 test.each([true, false])('applies a definition range to an existing tab, active=%s', async (active) => {
   using rpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
     'Viewlet.executeViewletCommand': async () => {},
     'Viewlet.focusSelector': async () => {},
   })
@@ -158,7 +158,7 @@ test.each([true, false])('applies a definition range to an existing tab, active=
 test.each([true, false])('applies a selections array to an existing tab, active=%s', async (active) => {
   using rpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
     'Viewlet.executeViewletCommand': async () => {},
     'Viewlet.focusSelector': async () => {},
   })
@@ -186,7 +186,7 @@ test.each([
 ])('preserves a reused selection without a complete destination: %j', async (destination) => {
   using rpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
     'Viewlet.executeViewletCommand': async () => {},
     'Viewlet.focusSelector': async () => {},
   })

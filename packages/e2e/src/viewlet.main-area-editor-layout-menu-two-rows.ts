@@ -20,13 +20,18 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, T
   await TitleBarMenuBar.handleKeyArrowDown()
   const editorLayoutMenuItem = Locator('#Menu-0 .MenuItem', { hasText: 'Editor Layout' })
   await expect(editorLayoutMenuItem).toBeVisible()
-  await Command.execute('TitleBar.handleMenuClick', 0, 4)
+  await TitleBarMenuBar.handleMenuClick(0, 4)
   const matchingMenuItems = Locator('#Menu-1 .MenuItem', { hasText: 'Two Rows' })
   const menuItem = matchingMenuItems.nth(0)
   await expect(menuItem).toBeVisible()
-  await Command.execute('TitleBar.handleMenuClick', 1, 11)
+  await TitleBarMenuBar.handleMenuClick(1, 11)
 
-  const { actual: height } = await Command.execute('TestFrameWork.checkConditionError', 'toHaveJSProperty', Locator('.Main'), { key: 'clientHeight' })
+  const { actual: height } = await Command.execute<{ readonly actual: number }>(
+    'TestFrameWork.checkConditionError',
+    'toHaveJSProperty',
+    Locator('.Main'),
+    { key: 'clientHeight' },
+  )
   const groups = Locator('.EditorGroup')
   const firstGroup = groups.nth(0)
   const secondGroup = groups.nth(1)

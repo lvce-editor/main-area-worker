@@ -23,4 +23,6 @@ export interface Tab {
   readonly title: string
   readonly uri?: string
   readonly uriTitle?: string
+  // The viewlet that shows the editor input, undefined until it has been resolved.
+  readonly viewletModuleId?: string
 }

@@ -56,6 +56,7 @@ export const ensureActiveGroup = (
             title,
             uri,
             uriTitle: getUriTitle(uri, homeDirUri),
+            viewletModuleId: undefined,
           }
         })
         return {

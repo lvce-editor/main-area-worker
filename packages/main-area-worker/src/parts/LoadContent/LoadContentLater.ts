@@ -44,7 +44,7 @@ const loadRestoredTab = async (context: AsyncCommandContext<MainAreaState>, tab:
     if (!moduleId) {
       throw new Error('Could not determine editor type for this URI')
     }
-    const latestState = context.getState()
+    const latestState = await context.updateState((current) => updateTab(current, tab.id, { viewletModuleId: moduleId }))
     const location = findTabById(latestState, tab.id)!
     const bounds = getSelectedTabBounds(latestState, location.groupId)
     await createViewletContent(moduleId, tab.editorUid, tab.id, bounds, tab.uri!, [{ focus: false }], state.applicationId)

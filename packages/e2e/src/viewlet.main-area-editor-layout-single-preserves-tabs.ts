@@ -1,5 +1,28 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
+interface SavedTab {
+  readonly id: number
+  readonly uri?: string
+}
+
+interface SavedGroup {
+  readonly activeTabId?: number
+  readonly direction?: number
+  readonly id: number
+  readonly isEmpty: boolean
+  readonly isFocused: boolean
+  readonly size: number
+  readonly tabs: readonly SavedTab[]
+}
+
+interface SavedState {
+  readonly layout: {
+    readonly activeGroupId: number
+    readonly direction: number
+    readonly groups: readonly SavedGroup[]
+  }
+}
+
 export const name = 'viewlet.main-area-editor-layout-single-preserves-tabs'
 // The scenario requires the full editor layout and its editor groups.
 export const skip = 1
@@ -23,7 +46,7 @@ export const test: Test = async ({ Command, FileSystem }) => {
   await Command.execute('MainArea.openUri', uid, { uri: file1 })
   await Command.execute('MainArea.openUri', uid, { uri: file2 })
   await Command.execute('MainArea.setEditorLayoutSingle', uid)
-  const savedState = await Command.execute('MainArea.saveState', uid)
+  const savedState = await Command.execute<SavedState>('MainArea.saveState', uid)
 
   assert(savedState.layout.groups.length === 1, `Expected 1 group, got ${savedState.layout.groups.length}`)
   assert(savedState.layout.groups[0].tabs.length === 2, `Expected 2 tabs, got ${savedState.layout.groups[0].tabs.length}`)

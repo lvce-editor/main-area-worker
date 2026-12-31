@@ -19,7 +19,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await expect(warning).toContainText('Configure Limit')
 
   const getProperty = async (locator: ReturnType<typeof Locator>, key: string): Promise<number> => {
-    const { actual } = await Command.execute('TestFrameWork.checkConditionError', 'toHaveJSProperty', locator, { key })
+    const { actual } = await Command.execute<{ readonly actual: number }>('TestFrameWork.checkConditionError', 'toHaveJSProperty', locator, { key })
     return actual
   }
   const paneWidth = await getProperty(warning, 'clientWidth')

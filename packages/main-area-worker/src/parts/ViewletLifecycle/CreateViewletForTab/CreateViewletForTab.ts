@@ -9,16 +9,17 @@ Can be called eagerly when tab is opened - the viewlet loads in the background.
 */
 export const createViewletForTab = (state: MainAreaState, tabId: number, viewletModuleId: string, bounds: Bounds): MainAreaState => {
   const tab = findTab(state, tabId)
+  if (!tab) {
+    return state
+  }
   // Restored tabs can be marked as loaded before the renderer is recreated.
-  if (!tab || tab.editorUid !== -1) {
+  const needsEditorUid = tab.editorUid === -1
+  if (!needsEditorUid && tab.viewletModuleId === viewletModuleId) {
     return state
   }
 
-  const editorUid = Id.create()
-
-  const newState = updateTab(state, tabId, {
-    editorUid,
+  return updateTab(state, tabId, {
+    viewletModuleId,
+    ...(needsEditorUid && { editorUid: Id.create() }),
   })
-
-  return newState
 }

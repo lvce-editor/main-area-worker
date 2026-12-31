@@ -12,6 +12,7 @@ const isSetupInvocation = ([command]: readonly unknown[]): boolean =>
     'Preferences.get',
     'Viewlet.getTitle',
     'Viewlet.getActionsUid',
+    'Layout.handleActiveEditorChange',
     'Layout.renderMainAreaPending',
     'Viewlet.runLoadContentLater',
   ].every((method) => method !== command)
@@ -116,7 +117,7 @@ test('openUri should create a preview tab when requested', async () => {
 test('openUri should pass editor context to the created viewlet', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
     'Viewlet.focusSelector': async () => {},
   })
   const editorContext = {
@@ -134,7 +135,7 @@ test('openUri should pass editor context to the created viewlet', async () => {
 
   expect(mockRpc.invocations).toContainEqual([
     'Layout.createViewlet',
-    'editor.text',
+    'Editor',
     expect.any(Number),
     expect.any(Number),
     { height: -35, width: 0, x: 0, y: 35 },
@@ -193,7 +194,7 @@ test('openUri should replace active preview tab instead of adding a new tab', as
 test('openUri should replace a preview with a new tab identity and matching editor input', async () => {
   using _mockRpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
     'Viewlet.dispose': async () => {},
   })
   const state: MainAreaState = {
@@ -270,7 +271,7 @@ test('openUri should dispose the replaced preview editor and create a new one', 
   using mockRpc = RendererWorker.registerMockRpc({
     'FileSystem.stat': async () => 1,
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
     'Viewlet.dispose': async () => {},
   })
   const state: MainAreaState = {
@@ -314,7 +315,7 @@ test('openUri should dispose the replaced preview editor and create a new one', 
   expect(mockRpc.invocations).toContainEqual(['Viewlet.dispose', 42])
   expect(mockRpc.invocations).toContainEqual([
     'Layout.createViewlet',
-    'editor.text',
+    'Editor',
     tab.editorUid,
     tab.id,
     { height: -35, width: 0, x: 0, y: 35 },
@@ -588,7 +589,7 @@ test('openUri should validate options parameter', async () => {
 test('openUri should calculate bounds with correct TAB_HEIGHT offset', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
   })
 
   const state: MainAreaState = {
@@ -613,7 +614,7 @@ test('openUri should calculate bounds with correct TAB_HEIGHT offset', async () 
     ['Layout.getModuleId', 'file:///path/to/file.ts', null, true],
     [
       'Layout.createViewlet',
-      'editor.text',
+      'Editor',
       tab.editorUid,
       tab.id,
       { height: 565, width: 800, x: 100, y: 235 },
@@ -626,7 +627,7 @@ test('openUri should calculate bounds with correct TAB_HEIGHT offset', async () 
 test('openUri should create viewlet for new tab', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
   })
 
   const state: MainAreaState = createDefaultState()
@@ -644,7 +645,7 @@ test('openUri should create viewlet for new tab', async () => {
     ['Layout.getModuleId', 'file:///path/to/file.ts', null, true],
     [
       'Layout.createViewlet',
-      'editor.text',
+      'Editor',
       tab.editorUid,
       tab.id,
       { height: -35, width: 0, x: 0, y: 35 },
@@ -675,7 +676,7 @@ test('openUri should not create viewlet when getViewletModuleId returns undefine
 test('openUri should assign valid editorUid after viewlet creation', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
   })
 
   const state: MainAreaState = createDefaultState()
@@ -697,7 +698,7 @@ test('openUri should assign valid editorUid after viewlet creation', async () =>
     ['Layout.getModuleId', 'file:///path/to/file.ts', null, true],
     [
       'Layout.createViewlet',
-      'editor.text',
+      'Editor',
       tab.editorUid,
       tab.id,
       { height: -35, width: 0, x: 0, y: 35 },
@@ -710,7 +711,7 @@ test('openUri should assign valid editorUid after viewlet creation', async () =>
 test('openUri should pass correct parameters to createViewlet', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
   })
 
   const state: MainAreaState = {
@@ -733,7 +734,7 @@ test('openUri should pass correct parameters to createViewlet', async () => {
     ['Layout.getModuleId', 'file:///path/to/test.js', null, true],
     [
       'Layout.createViewlet',
-      'editor.text',
+      'Editor',
       tab.editorUid,
       tab.id,
       { height: 765, width: 1000, x: 50, y: 135 },
@@ -746,7 +747,7 @@ test('openUri should pass correct parameters to createViewlet', async () => {
 test('openUri should switch viewlet from previous tab to new tab', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
   })
 
   const state: MainAreaState = {
@@ -795,7 +796,7 @@ test('openUri should switch viewlet from previous tab to new tab', async () => {
     ['Layout.getModuleId', 'file:///path/to/new.ts', null, true],
     [
       'Layout.createViewlet',
-      'editor.text',
+      'Editor',
       tab.editorUid,
       tab.id,
       { height: -35, width: 0, x: 0, y: 35 },
@@ -808,7 +809,7 @@ test('openUri should switch viewlet from previous tab to new tab', async () => {
 test('openUri should handle bounds calculation with different main area dimensions', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
   })
 
   const state: MainAreaState = {
@@ -831,7 +832,7 @@ test('openUri should handle bounds calculation with different main area dimensio
     ['Layout.getModuleId', 'file:///large-screen.ts', null, true],
     [
       'Layout.createViewlet',
-      'editor.text',
+      'Editor',
       tab.editorUid,
       tab.id,
       { height: 1045, width: 1920, x: 0, y: 35 },
@@ -880,7 +881,7 @@ test('openUri should load and set file icon for new tab', async () => {
   const { IconThemeWorker } = await import('@lvce-editor/rpc-registry')
   using mockRpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
   })
 
   using mockIconRpc = IconThemeWorker.registerMockRpc({
@@ -906,7 +907,7 @@ test('openUri should load and set file icon for new tab', async () => {
     ['Layout.getModuleId', 'file:///path/to/file.ts', null, true],
     [
       'Layout.createViewlet',
-      'editor.text',
+      'Editor',
       tab.editorUid,
       tab.id,
       { height: -35, width: 0, x: 0, y: 35 },
@@ -955,7 +956,7 @@ test('openUri should update fileIconCache with loaded icon', async () => {
   const { IconThemeWorker } = await import('@lvce-editor/rpc-registry')
   using mockRpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
   })
 
   using mockIconRpc = IconThemeWorker.registerMockRpc({
@@ -980,7 +981,7 @@ test('openUri should update fileIconCache with loaded icon', async () => {
     ['Layout.getModuleId', 'file:///path/to/file.txt', null, true],
     [
       'Layout.createViewlet',
-      'editor.text',
+      'Editor',
       tab.editorUid,
       tab.id,
       { height: -35, width: 0, x: 0, y: 35 },
@@ -995,7 +996,7 @@ test('openUri should handle icon loading failure gracefully', async () => {
   const { IconThemeWorker } = await import('@lvce-editor/rpc-registry')
   using mockRpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
   })
 
   using mockIconRpc = IconThemeWorker.registerMockRpc({
@@ -1022,7 +1023,7 @@ test('openUri should handle icon loading failure gracefully', async () => {
     ['Layout.getModuleId', 'file:///path/to/file.ts', null, true],
     [
       'Layout.createViewlet',
-      'editor.text',
+      'Editor',
       tab.editorUid,
       tab.id,
       { height: -35, width: 0, x: 0, y: 35 },
@@ -1073,8 +1074,8 @@ test('openUri should handle race condition when second call starts while first a
   expect(getModuleIdCallCount).toBe(2)
 
   // Resolve in reverse order (second request finishes first)
-  getModuleIdPromises[1].resolve('editor.text')
-  getModuleIdPromises[0].resolve('editor.text')
+  getModuleIdPromises[1].resolve('Editor')
+  getModuleIdPromises[0].resolve('Editor')
 
   const [_result1, result2] = await Promise.all([promise1, promise2])
 
@@ -1114,7 +1115,7 @@ test('openUri should not create duplicate tabs when the same URI is opened simul
   const promise1 = openUri(state, 'file:///path/to/file.ts')
   const promise2 = openUri(state, 'file:///path/to/file.ts')
 
-  moduleIdPromise.resolve('editor.text')
+  moduleIdPromise.resolve('Editor')
 
   const [result1, result2] = await Promise.all([promise1, promise2])
 
@@ -1137,7 +1138,7 @@ test('openUri should handle race condition when second call starts while first a
 
   using mockRpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
     'Viewlet.executeViewletCommand': async () => {},
     'Viewlet.focusSelector': async () => {},
   })
@@ -1236,7 +1237,7 @@ test('openUri should handle multiple simultaneous calls without losing tabs', as
 
   // Resolve all in order
   for (const deferred of getModuleIdResolvers) {
-    deferred.resolve('editor.text')
+    deferred.resolve('Editor')
   }
 
   const results = await Promise.all(promises)
@@ -1332,8 +1333,8 @@ test('openUri should preserve existing tabs when race condition occurs', async (
   await bothCallsWaiting.promise
 
   // Resolve in reverse order
-  moduleIdResolvers[1].resolve('editor.text')
-  moduleIdResolvers[0].resolve('editor.text')
+  moduleIdResolvers[1].resolve('Editor')
+  moduleIdResolvers[0].resolve('Editor')
 
   const [_result1, result2] = await Promise.all([promise1, promise2])
 
@@ -1375,7 +1376,7 @@ test('openUri should handle race condition with createViewlet delays', async () 
       }
       return deferred.promise
     },
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
     'Viewlet.executeViewletCommand': async () => {},
   })
 

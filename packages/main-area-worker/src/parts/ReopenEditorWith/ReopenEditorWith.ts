@@ -125,6 +125,7 @@ export const reopenEditorWith = async (context: AsyncCommandContext<MainAreaStat
     fileSize,
     largeFileLimit: undefined,
     loadingState: fileSize === undefined ? undefined : LoadingState.Large,
+    viewletModuleId,
   })
   if (fileSize !== undefined) {
     await context.updateState(() => resetState)

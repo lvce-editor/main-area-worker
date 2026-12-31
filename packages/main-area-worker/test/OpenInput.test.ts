@@ -16,6 +16,7 @@ const isSetupInvocation = ([command]: readonly unknown[]): boolean =>
     'Preferences.get',
     'Viewlet.getTitle',
     'Viewlet.getActionsUid',
+    'Layout.handleActiveEditorChange',
     'Layout.renderMainAreaPending',
     'Viewlet.runLoadContentLater',
   ].every((method) => method !== command)

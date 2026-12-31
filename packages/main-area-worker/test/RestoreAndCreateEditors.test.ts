@@ -141,7 +141,7 @@ test('restoreAndCreateEditors should process only active tabs', async () => {
 
   using _mockRpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async (uri: string) => (uri.includes('file2') ? 'editor.text' : null),
+    'Layout.getModuleId': async (uri: string) => (uri.includes('file2') ? 'Editor' : null),
   })
 
   const result = await restoreAndCreateEditors(initialState, restoredLayout)
@@ -180,7 +180,7 @@ test('restoreAndCreateEditors should preserve existing editorUid', async () => {
 
   using _mockRpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
   })
 
   const result = await restoreAndCreateEditors(initialState, restoredLayout)
@@ -237,7 +237,7 @@ test('restoreAndCreateEditors should handle multiple groups', async () => {
 
   using _mockRpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
   })
 
   const result = await restoreAndCreateEditors(initialState, restoredLayout)
@@ -335,7 +335,7 @@ test('restoreAndCreateEditors should maintain group structure', async () => {
 
   using mockRpc = RendererWorker.registerMockRpc({
     'Layout.createViewlet': async () => {},
-    'Layout.getModuleId': async () => 'editor.text',
+    'Layout.getModuleId': async () => 'Editor',
   })
 
   const result = await restoreAndCreateEditors(initialState, restoredLayout)
@@ -345,7 +345,7 @@ test('restoreAndCreateEditors should maintain group structure', async () => {
     ['Layout.getModuleId', 'file:///file2.ts'],
     [
       'Layout.createViewlet',
-      'editor.text',
+      'Editor',
       expect.any(Number),
       1,
       { height: expect.any(Number), width: expect.any(Number), x: expect.any(Number), y: expect.any(Number) },
@@ -355,7 +355,7 @@ test('restoreAndCreateEditors should maintain group structure', async () => {
     ['Viewlet.getActionsUid', expect.any(Number)],
     [
       'Layout.createViewlet',
-      'editor.text',
+      'Editor',
       expect.any(Number),
       2,
       { height: expect.any(Number), width: expect.any(Number), x: expect.any(Number), y: expect.any(Number) },

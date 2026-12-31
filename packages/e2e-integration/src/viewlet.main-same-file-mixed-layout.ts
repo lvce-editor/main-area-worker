@@ -9,9 +9,10 @@ export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Wo
   await Workspace.setUri(tmpDir)
   await Main.openUri(uri)
   await Main.splitRight()
+  // The layout has two levels, so add all columns before splitting one of them into rows.
+  await Main.splitRight()
   await Main.splitDown()
   await Main.openUri({ reuseExisting: false, uri })
-  await Main.splitRight()
   const editors = Locator('.Editor')
 
   await Editor.setCursor(0, 3)

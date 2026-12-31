@@ -7,8 +7,18 @@ export const test: Test = async ({ Command, expect, Locator, Main }) => {
   await Command.execute('Main.setEditorLayoutTwoRowsRight')
   const groups = Locator('.EditorGroup')
   const nested = Locator('.Main .EditorGroupsContainer .EditorGroupsContainer')
-  const { actual: width } = await Command.execute('TestFrameWork.checkConditionError', 'toHaveJSProperty', Locator('.Main'), { key: 'clientWidth' })
-  const { actual: height } = await Command.execute('TestFrameWork.checkConditionError', 'toHaveJSProperty', Locator('.Main'), { key: 'clientHeight' })
+  const { actual: width } = await Command.execute<{ readonly actual: number }>(
+    'TestFrameWork.checkConditionError',
+    'toHaveJSProperty',
+    Locator('.Main'),
+    { key: 'clientWidth' },
+  )
+  const { actual: height } = await Command.execute<{ readonly actual: number }>(
+    'TestFrameWork.checkConditionError',
+    'toHaveJSProperty',
+    Locator('.Main'),
+    { key: 'clientHeight' },
+  )
   for (let flip = 0; flip < 4; flip++) {
     await Command.execute('Main.flipEditorLayout')
     const horizontal = flip % 2 === 1

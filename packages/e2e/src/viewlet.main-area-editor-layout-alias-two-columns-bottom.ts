@@ -1,5 +1,28 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
+interface SavedTab {
+  readonly id: number
+  readonly uri?: string
+}
+
+interface SavedGroup {
+  readonly activeTabId?: number
+  readonly direction?: number
+  readonly id: number
+  readonly isEmpty: boolean
+  readonly isFocused: boolean
+  readonly size: number
+  readonly tabs: readonly SavedTab[]
+}
+
+interface SavedState {
+  readonly layout: {
+    readonly activeGroupId: number
+    readonly direction: number
+    readonly groups: readonly SavedGroup[]
+  }
+}
+
 export const name = 'viewlet.main-area-editor-layout-alias-two-columns-bottom'
 // The scenario requires the full editor layout and its editor groups.
 export const skip = 1
@@ -15,7 +38,7 @@ export const test: Test = async ({ Command, FileSystem }) => {
   const uid = 9039
   await Command.execute('MainArea.create', uid, '', 0, 0, 800, 600, 0, tmpDir)
   await Command.execute('MainArea.setEditorLayoutTwoColumnsBottom', uid)
-  const savedState = await Command.execute('MainArea.saveState', uid)
+  const savedState = await Command.execute<SavedState>('MainArea.saveState', uid)
 
   assert(savedState.layout.direction === 2, `Expected vertical layout, got ${savedState.layout.direction}`)
   assert(savedState.layout.groups.map((group) => group.direction).join(',') === ',1,1', 'Expected two columns bottom')

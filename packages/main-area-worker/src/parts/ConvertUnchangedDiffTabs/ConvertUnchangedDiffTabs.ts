@@ -144,6 +144,7 @@ export const convertDiffTabToEditor = async (context: AsyncCommandContext<MainAr
     title: PathDisplay.getLabel(item.uri),
     uri: item.uri,
     uriTitle: getUriTitle(item.uri, homeDirUri),
+    viewletModuleId,
     ...(hasViewlet && { loadingState: undefined }),
   })
   if (!viewletModuleId || !hasViewlet) {

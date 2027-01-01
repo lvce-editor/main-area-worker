@@ -19,7 +19,7 @@ export const test: Test = async ({ Command, Editor, expect, Extension, FileSyste
   }
 
   const extensionUri = import.meta.resolve('../fixtures/reopen-editor-media-preview')
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
 
   const tmpDir = await FileSystem.getTmpDir()
   const imageUri = `${tmpDir}/reopen-as-text.svg`

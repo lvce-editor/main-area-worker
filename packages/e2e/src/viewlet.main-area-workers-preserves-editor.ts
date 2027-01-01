@@ -16,7 +16,14 @@ export const test: Test = async ({ Command, ComponentState, Editor, expect, File
   await FileSystem.writeFile(uri, 'const value = 1\n')
   await Main.openUri(uri)
   await Editor.shouldHaveText('const value = 1\n')
-  const saved = await ComponentState.getState<RestoredState>(2)
+  // Component uids are assigned by the app, so find the Main component instead of assuming uid 2.
+  const components = await ComponentState.getComponents()
+  const mainComponent = components.find((component) => component.moduleId === 'Main')
+  if (!mainComponent) {
+    throw new Error('Expected the Main component')
+  }
+  const mainUid = mainComponent.uid
+  const saved = await ComponentState.getState<RestoredState>(mainUid)
   const group = saved.layout.groups[0]
   const tab = group?.tabs[0]
   if (!group || !tab) {
@@ -29,7 +36,7 @@ export const test: Test = async ({ Command, ComponentState, Editor, expect, File
   saved.layout.activeGroupId = nextId
   tab.id = nextId + 1
   await Main.closeActiveEditor()
-  await Command.execute('Viewlet.executeViewletCommand', 2, 'loadContent', saved)
+  await Command.execute('Viewlet.executeViewletCommand', mainUid, 'loadContent', saved)
   await Main.openUri(uri)
   await Editor.shouldHaveText('const value = 1\n')
   await Editor.setCursor(0, 0)

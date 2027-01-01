@@ -3,7 +3,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 export const name = 'viewlet.main-area-loading-view-status-bar'
 
 export const test: Test = async ({ expect, Extension, FileSystem, Locator, Main, Settings, Workspace }) => {
-  await Extension.addWebExtension(import.meta.resolve('../fixtures/slow-view'))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve('../fixtures/slow-view'))
   await Settings.update({ 'editor.fontFamily': 'monospace', 'statusBar.itemsVisible': true })
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.setFiles([

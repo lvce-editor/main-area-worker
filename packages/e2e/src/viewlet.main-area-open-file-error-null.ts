@@ -7,7 +7,7 @@ export const skip = 1
 export const test: Test = async ({ expect, Extension, Locator, Main, Workspace }) => {
   // arrange
   const extensionUri = import.meta.resolve('../fixtures/read-file-null-error')
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
   const prefix = 'extension-host://xyz://'
   await Workspace.setUri(prefix)
   const errorFile = `${prefix}/error-file.ts`

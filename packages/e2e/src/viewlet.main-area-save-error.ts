@@ -7,7 +7,7 @@ export const skip = true
 
 export const test: Test = async ({ Editor, expect, Extension, Locator, Main, Workspace }) => {
   const extensionUri = import.meta.resolve('../fixtures/write-file-error')
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
   const prefix = 'extension-host://xyz://'
   await Workspace.setUri(prefix)
   const testFile = `${prefix}/save-error.txt`
